@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5c5c">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pre-Assess">
+<meta name="application-name" content="Pre-Assess">
+<meta name="robots" content="noindex, nofollow">
+<title>Nursing Pre-Assessment · Guernsey</title>
+<style>
+:root{--teal:#0f5c5c;--teal2:#137a7a;--bg:#f3f6f6;--card:#fff;--ink:#1d2b2b;--muted:#5d6f6f;--line:#dde6e6;--red:#c62828;--redbg:#fdecea;--amber:#b26a00;--ambbg:#fff4e0;--green:#2e7d32;--grnbg:#e8f5e9}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+header.bar{position:sticky;top:0;z-index:5;background:var(--teal);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
+header.bar h1{font-size:16px;margin:0;flex:1;font-weight:600}
+header.bar button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:8px 11px;font-size:14px}
+.prog{height:5px;background:#cfe0e0}.prog i{display:block;height:100%;background:var(--teal2);width:0;transition:width .3s}
+main{max-width:560px;margin:0 auto;padding:14px 14px 120px}
+.bubble{background:var(--teal);color:#fff;border-radius:18px 18px 18px 4px;padding:12px 15px;margin:6px 0 14px;max-width:92%;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.bubble small{display:block;opacity:.8;font-size:12px;margin-top:4px}
+.card{background:var(--card);border-radius:16px;padding:4px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:12px}
+.q{padding:12px 0;border-bottom:1px solid var(--line)}.q:last-child{border-bottom:0}
+.q label.t{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.q .hint{font-size:12.5px;color:var(--muted);margin:-3px 0 6px}
+.req{color:var(--red);margin-left:3px}
+input[type=text],input[type=date],input[type=tel],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #c7d4d4;border-radius:12px;background:#fbfdfd;color:var(--ink);-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,#557 50%),linear-gradient(135deg,#557 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal2);border-color:transparent}
+.trow{display:flex;align-items:center;gap:12px;cursor:pointer}
+.trow .t{flex:1;margin:0!important}
+.sw{position:relative;width:52px;height:32px;flex:0 0 52px}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;background:#cdd6d6;border-radius:32px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:28px;height:28px;left:2px;top:2px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
+.sw input:checked+span{background:#34c759}
+.sw input:checked+span:before{transform:translateX(20px)}
+.sw input:focus-visible+span{outline:2px solid var(--teal2)}
+.yn{font-size:12px;color:var(--muted);width:24px;text-align:right}
+.detail{margin-top:9px;display:none}.detail.on{display:block}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.tag.red{background:var(--redbg);color:var(--red)}.tag.amber{background:var(--ambbg);color:var(--amber)}
+nav.foot{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:10px;z-index:5}
+nav.foot button{flex:1;font:inherit;font-weight:600;padding:14px;border-radius:14px;border:0}
+.btn-back{background:#e6eeee;color:var(--ink)}.btn-next{background:var(--teal);color:#fff}
+.menu{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:9}.menu.on{display:block}
+.menu .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;max-height:80vh;overflow:auto;padding:12px 10px calc(env(safe-area-inset-bottom) + 12px)}
+.menu .sheet h3{margin:6px 8px 10px;font-size:15px;color:var(--muted)}
+.menu .sheet button{display:flex;width:100%;text-align:left;font:inherit;padding:13px 12px;border:0;background:none;border-radius:10px;gap:10px;align-items:center}
+.menu .sheet button.cur{background:#e7f2f2;font-weight:600}
+.menu .dot{width:9px;height:9px;border-radius:50%;background:#cdd6d6;flex:0 0 9px}.menu .dot.done{background:#34c759}
+.flags{display:grid;gap:8px;margin-bottom:12px}
+.flag{border-radius:12px;padding:10px 12px;font-size:14.5px}
+.flag b{display:block;font-size:13px;letter-spacing:.02em}
+.flag.red{background:var(--redbg);color:#7f1d1d;border-left:5px solid var(--red)}
+.flag.amber{background:var(--ambbg);color:#6b4000;border-left:5px solid var(--amber)}
+.flag.green{background:var(--grnbg);color:#1b5e20;border-left:5px solid var(--green)}
+.actions{display:grid;gap:10px;margin:14px 0}
+.actions button{font:inherit;font-weight:600;padding:14px;border-radius:14px;border:1px solid #c7d4d4;background:#fff;color:var(--ink);text-align:left}
+.actions button.primary{background:var(--teal);color:#fff;border:0}
+.actions small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.actions button.primary small{color:#d7ecec}
+.note{font-size:12.5px;color:var(--muted);margin:8px 2px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d2b2b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:20;max-width:90%}
+.missing{font-size:13px;color:var(--red);margin:6px 0}
+#report{display:none}
+@media print{
+ @page{size:A4;margin:14mm 12mm}
+ body{background:#fff;font-size:10.5pt;color:#000}
+ header.bar,.prog,main,nav.foot,.menu,.toast{display:none!important}
+ #report{display:block}
+}
+.rp h1{font-size:17pt;margin:0 0 2px;color:#0f5c5c}
+.rp .sub{font-size:9.5pt;color:#444;margin-bottom:10px}
+.rp h2{font-size:11.5pt;background:#e7f0f0;color:#0f5c5c;padding:4px 7px;margin:12px 0 0;break-after:avoid;page-break-after:avoid}
+.rp table{width:100%;border-collapse:collapse;font-size:9.8pt}
+.rp td{border:1px solid #bbb;padding:4px 6px;vertical-align:top}
+.rp td.k{width:42%;background:#fafafa;font-weight:600}
+.rp tr{break-inside:avoid;page-break-inside:avoid}
+.rp .fl{margin:4px 0;padding:4px 7px;border-left:4px solid #c62828;background:#fdecea;font-size:9.8pt}
+.rp .fl.amber{border-color:#b26a00;background:#fff4e0}
+.rp .sig td{height:34px}
+.rp .foot{font-size:8.5pt;color:#555;margin-top:12px;border-top:1px solid #bbb;padding-top:6px}
+</style>
+</head>
+<body>
+<header class="bar"><h1 id="title">Nursing Pre-Assessment</h1><button id="menuBtn" aria-label="Sections">☰ Sections</button></header>
+<div class="prog"><i id="progBar"></i></div>
+<main id="app"></main>
+<nav class="foot"><button class="btn-back" id="backBtn">‹ Back</button><button class="btn-next" id="nextBtn">Next ›</button></nav>
+<div class="menu" id="menu"><div class="sheet" id="menuSheet"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept=".json,application/json" style="display:none">
+<div id="report"></div>
+<script>
+(function(){
+"use strict";
+var HOME_NAME = "Care Home"; // change to your home's name
+var STORE = "gsy_preassess_draft_v1";
+var YESNO = null;
+
+/* ---------- Question set (mapped to Guernsey Care Home Standard 3: Assessment) ---------- */
+var S = [
+ {id:"start", title:"Getting started", say:"Hi! Let's do this pre-assessment together. Tap through one small section at a time — it saves as you go.", q:[
+  {id:"assessDate", l:"Date of assessment", t:"date", req:1},
+  {id:"assessPlace", l:"Where is the assessment taking place?", t:"sel", req:1, o:["Person's own home","Princess Elizabeth Hospital (ward)","Another care home","Mignot Memorial Hospital (Alderney)","Telephone / video","Other"]},
+  {id:"consent", l:"The person (or their representative) agrees to this assessment", t:"tog", req:1, offFlag:["red","No consent recorded for the assessment"], d:"Who gave consent?"},
+  {id:"others", l:"Others involved today (family, GP, social worker, ward nurse)", t:"txt", h:"Standard 3 asks for involvement of relatives, GP and other professionals."}
+ ]},
+ {id:"person", title:"About the person", say:"Let's start with the person's details.", q:[
+  {id:"name", l:"Full name", t:"text", req:1},
+  {id:"prefName", l:"Likes to be called", t:"text"},
+  {id:"dob", l:"Date of birth", t:"date", req:1},
+  {id:"gender", l:"Gender", t:"sel", o:["Female","Male","Prefer to self-describe","Prefer not to say"]},
+  {id:"ssn", l:"Guernsey Social Security number", t:"text"},
+  {id:"address", l:"Current address", t:"txt"},
+  {id:"gp", l:"GP / practice", t:"sel", o:["Healthspan","Island Health","Queen's Road Medical Practice","Alderney Health Centre","Other"], d2:"gpOther"},
+  {id:"nokName", l:"Next of kin / main contact", t:"text", req:1},
+  {id:"nokRel", l:"Relationship", t:"sel", o:["Spouse / partner","Son","Daughter","Other relative","Friend","Advocate","None"]},
+  {id:"nokPhone", l:"Contact number", t:"tel"}
+ ]},
+ {id:"referral", title:"Referral & care type", say:"What kind of place is being asked for, and who referred them?", q:[
+  {id:"careType", l:"Type of care requested", t:"sel", req:1, o:["Residential","Residential – EMI (dementia)","Nursing","Nursing – EMI","Respite / short stay","Palliative / end of life","Intermediate care"]},
+  {id:"refSource", l:"Referral came from", t:"sel", req:1, o:["Self / family","HSC Community Social Work","Princess Elizabeth Hospital discharge team","GP","Community nursing","Another care home","Other"]},
+  {id:"reason", l:"Reason for referral / what's changed", t:"txt", req:1},
+  {id:"currentSupport", l:"Current support at home", t:"sel", o:["Lives alone, no support","Lives alone with home care","Lives with family / carer","In hospital","In another care home"]}
+ ]},
+ {id:"funding", title:"Funding & Guernsey paperwork", say:"Now the Guernsey funding side — Needs Assessment Panel and Long-term Care Benefit.", q:[
+  {id:"nap", l:"Needs Assessment Panel (NAP) care certificate", t:"sel", req:1, h:"NAP (HSC) issues the residential / EMI / nursing care certificate needed for Long-term Care Benefit.", o:["Not yet referred to NAP","Referred – awaiting panel","Certificate issued – Residential","Certificate issued – Residential EMI","Certificate issued – Nursing","Certificate issued – Nursing EMI","Private / self-funding (no NAP)","Not applicable (respite)"], flagIf:{"Not yet referred to NAP":["amber","No NAP care certificate yet – needed before Long-term Care Benefit can be paid"],"Referred – awaiting panel":["amber","NAP decision still awaited"]}},
+  {id:"ltcb", l:"Long-term Care Benefit to be claimed", t:"tog", d:"Notes (co-payment, top-up, who pays)"},
+  {id:"funder", l:"Who pays the co-payment / top-up?", t:"sel", o:["Self","Family","Attorney / deputy (property & finance)","Not yet agreed","Not applicable"]},
+  {id:"contractTalk", l:"Fees, contract & terms explained (Standard 2)", t:"tog"},
+  {id:"visitOffered", l:"Visit / trial stay offered to the person & family (Standard 5)", t:"tog"}
+ ]},
+ {id:"capacity", title:"Capacity, consent & legal", say:"A few questions on decision-making, under the Capacity (Bailiwick of Guernsey) Law, 2020.", q:[
+  {id:"capConcern", l:"Any doubt about capacity to decide on moving into care?", t:"tog", onFlag:["amber","Capacity in doubt – a decision-specific capacity assessment is needed"], d:"What's the concern?"},
+  {id:"capStatus", l:"Capacity for this decision", t:"sel", req:1, o:["Has capacity – agrees to move","Has capacity – undecided","Lacks capacity – best-interests decision needed","Assessment not yet done"], flagIf:{"Lacks capacity – best-interests decision needed":["red","Lacks capacity – record best-interests decision and involve attorney / family"],"Assessment not yet done":["amber","Capacity assessment not yet done"]}},
+  {id:"lpa", l:"Lasting Power of Attorney", t:"sel", o:["None","Health & Welfare LPA – registered","Property & Financial Affairs LPA – registered","Both LPAs registered","Said to exist – not yet seen","Deputy appointed by the Court","Unknown"], flagIf:{"Said to exist – not yet seen":["amber","Ask to see the LPA / deputy order"]}},
+  {id:"lpaName", l:"Attorney / deputy name & phone", t:"text"},
+  {id:"pa", l:"Will care involve significant restrictions (e.g. locked doors, constant supervision) the person can't consent to?", t:"tog", onFlag:["red","Protective Authorisation likely needed under the Capacity Law before / on admission"], d:"Which restrictions?"},
+  {id:"adrt", l:"Advance decision to refuse treatment in place", t:"tog", onFlag:["amber","Advance decision in place – get a copy"], d:"Details"},
+  {id:"resus", l:"Resuscitation / future care plan", t:"sel", req:1, o:["For CPR – no DNACPR","DNACPR in place (copy seen)","DNACPR said to exist – not seen","ReSPECT / advance care plan in place","Not discussed yet"], flagIf:{"DNACPR said to exist – not seen":["red","DNACPR not seen – obtain the original before admission"],"Not discussed yet":["amber","Resuscitation wishes not yet discussed"]}}
+ ]},
+ {id:"health", title:"Health & medicines", say:"Let's cover health conditions and medication.", q:[
+  {id:"diagnoses", l:"Main diagnoses / medical history", t:"txt", req:1},
+  {id:"allergy", l:"Any known allergies?", t:"tog", onFlag:["red","ALLERGIES"], d:"Allergen and reaction", req:1},
+  {id:"infection", l:"Any infection-control alert (MRSA, C. diff, ESBL, COVID, scabies)?", t:"tog", onFlag:["red","Infection-control alert"], d:"Organism, site, date of last swab"},
+  {id:"meds", l:"Current medicines (or 'see MAR / discharge letter')", t:"txt", req:1},
+  {id:"cd", l:"Any controlled drugs?", t:"tog", onFlag:["amber","Controlled drugs – CD register & storage"], d:"Which?"},
+  {id:"highRisk", l:"Any high-risk medicines (anticoagulants, insulin, methotrexate, Parkinson's time-critical)?", t:"tog", onFlag:["amber","High-risk / time-critical medicines"], d:"Which?"},
+  {id:"selfAdmin", l:"Medicine management", t:"sel", o:["Staff to administer","Self-administers (risk assessed)","Partly self-administers","Covert administration – needs best-interests & pharmacist"], flagIf:{"Covert administration – needs best-interests & pharmacist":["red","Covert medication – best-interests decision & pharmacist advice required"]}},
+  {id:"pain", l:"Pain", t:"sel", o:["No pain","Pain – well controlled","Pain – poorly controlled","Unable to say – use Abbey pain scale"], flagIf:{"Pain – poorly controlled":["amber","Poorly controlled pain"]}}
+ ]},
+ {id:"nursing", title:"Nursing tasks", say:"Any clinical or nursing needs we should plan for? Just flip on what applies.", q:[
+  {id:"nWound", l:"Wound care", t:"tog", onFlag:["amber","Wound care needed"], d:"Wound type, site, dressing, frequency"},
+  {id:"nCath", l:"Urinary catheter", t:"tog", onFlag:["amber","Catheter care"], d:"Type, size, date last changed"},
+  {id:"nStoma", l:"Stoma", t:"tog", onFlag:["amber","Stoma care"], d:"Type and supplies"},
+  {id:"nO2", l:"Oxygen", t:"tog", onFlag:["amber","Oxygen therapy – equipment & fire safety"], d:"Litres / hours, supplier"},
+  {id:"nPeg", l:"PEG / enteral feeding", t:"tog", onFlag:["red","Enteral (PEG) feeding – RN skills & dietitian plan needed"], d:"Feed regime"},
+  {id:"nInsulin", l:"Insulin / diabetes monitoring", t:"tog", onFlag:["amber","Insulin / blood glucose monitoring"], d:"Regime and targets"},
+  {id:"nSyringe", l:"Syringe driver / end-of-life care", t:"tog", onFlag:["red","Syringe driver / end-of-life – RN & palliative team input"], d:"Details, hospice involvement"},
+  {id:"nOther", l:"Any other nursing tasks (injections, suction, tracheostomy, NIV)", t:"tog", onFlag:["amber","Other nursing tasks"], d:"Details"}
+ ]},
+ {id:"mobility", title:"Mobility & falls", say:"How does the person get about?", q:[
+  {id:"mobility", l:"Walking", t:"sel", req:1, o:["Independent","Walking stick","Zimmer / rollator","Wheelchair – self-propels","Wheelchair – needs pushing","Bed-bound"]},
+  {id:"transfers", l:"Transfers", t:"sel", req:1, o:["Independent","1 carer","2 carers","Stand aid","Full hoist"], flagIf:{"Full hoist":["amber","Hoist & sling – 2 staff, sling assessed"],"2 carers":["amber","2 carers for transfers"]}},
+  {id:"equip", l:"Equipment they'll bring or need", t:"text"},
+  {id:"falls", l:"Any falls in the last 12 months?", t:"tog", onFlag:["amber","Falls history"], d:"How many, injuries, when"},
+  {id:"fallsRisk", l:"Falls risk", t:"sel", o:["Low","Medium","High"], flagIf:{"High":["amber","High falls risk"]}}
+ ]},
+ {id:"skin", title:"Skin & continence", say:"Now skin and continence.", q:[
+  {id:"waterlow", l:"Waterlow score band", t:"sel", req:1, o:["Below 10 – not at risk","10–14 – at risk","15–19 – high risk","20+ – very high risk"], flagIf:{"15–19 – high risk":["amber","High pressure-ulcer risk (Waterlow 15–19)"],"20+ – very high risk":["red","Very high pressure-ulcer risk (Waterlow 20+)"]}},
+  {id:"pressure", l:"Any existing pressure damage or broken skin?", t:"tog", onFlag:["red","Existing pressure damage – body map & photos on admission"], d:"Site, category, treatment"},
+  {id:"mattress", l:"Pressure-relieving equipment needed", t:"sel", o:["None","Foam mattress","Air (dynamic) mattress","Cushion","Mattress and cushion"]},
+  {id:"urine", l:"Bladder", t:"sel", o:["Continent","Occasional accidents","Incontinent – pads","Catheter"]},
+  {id:"bowel", l:"Bowels", t:"sel", o:["Continent","Occasional accidents","Incontinent","Stoma","Constipation issues"]},
+  {id:"personalCare", l:"Help with washing & dressing", t:"sel", req:1, o:["Independent","Prompting only","Help from 1","Help from 2","Fully dependent"]}
+ ]},
+ {id:"eating", title:"Eating & drinking", say:"Let's talk food, drink and weight.", q:[
+  {id:"weight", l:"Weight (kg)", t:"num"},
+  {id:"must", l:"MUST nutrition risk", t:"sel", req:1, o:["0 – low","1 – medium","2+ – high","Not done"], flagIf:{"2+ – high":["amber","High MUST – dietitian referral & food chart"],"Not done":["amber","MUST not yet done"]}},
+  {id:"dysphagia", l:"Any swallowing difficulty or choking risk?", t:"tog", onFlag:["red","Swallowing difficulty / choking risk – SLT plan needed"], d:"SLT advice, date"},
+  {id:"iddsiFood", l:"IDDSI food level", t:"sel", o:["7 – Regular","7EC – Easy to chew","6 – Soft & bite-sized","5 – Minced & moist","4 – Pureed","3 – Liquidised"]},
+  {id:"iddsiDrink", l:"IDDSI drink level", t:"sel", o:["0 – Thin","1 – Slightly thick","2 – Mildly thick","3 – Moderately thick","4 – Extremely thick"]},
+  {id:"diet", l:"Special diet", t:"sel", o:["None","Diabetic","Vegetarian","Vegan","Gluten-free","Halal","Kosher","Fortified / high calorie","Other"]},
+  {id:"eatHelp", l:"Help to eat", t:"sel", o:["Independent","Set-up / cutting up","Prompting","Full assistance"]},
+  {id:"likes", l:"Food likes & dislikes", t:"txt"}
+ ]},
+ {id:"senses", title:"Senses, communication & mouth", say:"How do they see, hear and communicate?", q:[
+  {id:"sight", l:"Sight", t:"sel", o:["Good","Glasses","Poor sight","Registered blind / partially sighted"]},
+  {id:"hearing", l:"Hearing", t:"sel", o:["Good","Hearing aid(s)","Hard of hearing","Deaf"]},
+  {id:"comms", l:"Communication", t:"sel", o:["Communicates clearly","Some difficulty","Limited speech","Non-verbal"]},
+  {id:"language", l:"First language / interpreter needed?", t:"text"},
+  {id:"oral", l:"Teeth / mouth", t:"sel", o:["Own teeth","Partial denture","Full dentures","No teeth, no dentures"]},
+  {id:"oralIssue", l:"Any mouth or dental problem?", t:"tog", d:"Details / dentist"}
+ ]},
+ {id:"mind", title:"Memory, mood & behaviour", say:"Now memory, mood and how they're feeling in themselves.", q:[
+  {id:"cognition", l:"Memory & understanding", t:"sel", req:1, o:["No concerns","Mild confusion","Dementia – mild","Dementia – moderate","Dementia – severe"]},
+  {id:"mood", l:"Any low mood, anxiety or mental-health needs?", t:"tog", onFlag:["amber","Mental-health needs"], d:"Diagnosis, CMHT / psychiatry input"},
+  {id:"behaviour", l:"Any distressed behaviour that needs a support plan?", t:"tog", onFlag:["amber","Distressed behaviour – support plan needed"], d:"Triggers and what helps"},
+  {id:"exit", l:"Walks with purpose / tries to leave?", t:"tog", onFlag:["amber","Exit-seeking – consider secure environment & Protective Authorisation"], d:"Details"},
+  {id:"sleep", l:"Sleep / night routine", t:"text"}
+ ]},
+ {id:"life", title:"Life, faith & what matters", say:"What matters to them? This helps us make it feel like home.", q:[
+  {id:"history", l:"Life story in a few words (job, family, where they grew up)", t:"txt"},
+  {id:"interests", l:"Interests & hobbies", t:"txt"},
+  {id:"faith", l:"Faith / religion", t:"sel", o:["None","Church of England","Roman Catholic","Methodist","Other Christian","Jewish","Muslim","Hindu","Buddhist","Other","Prefer not to say"]},
+  {id:"culture", l:"Cultural needs or routines (incl. Guernésiais speaker)", t:"text"},
+  {id:"important", l:"Important people & relationships", t:"txt"}
+ ]},
+ {id:"safety", title:"Safety & risk", say:"Nearly there — just some safety questions.", q:[
+  {id:"safeguard", l:"Any safeguarding concern or open referral?", t:"tog", onFlag:["red","SAFEGUARDING concern – follow Bailiwick safeguarding adults procedure"], d:"What, and who is aware"},
+  {id:"smoking", l:"Smokes / vapes or uses emollient creams (fire risk)?", t:"tog", onFlag:["amber","Fire risk (smoking / paraffin-based emollients)"], d:"Details"},
+  {id:"selfHarm", l:"Any risk of self-harm or self-neglect?", t:"tog", onFlag:["red","Self-harm / self-neglect risk"], d:"Details"},
+  {id:"bedRails", l:"Bed rails being considered?", t:"tog", onFlag:["amber","Bed rails – risk assessment & consent"], d:"Why"},
+  {id:"otherRisk", l:"Any other risks", t:"txt"}
+ ]},
+ {id:"outcome", title:"Outcome & sign-off", say:"Last step: can we meet their needs? (Standard 4)", q:[
+  {id:"canMeet", l:"Can our home safely meet this person's needs?", t:"tog", req:1, offFlag:["red","Home has NOT confirmed it can meet assessed needs"], d:"Staffing, skills, equipment or training needed"},
+  {id:"recommend", l:"Recommendation", t:"sel", req:1, o:["Offer a place","Offer a place with conditions","Further assessment needed","Unable to offer a place"]},
+  {id:"conditions", l:"Conditions / actions before admission", t:"txt"},
+  {id:"admitDate", l:"Proposed admission date", t:"date"},
+  {id:"room", l:"Room", t:"text"},
+  {id:"assessor", l:"Assessor name", t:"text", req:1},
+  {id:"role", l:"Role", t:"sel", req:1, o:["Registered Nurse","Home Manager / Matron","Deputy Manager","Senior Carer","Other"]},
+  {id:"pin", l:"NMC PIN (if registered nurse)", t:"text"},
+  {id:"dpNotice", l:"Person/representative told how their information is stored and used (Data Protection (Bailiwick of Guernsey) Law, 2017)", t:"tog", offFlag:["amber","Privacy notice not yet given"]}
+ ]},
+ {id:"review", title:"Review & save", say:"All done. Here's what needs attention, then print, save as PDF or download the record.", q:[]}
+];
+
+/* ---------- State ---------- */
+var data = {}; var cur = 0;
+try{ var saved = JSON.parse(localStorage.getItem(STORE)||"null"); if(saved){data=saved.data||{};cur=saved.cur||0;} }catch(e){}
+if(!data.assessDate){ data.assessDate = new Date().toISOString().slice(0,10); }
+var IS_GAS = (typeof google!=="undefined" && google.script && google.script.run);
+
+function save(){ try{localStorage.setItem(STORE,JSON.stringify({data:data,cur:cur,ts:Date.now()}));}catch(e){} }
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function $(id){return document.getElementById(id);}
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(function(){t.style.display="none";},2600);}
+
+/* ---------- Render one step ---------- */
+function render(){
+ var s=S[cur]; var app=$("app"); var h="";
+ h+='<div class="bubble">'+esc(s.say)+'<small>Step '+(cur+1)+' of '+S.length+' · '+esc(s.title)+'</small></div>';
+ if(s.id==="review"){ h+=reviewHtml(); app.innerHTML=h; bindReview(); }
+ else{
+  h+='<div class="card">';
+  s.q.forEach(function(q){ h+=qHtml(q); });
+  h+='</div>';
+  app.innerHTML=h; bindStep(s);
+ }
+ $("progBar").style.width=Math.round(cur/(S.length-1)*100)+"%";
+ $("backBtn").style.visibility=cur===0?"hidden":"visible";
+ $("nextBtn").textContent=cur===S.length-1?"Print / PDF":(cur===S.length-2?"Review ›":"Next ›");
+ window.scrollTo(0,0); save();
+}
+function tagFor(q){ var f=q.onFlag||q.offFlag; return f?'<span class="tag '+f[0]+'">'+(f[0]==="red"?"RED":"AMBER")+'</span>':""; }
+function qHtml(q){
+ var v=data[q.id]; var r=q.req?'<span class="req">*</span>':""; var h='<div class="q" data-q="'+q.id+'">';
+ if(q.t==="tog"){
+  var on=v&&v.on;
+  h+='<label class="trow"><span class="t">'+esc(q.l)+r+'</span><span class="yn">'+(on?"Yes":"No")+'</span><span class="sw"><input type="checkbox" data-id="'+q.id+'" '+(on?"checked":"")+'><span></span></span></label>';
+  if(q.d) h+='<div class="detail'+(on?" on":"")+'"><textarea data-detail="'+q.id+'" placeholder="'+esc(q.d)+'">'+esc(v&&v.note)+'</textarea></div>';
+ } else {
+  h+='<label class="t" for="f_'+q.id+'">'+esc(q.l)+r+'</label>'+(q.h?'<div class="hint">'+esc(q.h)+'</div>':"");
+  if(q.t==="sel"){ h+='<select id="f_'+q.id+'" data-id="'+q.id+'"><option value="">Tap to choose…</option>'; q.o.forEach(function(o){h+='<option'+(v===o?" selected":"")+'>'+esc(o)+'</option>';}); h+='</select>';
+   if(q.d2) h+='<input type="text" style="margin-top:8px" data-id="'+q.d2+'" placeholder="If other, which?" value="'+esc(data[q.d2])+'">'; }
+  else if(q.t==="txt") h+='<textarea id="f_'+q.id+'" data-id="'+q.id+'">'+esc(v)+'</textarea>';
+  else { var ty={date:"date",tel:"tel",num:"number"}[q.t]||"text"; h+='<input id="f_'+q.id+'" type="'+ty+'"'+(ty==="number"?' inputmode="decimal"':"")+' data-id="'+q.id+'" value="'+esc(v)+'">'; }
+ }
+ return h+'</div>';
+}
+function bindStep(s){
+ $("app").querySelectorAll("[data-id]").forEach(function(el){
+  var id=el.getAttribute("data-id");
+  if(el.type==="checkbox"){ el.addEventListener("change",function(){ var o=data[id]||{}; o.on=el.checked; data[id]=o; var row=el.closest(".q"); row.querySelector(".yn").textContent=el.checked?"Yes":"No"; var d=row.querySelector(".detail"); if(d){d.classList.toggle("on",el.checked); if(el.checked) d.querySelector("textarea").focus();} save(); }); }
+  else el.addEventListener("input",function(){ data[id]=el.value; save(); });
+ });
+ $("app").querySelectorAll("[data-detail]").forEach(function(el){ var id=el.getAttribute("data-detail"); el.addEventListener("input",function(){ var o=data[id]||{on:true}; o.note=el.value; data[id]=o; save(); }); });
+}
+
+/* ---------- Flags & completeness ---------- */
+function allQ(){ var a=[]; S.forEach(function(s){ s.q.forEach(function(q){ a.push({s:s,q:q}); }); }); return a; }
+function flags(){
+ var f=[]; allQ().forEach(function(x){ var q=x.q, v=data[q.id];
+  if(q.t==="tog"){ var on=v&&v.on; if(on&&q.onFlag) f.push({lv:q.onFlag[0],txt:q.onFlag[1],note:v.note||"",sec:x.s.title}); if(!on&&q.offFlag) f.push({lv:q.offFlag[0],txt:q.offFlag[1],note:"",sec:x.s.title}); }
+  else if(q.flagIf&&v&&q.flagIf[v]) f.push({lv:q.flagIf[v][0],txt:q.flagIf[v][1],note:"",sec:x.s.title});
+ });
+ f.sort(function(a,b){return (a.lv==="red"?0:1)-(b.lv==="red"?0:1);}); return f;
+}
+function missing(){ var m=[]; allQ().forEach(function(x){ var q=x.q,v=data[q.id]; if(!q.req) return; if(q.t==="tog") return; if(!v) m.push({s:x.s,q:q}); }); return m; }
+function sectionDone(s){ return s.q.every(function(q){ return !q.req || q.t==="tog" || !!data[q.id]; }); }
+function fmt(q){ var v=data[q.id]; if(q.t==="tog"){ if(!v) return "No"; return (v.on?"Yes":"No")+(v.on&&v.note?" — "+v.note:""); } if(q.t==="date"&&v){ var p=v.split("-"); return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:v; } if(q.d2&&data[q.d2]) return (v||"")+" — "+data[q.d2]; return v?v:"—"; }
+
+/* ---------- Review screen ---------- */
+function reviewHtml(){
+ var f=flags(), m=missing(), h="";
+ var reds=f.filter(function(x){return x.lv==="red";}).length;
+ h+='<div class="flags">';
+ if(!f.length) h+='<div class="flag green"><b>NO FLAGS</b>Nothing flagged red or amber.</div>';
+ f.forEach(function(x){ h+='<div class="flag '+x.lv+'"><b>'+(x.lv==="red"?"RED":"AMBER")+' · '+esc(x.sec)+'</b>'+esc(x.txt)+(x.note?'<br><i>'+esc(x.note)+'</i>':"")+'</div>'; });
+ h+='</div>';
+ if(m.length){ h+='<div class="card" style="padding:10px 14px"><b>Still to answer ('+m.length+')</b>'; m.forEach(function(x){ h+='<div class="missing" data-go="'+S.indexOf(x.s)+'">• '+esc(x.s.title)+': '+esc(x.q.l)+' ›</div>'; }); h+='</div>'; }
+ else h+='<div class="flag green" style="margin-bottom:12px"><b>COMPLETE</b>All required questions answered'+(reds?" — "+reds+" red flag(s) to review before sign-off.":".")+'</div>';
+ h+='<div class="actions">';
+ h+='<button class="primary" id="aPrint">🖨️ Print or Save as PDF<small>Opens the print sheet — choose a printer, or “Save as PDF” / Share › Save to Files</small></button>';
+ if(IS_GAS) h+='<button class="primary" id="aGas">☁️ Save to Google Drive & Sheet<small>Logs it in the “Guernsey Pre-Assessments” sheet and files a PDF in Drive</small></button>';
+ h+='<button id="aHtml">⬇️ Download record (.html)<small>A printable copy to keep on a computer or upload to your records system</small></button>';
+ h+='<button id="aJson">💾 Download backup (.json)<small>Lets you reopen and edit this assessment later</small></button>';
+ h+='<button id="aLoad">📂 Open a saved assessment<small>Load a .json backup</small></button>';
+ h+='<button id="aNew">➕ Start a new assessment<small>Clears this one from this device</small></button>';
+ h+='</div><p class="note">Privacy: answers are kept only on this device (until you clear them) and in any file you save. Health data is special-category data under the Data Protection (Bailiwick of Guernsey) Law, 2017 — store exports in your home’s secure records, not personal folders.</p>';
+ return h;
+}
+function bindReview(){
+ $("app").querySelectorAll("[data-go]").forEach(function(el){ el.addEventListener("click",function(){ cur=+el.getAttribute("data-go"); render(); }); });
+ $("aPrint").onclick=doPrint;
+ if($("aGas")) $("aGas").onclick=saveGas;
+ $("aHtml").onclick=function(){ download(fileBase()+".html", standaloneReport(), "text/html"); };
+ $("aJson").onclick=function(){ download(fileBase()+".json", JSON.stringify({app:"gsy-preassessment",version:1,saved:new Date().toISOString(),data:data},null,2), "application/json"); };
+ $("aLoad").onclick=function(){ $("fileIn").click(); };
+ $("aNew").onclick=function(){ if(confirm("Clear this assessment from this device? Download a backup first if you need it.")){ data={assessDate:new Date().toISOString().slice(0,10)}; cur=0; localStorage.removeItem(STORE); render(); } };
+}
+
+/* ---------- Printable record ---------- */
+function reportHtml(){
+ var f=flags(), name=data.name||"(name not entered)";
+ var h='<div class="rp"><h1>Nursing Pre-Admission Assessment</h1><div class="sub">'+esc(HOME_NAME)+' · Guernsey · Resident: <b>'+esc(name)+'</b> · DOB '+esc(fmt({id:"dob",t:"date"}))+' · Assessed '+esc(fmt({id:"assessDate",t:"date"}))+' · Care type: '+esc(data.careType||"—")+'</div>';
+ h+='<h2>Flags for review</h2>';
+ if(!f.length) h+='<div class="fl" style="border-color:#2e7d32;background:#e8f5e9">No red or amber flags.</div>';
+ f.forEach(function(x){ h+='<div class="fl '+x.lv+'"><b>'+(x.lv==="red"?"RED":"AMBER")+'</b> – '+esc(x.txt)+(x.note?': '+esc(x.note):"")+'</div>'; });
+ S.forEach(function(s){ if(!s.q.length) return; h+='<h2>'+esc(s.title)+'</h2><table>'; s.q.forEach(function(q){ h+='<tr><td class="k">'+esc(q.l)+'</td><td>'+esc(fmt(q)).replace(/\n/g,"<br>")+'</td></tr>'; }); h+='</table>'; });
+ h+='<h2>Sign-off</h2><table class="sig"><tr><td class="k">Assessor signature</td><td></td></tr><tr><td class="k">Name / role / NMC PIN</td><td>'+esc((data.assessor||"")+" · "+(data.role||"")+(data.pin?" · PIN "+data.pin:""))+'</td></tr><tr><td class="k">Manager review – signature & date</td><td></td></tr><tr><td class="k">Person / representative – signature & date</td><td></td></tr></table>';
+ h+='<div class="foot">Completed against the Guernsey Standards for Care Homes (Standard 3: Assessment – needs assessed before moving in; Standard 4: Meeting Needs), the Nursing Homes and Residential Homes (Guernsey) Law, 1976, the Capacity (Bailiwick of Guernsey) Law, 2020 and the Data Protection (Bailiwick of Guernsey) Law, 2017. Use the outcome to write the person-centred care plan (Standard 7). CONFIDENTIAL – special-category health data. Generated '+esc(new Date().toLocaleString("en-GB"))+'.</div></div>';
+ return h;
+}
+function doPrint(){ $("report").innerHTML=reportHtml(); setTimeout(function(){window.print();},50); }
+function printCss(){ var css=document.querySelector("style").textContent; var i=css.indexOf(".rp h1"); return "body{font:10.5pt/1.4 Arial,Helvetica,sans-serif;color:#000;max-width:800px;margin:20px auto;padding:0 14px}@page{size:A4;margin:14mm 12mm}"+css.slice(i); }
+function standaloneReport(){ return "<!DOCTYPE html><html lang=\"en-GB\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Pre-Assessment – "+esc(data.name||"")+"</title><style>"+printCss()+"</style></head><body>"+reportHtml()+"</body></html>"; }
+function fileBase(){ return "PreAssessment_"+String(data.name||"resident").replace(/[^A-Za-z0-9]+/g,"_")+"_"+(data.assessDate||""); }
+function download(name, text, type){
+ var blob=new Blob([text],{type:type+";charset=utf-8"});
+ if(navigator.canShare&&window.File){ try{ var file=new File([blob],name,{type:type}); if(navigator.canShare({files:[file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){ navigator.share({files:[file],title:name}).catch(function(){}); return; } }catch(e){} }
+ var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000); toast("Saved "+name);
+}
+$("fileIn").addEventListener("change",function(){ var f=this.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ try{ var j=JSON.parse(r.result); data=j.data||j; cur=S.length-1; render(); toast("Assessment loaded"); }catch(e){ toast("That file isn't a saved assessment"); } }; r.readAsText(f); this.value=""; });
+
+/* ---------- Google Apps Script save ---------- */
+function saveGas(){
+ var m=missing(); if(m.length&&!confirm(m.length+" required question(s) unanswered. Save anyway?")) return;
+ var b=$("aGas"); b.disabled=true; b.firstChild.textContent="☁️ Saving to Google…";
+ var rows=[]; S.forEach(function(s){ s.q.forEach(function(q){ rows.push([s.title,q.l,fmt(q)]); }); });
+ google.script.run.withSuccessHandler(function(res){ b.disabled=false; b.firstChild.textContent="☁️ Saved ✓ – save again"; toast("Saved to Google Drive"); if(res&&res.pdfUrl){ var a=document.createElement("div"); a.className="flag green"; a.innerHTML='<b>SAVED</b><a href="'+res.pdfUrl+'" target="_blank">Open PDF in Drive</a> · <a href="'+res.sheetUrl+'" target="_blank">Open log sheet</a>'; b.parentNode.insertBefore(a,b.nextSibling);} })
+  .withFailureHandler(function(err){ b.disabled=false; b.firstChild.textContent="☁️ Save to Google Drive & Sheet"; alert("Couldn't save to Google: "+(err&&err.message||err)); })
+  .saveAssessment({data:data, rows:rows, flags:flags(), reportHtml:standaloneReport(), fileName:fileBase()});
+}
+
+/* ---------- Navigation ---------- */
+$("nextBtn").onclick=function(){ if(cur===S.length-1){ doPrint(); return; } cur++; render(); };
+$("backBtn").onclick=function(){ if(cur>0){cur--;render();} };
+$("menuBtn").onclick=function(){ var h='<h3>Jump to a section</h3>'; S.forEach(function(s,i){ h+='<button data-i="'+i+'" class="'+(i===cur?"cur":"")+'"><span class="dot'+(s.q.length&&sectionDone(s)?" done":"")+'"></span>'+(i+1)+'. '+esc(s.title)+'</button>'; }); $("menuSheet").innerHTML=h; $("menu").classList.add("on"); };
+$("menu").onclick=function(e){ var b=e.target.closest("button[data-i]"); if(b){ cur=+b.getAttribute("data-i"); render(); } $("menu").classList.remove("on"); };
+window.addEventListener("beforeprint",function(){ $("report").innerHTML=reportHtml(); });
+render();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (e) { console.warn('Offline mode unavailable:', e); });
+  });
+}
+</script>
+</body>
+</html>

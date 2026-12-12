@@ -1,0 +1,38 @@
+name: Deploy GitHub Pages
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore PNG icons from base64
+        run: |
+          mkdir -p _site
+          for f in icon-192 icon-512 apple-touch-icon favicon; do
+            base64 -d "b64/$f.png.b64" > "_site/$f.png"
+          done
+          cp index.html manifest.webmanifest sw.js README.md .nojekyll _site/
+          cp -r google-apps-script _site/
+          ls -la _site
+          file _site/*.png
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
