@@ -15,17 +15,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Restore PNG icons from base64 and commit them to main
+      - name: Restore PNG icons, QR code and quick-start PDF from base64 and commit them to main
         run: |
-          for f in icon-192 icon-512 apple-touch-icon favicon; do
+          for f in icon-192 icon-512 apple-touch-icon favicon icon-maskable-512 qr; do
             base64 -d "b64/$f.png.b64" > "$f.png"
           done
-          file *.png
+          base64 -d "b64/quick-start.pdf.b64" > quick-start.pdf
+          file *.png quick-start.pdf
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add icon-192.png icon-512.png apple-touch-icon.png favicon.png
+          git add icon-192.png icon-512.png apple-touch-icon.png favicon.png icon-maskable-512.png qr.png quick-start.pdf
           if ! git diff --cached --quiet; then
-            git commit -m "Add PNG icons decoded from base64 [skip ci]"
+            git commit -m "Add PNG icons, QR code and quick-start PDF decoded from base64 [skip ci]"
             git push origin HEAD:main
           fi
       - uses: actions/configure-pages@v5
