@@ -33,3 +33,13 @@ Built against: Guernsey Standards for Care Homes (Std 2 Contract, 3 Assessment, 
 - **Blue colour scheme.** Key items are highlighted in blue panels: allergies, infection, DNACPR, safety risks, the decision, score summary and flags. Red, amber and green are used only for risk bands and flags.
 - **New home-screen icon** (`icon.svg` is the source), including a maskable 512 icon.
 - `quick-start.pdf` (one-page A4 guide) and `qr.png` (QR code linking to the app).
+
+## Residential mode (gpa-v4)
+- Automatic **Residential / Nursing mode**, shown as a badge at the top with an Auto / Residential / Nursing override.
+  - Residential mode applies when residential care is requested, or when the assessing home is in the Residential group (or Alderney).
+  - Nursing mode applies when nursing care is requested or the assessing home is a nursing home.
+  - Dual-registered homes follow the care type.
+- The title and PDF header switch between "Residential" and "Nursing", and the PDF shows the mode.
+- In Residential mode, nursing-only needs in the matching step show a red warning, with a "Community nursing support agreed" toggle that downgrades it to amber. These feed into the flags and the suggested outcome.
+- New **NAP approved level** field. A mismatch between the NAP level and the mode shows a warning: amber when the NAP level is nursing in Residential mode, red when the NAP level is residential in Nursing mode.
+- In Residential mode, plain-English "What this means" notes appear under MUST, Waterlow, FRAT and Abbey.
