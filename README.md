@@ -43,3 +43,19 @@ Built against: Guernsey Standards for Care Homes (Std 2 Contract, 3 Assessment, 
 - In Residential mode, nursing-only needs in the matching step show a red warning, with a "Community nursing support agreed" toggle that downgrades it to amber. These feed into the flags and the suggested outcome.
 - New **NAP approved level** field. A mismatch between the NAP level and the mode shows a warning: amber when the NAP level is nursing in Residential mode, red when the NAP level is residential in Nursing mode.
 - In Residential mode, plain-English "What this means" notes appear under MUST, Waterlow, FRAT and Abbey.
+
+## Home care mode and Hospital (gpa-v6)
+- The first question, **What is this assessment for?**, is **Care home** or **Home care** (care in the person's own home). It decides which questions follow. You can change it later: answers are kept and questions that do not apply are hidden. Care home mode is unchanged (Residential / Nursing is still detected inside it).
+- **Home care** hides the care-home-only questions (NAP, long-term care benefit, room, care home dropdowns, Residential/Nursing warnings) and adds:
+  - **Home & environment** (access, key safe recorded *without* its code, utilities, smoke alarm, stairs, condition of the home, pets, oxygen and fire risks);
+  - **Household, carers & support** (who lives there, informal carers, emergency contacts, pendant alarm / Lifeline, GP);
+  - **Lone worker & visit safety** (risks to staff, signal, check-in / check-out);
+  - **Visit pattern & service** (visits, duration, single or double-up, start date, missed-visit plan);
+  - medicines support levels, reworded capacity and consent, funding for home care, and the skills match with community nurse input instead of care-home nursing.
+- Guernsey, Alderney and Sark can all be chosen as the area. Provider name is free text. Home care wording uses Client, start date and provider.
+- Gentle reminder to use a work device with a screen lock and to keep exports out of personal cloud storage. The 7-day clear prompt is kept.
+- If a note looks like a key safe, door or alarm code, the app warns you and raises a red flag.
+- **Hospital** is a new setting in both modes (as "Where is the person now?" / assessing place). Choosing it adds a **Hospital details** step: hospital (PEH, Mignot Memorial, UK hospital, Other), setting type, ward (a dropdown of the adult wards and units listed on gov.gg/hospitalwards for PEH; free text for everywhere else), discharge-ready date, discharge coordinator, discharge summary received, and infection screening. Amber flags when no discharge summary has been received, and when the person is coming from ICU or HDU and has not had an extra clinical review.
+- PDF: title "Guernsey Home Care Pre-Assessment" in Home care mode, Client wording, provider, the Hospital details section, and a footer that does not claim compliance with any home care regulator.
+- Printed footer: the closing "Completed using / Completed against" note now moves to the next page rather than being hidden behind the fixed confidentiality footer.
+- `privacy.html`, Help and the walkthrough now cover both care homes and home care. Service worker cache is `gpa-v6`.

@@ -1,490 +1,4 @@
-<!DOCTYPE html>
-<html lang="en-GB">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d2f5e">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pre-Assess">
-<meta name="application-name" content="Pre-Assess">
-<meta name="robots" content="noindex, nofollow">
-<title>Guernsey Pre-Assessment</title>
-<style>
-:root{--teal:#0d2f5e;--teal2:#1f5aa6;--bg:#eef3fa;--card:#fff;--ink:#16233a;--muted:#4f5f78;--line:#d6e0ee;--red:#c62828;--redbg:#fdecea;--amber:#b26a00;--ambbg:#fff4e0;--green:#2e7d32;--grnbg:#e8f5e9}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
-header.bar{position:sticky;top:0;z-index:5;background:var(--teal);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
-header.bar h1{font-size:16px;margin:0;flex:1;font-weight:600}
-header.bar button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:8px 11px;font-size:14px}
-.prog{height:5px;background:#d3e0f2}.prog i{display:block;height:100%;background:var(--teal2);width:0;transition:width .3s}
-main{max-width:560px;margin:0 auto;padding:14px 14px 120px}
-.bubble{background:var(--teal);color:#fff;border-radius:18px 18px 18px 4px;padding:12px 15px;margin:6px 0 14px;max-width:92%;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.bubble small{display:block;opacity:.8;font-size:12px;margin-top:4px}
-.card{background:var(--card);border-radius:16px;padding:4px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:12px}
-.q{padding:12px 0;border-bottom:1px solid var(--line)}.q:last-child{border-bottom:0}
-.q label.t{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
-.q .hint{font-size:12.5px;color:var(--muted);margin:-3px 0 6px}
-.req{color:var(--red);margin-left:3px}
-input[type=text],input[type=date],input[type=tel],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #c3d1e6;border-radius:12px;background:#fafcff;color:var(--ink);-webkit-appearance:none;appearance:none}
-select{background-image:linear-gradient(45deg,transparent 50%,#557 50%),linear-gradient(135deg,#557 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
-textarea{min-height:76px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--teal2);border-color:transparent}
-.trow{display:flex;align-items:center;gap:12px;cursor:pointer}
-.trow .t{flex:1;margin:0!important}
-.sw{position:relative;width:52px;height:32px;flex:0 0 52px}
-.sw input{opacity:0;width:0;height:0;position:absolute}
-.sw span{position:absolute;inset:0;background:#c9d5e8;border-radius:32px;transition:.2s}
-.sw span:before{content:"";position:absolute;width:28px;height:28px;left:2px;top:2px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
-.sw input:checked+span{background:#1f5aa6}
-.sw input:checked+span:before{transform:translateX(20px)}
-.sw input:focus-visible+span{outline:2px solid var(--teal2)}
-.yn{font-size:12px;color:var(--muted);width:24px;text-align:right}
-.detail{margin-top:9px;display:none}.detail.on{display:block}
-.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
-.tag.red{background:var(--redbg);color:var(--red)}.tag.amber{background:var(--ambbg);color:var(--amber)}
-nav.foot{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:10px;z-index:5}
-nav.foot button{flex:1;font:inherit;font-weight:600;padding:14px;border-radius:14px;border:0}
-.btn-back{background:#e4ecf7;color:var(--ink)}.btn-next{background:var(--teal);color:#fff}
-.menu{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:9}.menu.on{display:block}
-.menu .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;max-height:80vh;overflow:auto;padding:12px 10px calc(env(safe-area-inset-bottom) + 12px)}
-.menu .sheet h3{margin:6px 8px 10px;font-size:15px;color:var(--muted)}
-.menu .sheet button{display:flex;width:100%;text-align:left;font:inherit;padding:13px 12px;border:0;background:none;border-radius:10px;gap:10px;align-items:center}
-.menu .sheet button.cur{background:#e6eef9;font-weight:600}
-.menu .dot{width:9px;height:9px;border-radius:50%;background:#c9d5e8;flex:0 0 9px}.menu .dot.done{background:#1f5aa6}
-.flags{display:grid;gap:8px;margin-bottom:12px}
-.flag{border-radius:12px;padding:10px 12px;font-size:14.5px}
-.flag b{display:block;font-size:13px;letter-spacing:.02em}
-.flag.red{background:var(--redbg);color:#7f1d1d;border-left:5px solid var(--red)}
-.flag.amber{background:var(--ambbg);color:#6b4000;border-left:5px solid var(--amber)}
-.flag.green{background:var(--grnbg);color:#1b5e20;border-left:5px solid var(--green)}
-.actions{display:grid;gap:10px;margin:14px 0}
-.actions button{font:inherit;font-weight:600;padding:14px;border-radius:14px;border:1px solid #c3d1e6;background:#fff;color:var(--ink);text-align:left}
-.actions button.primary{background:var(--teal);color:#fff;border:0}
-.actions small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
-.actions button.primary small{color:#dbe6f6}
-.note{font-size:12.5px;color:var(--muted);margin:8px 2px}
-
-/* highlight panels for key items */
-.q.hl{background:#e8f1fc;border-left:5px solid #1f5aa6;border-right:2px solid #1f5aa6;padding:10px 12px;margin:0 -6px}
-.q.hl.hlf{border-top:2px solid #1f5aa6;border-radius:12px 12px 0 0;margin-top:6px}
-.q.hl.hll{border-bottom:2px solid #1f5aa6;border-radius:0 0 12px 12px;margin-bottom:14px}
-.q.hl.hlr{background:#e3edfb;border-color:#0d2f5e}
-.hlhd{font-weight:700;color:#0d2f5e;font-size:14px;letter-spacing:.02em;margin-bottom:6px;text-transform:uppercase}
-#scoreSummary,#neededBox{background:#e8f1fc;border:2px solid #1f5aa6}
-#scoreSummary h3,#neededBox h3{color:#0d2f5e}
-.flags,.flagcount{border:2px solid #1f5aa6;border-radius:12px;padding:8px;background:#f3f7fd}
-.flagcount{padding:6px 8px}
-.hlpanel{background:#e8f1fc;border:2px solid #1f5aa6}.hlpanel h3{color:#0d2f5e}
-.notice{background:#e6eef9;border:1px solid #bcd0ea;border-left:5px solid var(--teal);border-radius:12px;padding:10px 13px;margin:0 0 12px;font-size:14px}
-.notice b{display:block;font-size:13px;letter-spacing:.02em;color:var(--teal)}
-.pinfo{background:#fff;border-radius:16px;padding:12px 15px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);font-size:14.5px}
-.pinfo b.hd{display:block;color:var(--teal);margin-bottom:4px}
-.pinfo ul{margin:4px 0 4px;padding-left:20px}.pinfo li{margin:3px 0}
-.remind{background:var(--ambbg);border:1px solid #f0d9a8;border-left:5px solid var(--amber);border-radius:12px;padding:11px 13px;margin:0 0 12px;font-size:14.5px;color:#6b4000}
-.remind b{display:block;font-size:13px;letter-spacing:.02em}
-.remind p{margin:5px 0}
-.remind .rb{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
-.remind .rb button{font:inherit;font-weight:600;font-size:14px;padding:10px 12px;border-radius:10px;border:0}
-.remind .rb .clr{background:#c62828;color:#fff}.remind .rb .ok{background:#fff;color:var(--ink);border:1px solid #d8c59a}
-.oldbox{background:#fff;border:2px solid var(--amber);border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:14.5px}
-.oldbox b{display:block;color:var(--amber)}
-.oldbox .rb{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
-.oldbox .rb button{font:inherit;font-weight:600;font-size:14px;padding:10px 12px;border-radius:10px;border:1px solid #c3d1e6;background:#fff}
-.oldbox .rb .clr{background:#c62828;color:#fff;border:0}
-.actions button.danger{border:2px solid #c62828;color:#c62828;background:#fff5f5}
-.menu .sheet button.danger{color:#c62828;font-weight:600;border-top:1px solid var(--line);border-radius:0;margin-top:6px}
-#dpFooter{display:none}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#16233a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:20;max-width:90%;pointer-events:none}
-.missing{font-size:13px;color:var(--red);margin:6px 0}
-#report{display:none}
-@media print{
- @page{size:A4;margin:14mm 12mm 36mm 12mm}
- body{background:#fff;font-size:10.5pt;color:#000}
- header.bar,.prog,main,nav.foot,.menu,.toast{display:none!important}
- /* Fallback for browsers that ignore @page margin boxes (e.g. Safari): fixed footer repeats on every printed page */
- #dpFooter{display:block;position:fixed;left:0;right:0;bottom:0;font-size:7.5pt;color:#7f1d1d;text-align:center;border-top:1px solid #c62828;padding-top:3px;background:#fff}
- #dpFooter .dpdisc{font-size:6pt;color:#444;font-weight:400;line-height:1.25;margin-top:2px;text-align:left}
- #report{display:block}
-}
-.rp h1{font-size:17pt;margin:0 0 2px;color:#0d2f5e}
-.rp .sub{font-size:9.5pt;color:#444;margin-bottom:10px}
-.rp h2{font-size:11.5pt;background:#e3ecf8;color:#0d2f5e;padding:4px 7px;margin:12px 0 0;break-after:avoid;page-break-after:avoid}
-.rp table{width:100%;border-collapse:collapse;font-size:9.8pt}
-.rp td{border:1px solid #bbb;padding:4px 6px;vertical-align:top}
-.rp tr.hlr td{background:#e8f1fc;border-left:3px solid #1f5aa6}.rp tr.hlr td+td{border-left:0;border-right:3px solid #1f5aa6}
-.rp tr.hlf td{border-top:3px solid #1f5aa6}.rp tr.hll td{border-bottom:3px solid #1f5aa6}
-.rp table.sc, .rp .scoresum{outline:3px solid #1f5aa6}
-.rp h2.hlh{background:#d6e4f7;border-left:5px solid #1f5aa6}
-.rp td.k{width:42%;background:#fafafa;font-weight:600}
-.rp tr{break-inside:avoid;page-break-inside:avoid}
-.rp .fl{margin:4px 0;padding:4px 7px;border-left:4px solid #c62828;background:#fdecea;font-size:9.8pt}
-.rp .fl.amber{border-color:#b26a00;background:#fff4e0}
-.rp .sig td{height:34px}
-.calc{background:#fff;border-radius:16px;padding:6px 14px 12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.calc h3{margin:10px 0 2px;font-size:15.5px;color:var(--teal)}
-.calc .src{font-size:11.5px;color:var(--muted);margin-bottom:4px}
-.calc .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.calc .out{font-size:14px;background:#f1f5fb;border-radius:10px;padding:8px 10px;margin-top:8px}
-.calc .out b{font-weight:700}
-.band{display:inline-block;border-radius:8px;padding:2px 9px;font-weight:700;font-size:13.5px;margin-left:4px}
-.band.green{background:var(--grnbg);color:#1b5e20}.band.amber{background:var(--ambbg);color:#8a5200}.band.red{background:var(--redbg);color:#a32020}.band.grey{background:#ececec;color:#555}
-.chk{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;cursor:pointer}
-.chk:last-child{border-bottom:0}
-.chk input{width:22px;height:22px;flex:0 0 22px;margin:1px 0 0;accent-color:var(--teal)}
-.chk .pts{margin-left:auto;font-weight:700;color:var(--muted);font-size:13px;white-space:nowrap}
-.sub{font-size:12.5px;color:var(--muted);margin:2px 0 4px}
-.dep td,.dep th{font-size:14px}
-.rp .sc td,.rp .sc th{border:1px solid #bbb;padding:3px 5px;font-size:9pt;vertical-align:top}
-.rp .sc th{background:#e3ecf8;color:#0d2f5e;text-align:left}
-.rp .bg-green{background:#e8f5e9}.rp .bg-amber{background:#fff4e0}.rp .bg-red{background:#fdecea}
-.rp .small{font-size:8.5pt;color:#444}
-.rp .frat td.sel{outline:2px solid #0d2f5e;font-weight:700;background:#eaf1fb}
-.rp .chart{break-inside:avoid;page-break-inside:avoid}
-.rp .foot{font-size:8.5pt;color:#555;margin-top:12px;border-top:1px solid #bbb;padding-top:6px}
-@media print{.rp .dpf{display:none}}
-.rp .dpf{font-size:8.5pt;color:#7f1d1d;font-weight:700;margin-top:8px;border-top:1.5px solid #c62828;padding-top:5px}
-</style>
-</head>
-<body>
-<header class="bar"><h1 id="title">Nursing Pre-Assessment</h1><button id="menuBtn" aria-label="Sections">☰ Sections</button></header>
-<div class="prog"><i id="progBar"></i></div>
-<main id="app"></main>
-<nav class="foot"><button class="btn-back" id="backBtn">‹ Back</button><button class="btn-next" id="nextBtn">Next ›</button></nav>
-<div class="menu" id="menu"><div class="sheet" id="menuSheet"></div></div>
-<div class="toast" id="toast"></div>
-<input type="file" id="fileIn" accept=".json,application/json" style="display:none">
-<div id="report"></div>
-<div id="dpFooter">Confidential – contains special category health data. Handle under the Data Protection (Bailiwick of Guernsey) Law 2017 and the home's records policy. Privacy policy: feathersabound.github.io/guernsey-preassessment/privacy.html<div class="dpdisc" id="dpDisc"></div></div>
-<script>
-(function(){
-"use strict";
-var HOME_NAME = "Care Home"; // change to your home's name
-var STORE = "gsy_preassess_draft_v1";
-var YESNO = null;
-var DP_DISCLAIMER = "Data protection: This tool follows the Data Protection (Bailiwick of Guernsey) Law 2017, Guernsey's equivalent of the UK GDPR, overseen by the Office of the Data Protection Authority (ODPA). Everything you enter, including photos and signatures, is stored only on this device. Nothing is sent to the internet, the tool's developer or any third party. You are responsible for keeping this device secure, exporting the finished assessment to your home's approved records system, and then clearing it from this device. This tool supports professional judgement and does not replace it.";
-var DP_FOOTER = "Confidential – contains special category health data. Handle under the Data Protection (Bailiwick of Guernsey) Law 2017 and the home's records policy.";
-var OLD_DAYS = 7; // offer to clear a saved assessment older than this
-
-/* Registered care homes – from the States of Guernsey "Long-term care – Residential and Nursing Homes" list (gov.gg/article/204295) */
-var HOME_GROUPS = [
- {g:"Residential homes", o:["Coolderry House Residential Home","Gardenia Lodge Residential Home","GreenAcres Residential EMI Home","Les Ormes Residential Home","Le Platon Residential Home","Maison De Beauvoir Residential Home","Maison L'Aumone Residential Home","Orchard House Residential Home","Saumarez Park Manor Residential Home"]},
- {g:"Nursing homes", o:["Browhill Nursing Home","Chateau Du Village Nursing Home","Green Oaks Nursing Home","Summerland House Nursing Home"]},
- {g:"Dual-registered (nursing & residential)", o:["Blanchelande Park Nursing and Residential Home","Chateau Des Tielles Nursing and Residential Home","Highfield House Care Home","Maison De Quetteville","St John's Residential Home"]},
- {g:"Alderney", o:["The Connaught (Alderney)"]}
-];
-/* GP practices / surgeries – from practice websites (healthcare.gg, islandhealth.co.uk, qrmp.gg, imc-alderney.com) and gov.gg/doctors */
-var GP_GROUPS = [
- {g:"Healthcare Group", o:["Healthcare Group – Rohais Surgery","Healthcare Group – St Martin's Surgery","Healthcare Group – Cobo Surgery","Healthcare Group – High Street Surgery"]},
- {g:"IslandHealth", o:["IslandHealth – L'Aumone Surgery","IslandHealth – St Sampson's Medical Centre","IslandHealth – Town Surgery (Le Truchot)"]},
- {g:"Queen's Road Medical Practice", o:["Queen's Road Medical Practice – The Grange","Queen's Road Medical Practice – Longfrie Surgery"]},
- {g:"Alderney", o:["Island Medical Centre (Alderney)"]}
-];
-
-/* ---------- Question set (mapped to Guernsey Care Home Standard 3: Assessment) ---------- */
-var S = [
- {id:"start", title:"Getting started", say:"Hi! Let's do this pre-assessment together. Tap through one small section at a time — it saves as you go.", q:[
-  {id:"assessDate", l:"Date of assessment", t:"date", req:1},
-  {id:"allergyStatus", hl:"allergyStatus", l:"⚠️ Allergies", t:"sel", req:1, o:["None known","Allergies – list below"], flagIf:{"Allergies – list below":["red","ALLERGIES – see list"]}},
-  {id:"allergyList", hl:"allergyList", l:"Allergies – allergen and reaction", t:"txt", showIf:["allergyStatus","Allergies – list below"]},
-  {id:"assessPlace", l:"Where is the assessment taking place?", t:"sel", req:1, o:["Person's own home","Princess Elizabeth Hospital (ward)","Another care home","Mignot Memorial Hospital (Alderney)","Telephone / video","Other"]},
-  {id:"assessHome", l:"Assessing care home", t:"sel", h:"The home carrying out this assessment. List from the States of Guernsey care homes list.", pre:[], groups:HOME_GROUPS, other:"Other (type in)", otherId:"assessHomeOther"},
-  {id:"consent", l:"The person (or their representative) agrees to this assessment", t:"tog", req:1, offFlag:["red","No consent recorded for the assessment"], d:"Who gave consent?"},
-  {id:"others", l:"Others involved today (family, GP, social worker, ward nurse)", t:"txt", h:"Standard 3 asks for involvement of relatives, GP and other professionals."}
- ]},
- {id:"privacy", title:"Privacy & consent", say:"Before we take any personal details, let's explain how the person's information will be used. Please read this with the person or their representative.", info:"privacy", q:[
-  {id:"dpNotice", l:"Privacy notice given to the person / representative", t:"tog", offFlag:["amber","Privacy notice not yet given"], d:"How was it given? (paper copy, explained verbally, emailed…)"},
-  {id:"dpWho", l:"Who was informed / consented?", t:"sel", o:["The person","Lasting Power of Attorney (LPA)","Representative (family, advocate or other)","Not able – capacity noted"]},
-  {id:"dpBasis", l:"Consent or lawful basis note", t:"txt", h:"e.g. person agreed to share information for the assessment; or lacks capacity – information shared in their best interests for care."},
-  {id:"dpDate", l:"Date privacy notice given", t:"date"}
- ]},
- {id:"person", title:"About the person", say:"Let's start with the person's details.", q:[
-  {id:"name", l:"Full name", t:"text", req:1},
-  {id:"prefName", l:"Likes to be called", t:"text"},
-  {id:"dob", l:"Date of birth", t:"date", req:1},
-  {id:"gender", l:"Gender", t:"sel", o:["Female","Male","Prefer to self-describe","Prefer not to say"]},
-  {id:"ssn", l:"Guernsey Social Security number", t:"text"},
-  {id:"address", l:"Current address", t:"txt"},
-  {id:"gp", l:"GP practice / surgery", t:"sel", groups:GP_GROUPS, other:"Other (type in)", otherId:"gpOther"},
-  {id:"gpName", l:"Named GP (doctor's name)", t:"text"},
-  {id:"nokName", l:"Next of kin / main contact", t:"text", req:1},
-  {id:"nokRel", l:"Relationship", t:"sel", o:["Spouse / partner","Son","Daughter","Other relative","Friend","Advocate","None"]},
-  {id:"nokPhone", l:"Contact number", t:"tel"}
- ]},
- {id:"referral", title:"Referral & care type", say:"What kind of place is being asked for, and who referred them?", q:[
-  {id:"careType", l:"Type of care requested", t:"sel", req:1, o:["Residential","Residential – EMI (dementia)","Nursing","Nursing – EMI","Respite / short stay","Palliative / end of life","Intermediate care","Day care"]},
-  {id:"refSource", l:"Referral came from", t:"sel", req:1, o:["Self / family","HSC Community Social Work","Princess Elizabeth Hospital discharge team","GP","Community nursing","Another care home","Other"]},
-  {id:"reason", l:"Reason for referral / what's changed", t:"txt", req:1},
-  {id:"currentLoc", l:"Current location / transferring from", t:"sel", h:"Where the person is now. Care homes are grouped from the States of Guernsey list.", pre:["Home (own home)","Princess Elizabeth Hospital","Other hospital"], groups:HOME_GROUPS, other:"Other (type in)", otherId:"currentLocOther"},
-  {id:"currentSupport", l:"Current support at home", t:"sel", o:["Lives alone, no support","Lives alone with home care","Lives with family / carer","In hospital","In another care home"]}
- ]},
- {id:"funding", title:"Funding & Guernsey paperwork", say:"Now the Guernsey funding side — Needs Assessment Panel and Long-term Care Benefit.", q:[
-  {id:"nap", l:"Needs Assessment Panel (NAP) care certificate", t:"sel", req:1, h:"NAP (HSC) issues the residential / EMI / nursing care certificate needed for Long-term Care Benefit.", o:["No","Not yet referred to NAP","Referred – awaiting panel","Unknown","Certificate issued – Residential","Certificate issued – Residential EMI","Certificate issued – Nursing","Certificate issued – Nursing EMI","Private / self-funding (no NAP)","Not applicable (respite)","Not applicable (day care)"]},
-  {id:"napLevel", l:"NAP approved level", t:"sel", o:["Residential","Nursing","Not yet known"], h:"Filled from the certificate answer if left blank."},
-  {id:"ltcb", l:"Long-term Care Benefit to be claimed", t:"tog", d:"Notes (co-payment, top-up, who pays)"},
-  {id:"funder", l:"Who pays the co-payment / top-up?", t:"sel", o:["Self","Family","Attorney / deputy (property & finance)","Not yet agreed","Not applicable"]},
-  {id:"contractTalk", l:"Fees, contract & terms explained (Standard 2)", t:"tog"},
-  {id:"visitOffered", l:"Visit / trial stay offered to the person & family (Standard 5)", t:"tog"}
- ]},
- {id:"capacity", title:"Capacity, consent & legal", say:"A few questions on decision-making, under the Capacity (Bailiwick of Guernsey) Law, 2020.", q:[
-  {id:"capConcern", l:"Any doubt about capacity to decide on moving into care?", t:"tog", onFlag:["amber","Capacity in doubt – a decision-specific capacity assessment is needed"], d:"What's the concern?"},
-  {id:"capStatus", l:"Capacity for this decision", t:"sel", req:1, o:["Has capacity – agrees to move","Has capacity – undecided","Lacks capacity – best-interests decision needed","Assessment not yet done"], flagIf:{"Lacks capacity – best-interests decision needed":["red","Lacks capacity – record best-interests decision and involve attorney / family"],"Assessment not yet done":["amber","Capacity assessment not yet done"]}},
-  {id:"lpa", l:"Lasting Power of Attorney", t:"sel", o:["None","Health & Welfare LPA – registered","Property & Financial Affairs LPA – registered","Both LPAs registered","Said to exist – not yet seen","Deputy appointed by the Court","Unknown"], flagIf:{"Said to exist – not yet seen":["amber","Ask to see the LPA / deputy order"]}},
-  {id:"lpaName", l:"Attorney / deputy name & phone", t:"text"},
-  {id:"pa", l:"Will care involve significant restrictions (e.g. locked doors, constant supervision) the person can't consent to?", t:"tog", onFlag:["red","Protective Authorisation likely needed under the Capacity Law before / on admission"], d:"Which restrictions?"},
-  {id:"adrt", l:"Advance decision to refuse treatment in place", t:"tog", onFlag:["amber","Advance decision in place – get a copy"], d:"Details"},
-  {id:"resus", hl:"resus", l:"Resuscitation / future care plan", t:"sel", req:1, o:["For CPR – no DNACPR","DNACPR in place (copy seen)","DNACPR said to exist – not seen","ReSPECT / advance care plan in place","Not discussed yet"], flagIf:{"DNACPR said to exist – not seen":["red","DNACPR not seen – obtain the original before admission"],"Not discussed yet":["amber","Resuscitation wishes not yet discussed"]}}
- ]},
- {id:"health", title:"Health & medicines", say:"Let's cover health conditions and medication.", q:[
-  {id:"diagnoses", l:"Main diagnoses / medical history", t:"txt", req:1},
-  {id:"infMRSA", hl:"infMRSA", l:"MRSA", t:"tog", onFlag:["red","MRSA – infection-control precautions"], d:"Site, date of last swab / result"},
-  {id:"infCdiff", hl:"infCdiff", l:"C. diff", t:"tog", onFlag:["red","C. diff – infection-control precautions"], d:"Status, date"},
-  {id:"infESBL", hl:"infESBL", l:"ESBL", t:"tog", onFlag:["red","ESBL – infection-control precautions"], d:"Site, date"},
-  {id:"infDV", hl:"infDV", l:"Recent diarrhoea and/or vomiting (D&V)", t:"tog", onFlag:["red","Recent D&V – check it has resolved (usually 48 hrs symptom-free) before admission"], d:"When, cause if known"},
-  {id:"infOther", hl:"infOther", l:"Other infection alert (COVID, scabies, flu, norovirus…)", t:"tog", onFlag:["amber","Other infection alert"], d:"Which, status"},
-  {id:"isolation", hl:"isolation", l:"Isolation needed on admission?", t:"tog", onFlag:["red","Isolation needed on admission – room & precautions must be ready on day one"], d:"What precautions?"},
-  {id:"meds", l:"Current medicines (or 'see MAR / discharge letter')", t:"txt", req:1},
-  {id:"cd", l:"Any controlled drugs?", t:"tog", onFlag:["amber","Controlled drugs – CD register & storage"], d:"Which?"},
-  {id:"highRisk", l:"Any high-risk medicines (anticoagulants, insulin, methotrexate, Parkinson's time-critical)?", t:"tog", onFlag:["amber","High-risk / time-critical medicines"], d:"Which?"},
-  {id:"medsArrival", l:"Medicines arranged for day one? (supply, MAR, GP)", t:"tog", d:"Notes"},
-  {id:"selfAdmin", l:"Who will manage medicines in the home", t:"sel", o:["Staff to administer","Self-administers (risk assessed)","Partly self-administers","Covert administration – needs best-interests & pharmacist"], flagIf:{"Covert administration – needs best-interests & pharmacist":["red","Covert medication – best-interests decision & pharmacist advice required"]}},
-  {id:"pain", l:"Pain", t:"sel", o:["No pain","Pain – well controlled","Pain – poorly controlled","Unable to say – use Abbey pain scale"], flagIf:{"Pain – poorly controlled":["amber","Poorly controlled pain"]}}
- ]},
- {id:"nursing", title:"Nursing tasks", say:"Any clinical or nursing needs we should plan for? Just flip on what applies.", q:[
-  {id:"nWound", l:"Wound care", t:"tog", onFlag:["amber","Wound care needed"], d:"Wound type, site, dressing, frequency"},
-  {id:"nCath", l:"Urinary catheter", t:"tog", onFlag:["amber","Catheter care"], d:"Type, size, date last changed"},
-  {id:"nStoma", l:"Stoma", t:"tog", onFlag:["amber","Stoma care"], d:"Type and supplies"},
-  {id:"nO2", l:"Oxygen", t:"tog", onFlag:["amber","Oxygen therapy – equipment & fire safety"], d:"Litres / hours, supplier"},
-  {id:"nPeg", l:"PEG / enteral feeding", t:"tog", onFlag:["red","Enteral (PEG) feeding – RN skills & dietitian plan needed"], d:"Feed regime"},
-  {id:"nInsulin", l:"Insulin / diabetes monitoring", t:"tog", onFlag:["amber","Insulin / blood glucose monitoring"], d:"Regime and targets"},
-  {id:"nSyringe", l:"Syringe driver / end-of-life care", t:"tog", onFlag:["red","Syringe driver / end-of-life – RN & palliative team input"], d:"Details, hospice involvement"},
-  {id:"nOther", l:"Any other nursing tasks (injections, suction, tracheostomy, NIV)", t:"tog", onFlag:["amber","Other nursing tasks"], d:"Details"}
- ]},
- {id:"mobility", title:"Mobility & falls", say:"How does the person get about?", q:[
-  {id:"mobility", l:"Walking", t:"sel", req:1, o:["Independent","Walking stick","Zimmer / rollator","Wheelchair – self-propels","Wheelchair – needs pushing","Bed-bound"]},
-  {id:"transfers", l:"Transfers", t:"sel", req:1, o:["Independent","1 carer","2 carers","Stand aid","Full hoist"], flagIf:{"Full hoist":["amber","Hoist & sling – 2 staff, sling assessed"],"2 carers":["amber","2 carers for transfers"]}},
-  {id:"equip", l:"Equipment they'll bring or need", t:"text"},
-  {id:"eqHoist", l:"Hoist needed on day one", t:"tog", onFlag:["amber","Hoist needed on day one"], d:"Hoist type and sling size"},
-  {id:"eqBariatric", l:"Bariatric equipment needed", t:"tog", onFlag:["amber","Bariatric equipment needed on day one"], d:"Which equipment / weight"},
-  {id:"eqMattress", l:"Pressure-relieving mattress needed on day one", t:"tog", d:"Type (foam / dynamic air)"},
-  {id:"eqSensor", l:"Sensor mat / falls sensor needed on day one", t:"tog"},
-  {id:"falls", l:"Any falls in the last 12 months?", t:"tog", onFlag:["amber","Falls history"], d:"How many, injuries, when"},
-  {id:"fallsRisk", l:"Falls risk (only if not using the FRAT calculator below)", t:"sel", o:["Low","Medium","High"], flagIf:{"High":["amber","High falls risk"]}}
- ]},
- {id:"skin", title:"Skin & continence", say:"Now skin and continence.", q:[
-  {id:"waterlow", l:"Waterlow score band (only if not using the calculator below)", t:"sel", o:["Below 10 – not at risk","10–14 – at risk","15–19 – high risk","20+ – very high risk"], flagIf:{"15–19 – high risk":["amber","High pressure-ulcer risk (Waterlow 15–19)"],"20+ – very high risk":["red","Very high pressure-ulcer risk (Waterlow 20+)"]}},
-  {id:"pressure", l:"Any existing pressure damage or broken skin?", t:"tog", onFlag:["red","Existing pressure damage – body map & photos on admission"], d:"Site, category, treatment"},
-  {id:"mattress", l:"Pressure-relieving equipment needed", t:"sel", o:["None","Foam mattress","Air (dynamic) mattress","Cushion","Mattress and cushion"]},
-  {id:"urine", l:"Bladder", t:"sel", o:["Continent","Occasional accidents","Incontinent – pads","Catheter"]},
-  {id:"bowel", l:"Bowels", t:"sel", o:["Continent","Occasional accidents","Incontinent","Stoma","Constipation issues"]},
-  {id:"personalCare", l:"Help with washing & dressing", t:"sel", req:1, o:["Independent","Prompting only","Help from 1","Help from 2","Fully dependent"]}
- ]},
- {id:"photos", title:"Photos & attachments", say:"Add photos if they help the assessment or the record, such as an identification photo, a wound, equipment or a document.", q:[], photos:1},
- {id:"eating", title:"Eating & drinking", say:"Let's talk food, drink and weight.", q:[
-  {id:"weight", l:"Weight (kg)", t:"num"},
-  {id:"must", l:"MUST nutrition risk (only if not using the calculator below)", t:"sel", o:["0 – low","1 – medium","2+ – high","Not done"], flagIf:{"2+ – high":["amber","High MUST – flag for care planning"],"Not done":["amber","MUST not yet done"]}},
-  {id:"dysphagia", l:"Any swallowing difficulty or choking risk?", t:"tog", onFlag:["red","Swallowing difficulty / choking risk – SLT plan needed"], d:"SLT advice, date"},
-  {id:"iddsiFood", l:"IDDSI food level", t:"sel", o:["7 – Regular","7EC – Easy to chew","6 – Soft & bite-sized","5 – Minced & moist","4 – Pureed","3 – Liquidised"]},
-  {id:"iddsiDrink", l:"IDDSI drink level", t:"sel", o:["0 – Thin","1 – Slightly thick","2 – Mildly thick","3 – Moderately thick","4 – Extremely thick"]},
-  {id:"diet", l:"Special diet", t:"sel", o:["None","Diabetic","Vegetarian","Vegan","Gluten-free","Halal","Kosher","Fortified / high calorie","Other"]},
-  {id:"eatHelp", l:"Help to eat", t:"sel", o:["Independent","Set-up / cutting up","Prompting","Full assistance"]},
-  {id:"likes", l:"Food likes & dislikes", t:"txt"}
- ]},
- {id:"senses", title:"Senses, communication & mouth", say:"How do they see, hear and communicate?", q:[
-  {id:"sight", l:"Sight", t:"sel", o:["Good","Glasses","Poor sight","Registered blind / partially sighted"]},
-  {id:"hearing", l:"Hearing", t:"sel", o:["Good","Hearing aid(s)","Hard of hearing","Deaf"]},
-  {id:"comms", l:"Communication", t:"sel", o:["Communicates clearly","Some difficulty","Limited speech","Non-verbal"]},
-  {id:"language", l:"First language / interpreter needed?", t:"text"},
-  {id:"oral", l:"Teeth / mouth", t:"sel", o:["Own teeth","Partial denture","Full dentures","No teeth, no dentures"]},
-  {id:"oralIssue", l:"Any mouth or dental problem?", t:"tog", d:"Details / dentist"}
- ]},
- {id:"mind", title:"Memory, mood & behaviour", say:"Now memory, mood and how they're feeling in themselves.", q:[
-  {id:"cognition", l:"Memory & understanding", t:"sel", req:1, o:["No concerns","Mild confusion","Dementia – mild","Dementia – moderate","Dementia – severe"]},
-  {id:"mood", l:"Any low mood, anxiety or mental-health needs?", t:"tog", onFlag:["amber","Mental-health needs"], d:"Diagnosis, CMHT / psychiatry input"},
-  {id:"sleep", l:"Sleep / night routine", t:"text"}
- ]},
- {id:"safety", title:"Safety & risk", say:"Nearly there — just some safety questions.", q:[
-  {id:"exit", hl:"exit", l:"Wandering / exit-seeking", t:"tog", onFlag:["amber","Wandering / exit-seeking – consider secure environment & Protective Authorisation"], d:"Details"},
-  {id:"behaviour", hl:"behaviour", l:"Distress / aggression", t:"tog", onFlag:["amber","Distress / aggression – needed on admission: approach & support"], d:"Triggers and what helps"},
-  {id:"smoking", hl:"smoking", l:"Smoking / vaping or emollient creams (fire risk)", t:"tog", onFlag:["amber","Fire risk (smoking / paraffin-based emollients)"], d:"Details"},
-  {id:"selfHarm", hl:"selfHarm", l:"Self-harm or self-neglect risk", t:"tog", onFlag:["red","Self-harm / self-neglect risk"], d:"Details"},
-  {id:"safeguard", hl:"safeguard", l:"Safeguarding history, concern or open referral", t:"tog", onFlag:["red","SAFEGUARDING – follow Bailiwick safeguarding adults procedure"], d:"What, and who is aware"},
-  {id:"bedRails", hl:"bedRails", l:"Bed rails needed?", t:"tog", onFlag:["amber","Bed rails – risk assessment & consent"], d:"Why"},
-  {id:"otherRisk", hl:"otherRisk", l:"Any other risks", t:"txt"}
- ]},
- {id:"match", title:"Can we meet needs? – matching", say:"Let's look at how the person is now, and whether the home has the skills and resources to meet their needs.", q:[
-  {id:"presDx", l:"Main diagnoses (summary)", t:"txt", h:"Short summary – full history is in Health & medicines."},
-  {id:"presNow", l:"Current presentation", t:"sel", o:["Stable","Deteriorating","Recent hospital stay","Recovering / rehabilitation"], flagIf:{"Deteriorating":["amber","Deteriorating – confirm needs are current and stable enough for admission"]}},
-  {id:"presNowNote", l:"Presentation notes", t:"txt"},
-  {id:"presBh", l:"Behaviour that challenges", t:"sel", o:["No","Yes"]},
-  {id:"bhType", l:"Behaviour – type", t:"txt", showIf:["presBh","Yes"], h:"e.g. agitation, shouting, hitting, resisting care, exit-seeking"},
-  {id:"bhTriggers", l:"Behaviour – triggers", t:"txt", showIf:["presBh","Yes"]},
-  {id:"bhFreq", l:"Behaviour – how often", t:"sel", showIf:["presBh","Yes"], o:["Rarely","Sometimes (weekly)","Often (daily)","Very often (several times a day)"]},
-  {id:"bhHelps", l:"Behaviour – what helps", t:"txt", showIf:["presBh","Yes"]},
-  {id:"presMH", l:"Mental health", t:"txt", h:"e.g. depression, anxiety, psychosis, CMHT involvement – or none known"},
-  {id:"presComm", l:"Communication", t:"txt", h:"How the person communicates and any support needed"}
- ], match:1},
- {id:"outcome", title:"Outcome & sign-off", say:"Last step: can we meet their needs? (Standard 4)", q:[
-  {id:"chkReg", hl:"chkReg", l:"Checked: needs fit the home's registration category", t:"tog", offFlag:["amber","Not confirmed that needs fit the registration category"]},
-  {id:"chkStaff", hl:"chkStaff", l:"Checked: staffing levels and skills can meet the needs on day one", t:"tog", offFlag:["amber","Not confirmed that staffing can meet the needs"]},
-  {id:"chkEquip", hl:"chkEquip", l:"Checked: equipment needed on day one is / will be available", t:"tog", offFlag:["amber","Not confirmed that day-one equipment is available"]},
-  {id:"canMeet", hl:"canMeet", l:"Can we meet this person's needs?", t:"sel", req:1, o:["Yes","Yes with conditions","No"], flagIf:{"No":["red","Home CANNOT meet this person's needs"],"Yes with conditions":["amber","Can meet needs only with conditions – see reasons"]}},
-  {id:"fairNote", l:"⚖️ Fairness: base the decision only on the person's assessed needs and the home's ability to meet them – not on age, diagnosis label, disability, race, religion or any other protected characteristic.", t:"info"},
-  {id:"adjustments", l:"Reasonable adjustments considered", t:"txt", h:"e.g. equipment, environment changes, communication support, staffing, cultural or religious needs"},
-  {id:"viewsSought", l:"Views of the person / family sought", t:"tog", d:"Their views"},
-  {id:"declTold", l:"If declining: person/representative and referrer told the reasons", t:"tog", showIf:["canMeet","No"], d:"Who was told, when, how"},
-  {id:"canMeetWhy", hl:"canMeetWhy", l:"Reasons / conditions", t:"txt", h:"Refer to registration category, staffing and equipment."},
-  {id:"dayOne", hl:"dayOne", l:"What must be in place on day one", t:"txt", h:"e.g. pressure mattress, sensor mat, hoist and sling, isolation room, medicines."},
-  {id:"conditions", l:"Conditions / actions before admission", t:"txt"},
-  {id:"admitDate", l:"Proposed admission date", t:"date"},
-  {id:"room", l:"Room", t:"text"},
-  {id:"assessor", l:"Assessor name", t:"text", req:1},
-  {id:"role", l:"Role", t:"sel", req:1, o:["Registered Nurse","Home Manager / Matron","Deputy Manager","Senior Carer","Other"]},
- ]},
- {id:"review", title:"Review & save", say:"All done. Here's what needs attention, then print, save as PDF or download the record.", q:[]}
-];
-
-/* ---------- State ---------- */
-var data = {}; var cur = 0; var savedTs = 0; var oldAsk = null; var exported = false;
-try{ var saved = JSON.parse(localStorage.getItem(STORE)||"null"); if(saved){data=saved.data||{};cur=saved.cur||0;savedTs=saved.ts||0;} }catch(e){}
-if(!data.assessDate){ data.assessDate = new Date().toISOString().slice(0,10); }
-if(data.canMeet && typeof data.canMeet==="object"){ if(data.canMeet.note && !data.canMeetWhy) data.canMeetWhy=data.canMeet.note; data.canMeet=data.canMeet.on?"Yes":""; }
-if(!data.allergyStatus && data.allergy && data.allergy.on){ data.allergyStatus="Allergies – list below"; if(data.allergy.note) data.allergyList=data.allergy.note; }
-var IS_GAS = (typeof google!=="undefined" && google.script && google.script.run);
-
-function save(){ try{localStorage.setItem(STORE,JSON.stringify({data:data,cur:cur,ts:Date.now()}));}catch(e){} }
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
-function $(id){return document.getElementById(id);}
-function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(function(){t.style.display="none";},2600);}
-
-/* ---------- Render one step ---------- */
-function render(){
- setTitle();
- var s=S[cur]; var app=$("app"); var h="";
- h+=oldHtml();
- if(exported && s.id!=="review") h+=remindHtml();
- h+=modeBadgeHtml();
- h+='<div class="bubble">'+esc(s.say)+'<small>Step '+(cur+1)+' of '+S.length+' · '+esc(s.title)+'</small></div>';
- if(s.id==="start") h+=meCardHtml()+installHtml();
- if(s.id==="start") h+='<details class="notice" id="dpPanel"><summary style="font-weight:700;color:var(--teal);cursor:pointer">🔒 Data protection</summary><div style="margin-top:6px">'+esc(DP_DISCLAIMER.replace(/^Data protection: /,""))+'</div><div style="margin-top:6px"><a href="./privacy.html" target="_blank" rel="noopener" style="font-weight:600;color:#1f5aa6">Privacy policy</a></div></details>';
- if(s.id==="start") h+='<div class="notice" id="devNotice"><b>🔒 DATA STAYS ON THIS DEVICE ONLY</b>Nothing you type is sent to GitHub, to us or anywhere else. Answers are saved only in this browser until you clear them. Please use a passcode-locked (or Face ID) work device.</div>';
- if(s.id==="start") h+='<p class="note" id="privacyLink"><a href="./privacy.html" target="_blank" rel="noopener" style="font-weight:600;color:#1f5aa6">Privacy policy</a></p>';
- if(s.info==="privacy") h+=privacyInfo();
- if(s.id==="review"){ h+=reviewHtml(); app.innerHTML=h; bindReview(); }
- else{
-  h+='<div class="card">';
-  s.q.forEach(function(q){ h+=qHtml(q); });
-  h+='</div>';
-  if(s.id==="person") h+='<div class="calc" id="ageBox">'+ageHtml()+'</div>';
-  if(s.id==="mobility") h+=fratHtml();
-  if(s.id==="skin") h+=waterlowHtml();
-  if(s.id==="eating") h+=mustHtml();
-  if(s.id==="health") h+=abbeyHtml();
-  if(s.match) h+=matchHtml();
-  if(s.id==="outcome") h+=depHtml()+suggestHtml()+neededHtml()+sigHtml();
-  if(s.photos) h+=photosHtml();
-  app.innerHTML=h; bindStep(s); bindCalc(); if(s.photos) bindPhotos(); if(s.id==="outcome") bindSigs(); if(s.match||s.id==="outcome") bindMatch(); if($("neededBox")) bindText();
- }
- bindCommon(); bindInstall(); bindMode();
- $("progBar").style.width=Math.round(cur/(S.length-1)*100)+"%";
- $("backBtn").style.visibility=cur===0?"hidden":"visible";
- $("nextBtn").textContent=cur===S.length-1?"Print / PDF":(cur===S.length-2?"Review ›":"Next ›");
- window.scrollTo(0,0); save();
-}
-function tagFor(q){ var f=q.onFlag||q.offFlag; return f?'<span class="tag '+f[0]+'">'+(f[0]==="red"?"RED":"AMBER")+'</span>':""; }
-var HLFIRST={allergyStatus:"⚠️ Allergies",infMRSA:"🦠 Infection status",resus:"🫀 DNACPR / resuscitation & future care",exit:"🚶 Behaviour & safety risks",chkReg:"✅ Can we meet this person's needs?"};
-var HLLAST={allergyList:1,isolation:1,resus:1,otherRisk:1,dayOne:1};
-var HLRED={allergyStatus:1,allergyList:1};
-function qHtml(q){
- if(q.showIf && data[q.showIf[0]]!==q.showIf[1]) return "";
- var v=data[q.id]; var hl=q.hl?' hl'+(HLFIRST[q.id]?' hlf':'')+(HLLAST[q.id]||(q.id==="allergyStatus"&&v!=="Allergies – list below")?' hll':'')+(HLRED[q.id]?' hlr':''):''; var r=q.req?'<span class="req">*</span>':""; var h='<div class="q'+hl+'" data-q="'+q.id+'">'+(q.hl&&HLFIRST[q.id]?'<div class="hlhd">'+esc(HLFIRST[q.id])+'</div>':'');
- if(q.t==="info") return '<div class="notice" data-q="'+q.id+'">'+esc(q.l)+'</div>';
- if(q.t==="tog"){
-  var on=v&&v.on;
-  h+='<label class="trow"><span class="t">'+esc(q.l)+r+'</span><span class="yn">'+(on?"Yes":"No")+'</span><span class="sw"><input type="checkbox" data-id="'+q.id+'" '+(on?"checked":"")+'><span></span></span></label>';
-  if(q.d) h+='<div class="detail'+(on?" on":"")+'"><textarea data-detail="'+q.id+'" placeholder="'+esc(q.d)+'">'+esc(v&&v.note)+'</textarea></div>';
- } else {
-  h+='<label class="t" for="f_'+q.id+'">'+esc(q.l)+r+'</label>'+(q.h?'<div class="hint">'+esc(q.h)+'</div>':"");
-  if(q.t==="sel"){ h+='<select id="f_'+q.id+'" data-id="'+q.id+'"><option value="">Tap to choose…</option>';
-   var opt=function(o){ return '<option'+(v===o?" selected":"")+'>'+esc(o)+'</option>'; };
-   if(q.groups){ (q.pre||[]).forEach(function(o){h+=opt(o);}); q.groups.forEach(function(g){ h+='<optgroup label="'+esc(g.g)+'">'; g.o.forEach(function(o){h+=opt(o);}); h+='</optgroup>'; }); if(q.other) h+=opt(q.other); }
-   else q.o.forEach(function(o){h+=opt(o);});
-   h+='</select>';
-   if(q.otherId) h+='<input type="text" style="margin-top:8px'+(v===q.other?"":";display:none")+'" data-id="'+q.otherId+'" data-otherfor="'+q.id+'" placeholder="Please type it in" value="'+esc(data[q.otherId])+'">';
-   if(q.d2) h+='<input type="text" style="margin-top:8px" data-id="'+q.d2+'" placeholder="If other, which?" value="'+esc(data[q.d2])+'">'; }
-  else if(q.t==="txt") h+='<textarea id="f_'+q.id+'" data-id="'+q.id+'">'+esc(v)+'</textarea>';
-  else { var ty={date:"date",tel:"tel",num:"number"}[q.t]||"text"; h+='<input id="f_'+q.id+'" type="'+ty+'"'+(ty==="number"?' inputmode="decimal"':"")+' data-id="'+q.id+'" value="'+esc(v)+'">'; }
- }
- if((q.id==="nap"||q.id==="napLevel")) h+=napMismatchHtml();
- if(q.id==="nap" && napWarn()) h+='<div class="napwarn" id="napWarn" style="margin-top:8px;background:#fff4e0;border:1px solid #f0d9a8;border-left:5px solid #b26a00;border-radius:10px;padding:8px 10px;color:#6b4000;font-size:14.5px">⚠️ No NAP certificate: Long-term Care funding may not be available until NAP approval is in place – check before agreeing admission</div>';
- return h+'</div>';
-}
-function napWarn(){ return ["No","Not yet referred to NAP","Referred – awaiting panel","Unknown"].indexOf(data.nap)>=0; }
-function bindStep(s){
- $("app").querySelectorAll("[data-id]").forEach(function(el){
-  var id=el.getAttribute("data-id");
-  if(el.type==="checkbox"){ el.addEventListener("change",function(){ var o=data[id]||{}; o.on=el.checked; if(id==="photoConsent"){ data[id]=o; save(); render(); return; } data[id]=o; var row=el.closest(".q"); row.querySelector(".yn").textContent=el.checked?"Yes":"No"; var d=row.querySelector(".detail"); if(d){d.classList.toggle("on",el.checked); if(el.checked) d.querySelector("textarea").focus();} save(); }); }
-  else el.addEventListener("input",function(){ data[id]=el.value; save(); refreshCalc(); });
-  if(el.tagName==="SELECT" && ["allergyStatus","presBh","canMeet","nap","napLevel","careType","assessHome"].indexOf(el.getAttribute("data-id"))>=0) el.addEventListener("change",function(){ save(); render(); });
-  if(el.tagName==="SELECT") el.addEventListener("change",function(){ if(id==="photoConsentBy"){ save(); render(); return; } var ob=$("app").querySelector('[data-otherfor="'+id+'"]'); if(ob){ var show=el.value==="Other (type in)"; ob.style.display=show?"":"none"; if(show) ob.focus(); } });
- });
- $("app").querySelectorAll("[data-detail]").forEach(function(el){ var id=el.getAttribute("data-detail"); el.addEventListener("input",function(){ var o=data[id]||{on:true}; o.note=el.value; data[id]=o; save(); }); });
-}
-
-/* ---------- Flags & completeness ---------- */
-function allQ(){ var a=[]; S.forEach(function(s){ s.q.forEach(function(q){ a.push({s:s,q:q}); }); }); return a; }
-function flags(){
- var f=[]; allQ().forEach(function(x){ var q=x.q, v=data[q.id];
-  if(q.t==="tog"){ var on=v&&v.on; if(on&&q.onFlag) f.push({lv:q.onFlag[0],txt:q.onFlag[1],note:v.note||"",sec:x.s.title}); if(!on&&q.offFlag) f.push({lv:q.offFlag[0],txt:q.offFlag[1],note:"",sec:x.s.title}); }
-  else if(q.flagIf&&v&&q.flagIf[v]) f.push({lv:q.flagIf[v][0],txt:q.flagIf[v][1],note:"",sec:x.s.title});
- });
- calcFlags(f);
- matchFlags(f);
- if(napWarn()){
-  var lt=["Residential","Residential – EMI (dementia)","Nursing","Nursing – EMI"].indexOf(data.careType)>=0;
-  var red=lt && data.nap==="No";
-  f.push({lv:red?"red":"amber",txt:"No NAP certificate ("+data.nap+") – Long-term Care funding may not be available until NAP approval is in place"+(red?" – long-term "+data.careType.toLowerCase()+" care requested":""),note:"",sec:"Funding & Guernsey paperwork"});
- }
- f.sort(function(a,b){return (a.lv==="red"?0:1)-(b.lv==="red"?0:1);});
- f.sort(function(a,b){return (a.lv==="red"?0:1)-(b.lv==="red"?0:1);}); return f;
-}
-function secTitle(id){ for(var i=0;i<S.length;i++) if(S[i].id===id) return S[i].title; return id; }
-function missing(){ var m=[]; allQ().forEach(function(x){ var q=x.q,v=data[q.id]; if(!q.req) return; if(q.t==="tog") return; if(!v) m.push({s:x.s,q:q}); }); return m; }
-function sectionDone(s){ return s.q.every(function(q){ return !q.req || q.t==="tog" || !!data[q.id]; }); }
-function fmt(q){ var v=data[q.id]; if(q.t==="tog"){ if(!v) return "No"; return (v.on?"Yes":"No")+(v.on&&v.note?" — "+v.note:""); } if(q.t==="date"&&v){ var p=v.split("-"); return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:v; } if(q.otherId&&v===q.other&&data[q.otherId]) return "Other — "+data[q.otherId];
- if(q.d2&&data[q.d2]) return (v||"")+" — "+data[q.d2]; return v?v:"—"; }
-
-/* ---------- Review screen ---------- */
-function reviewHtml(){
- var f=flags(), m=missing(), h="";
- var reds=f.filter(function(x){return x.lv==="red";}).length;
- var ambers=f.length-reds;
- if(exported) h+=remindHtml();
- h+='<div class="flagcount" id="flagCount" style="display:flex;gap:8px;margin-bottom:8px"><span class="band red">🔴 '+reds+' red</span><span class="band amber">🟠 '+ambers+' amber</span></div>';
- h+=scoreSummaryScreen();
- h+='<div class="flags">';
- if(!f.length) h+='<div class="flag green"><b>NO FLAGS</b>Nothing flagged red or amber.</div>';
- f.forEach(function(x){ h+='<div class="flag '+x.lv+'"><b>'+(x.lv==="red"?"RED":"AMBER")+' · '+esc(x.sec)+'</b>'+esc(x.txt)+(x.note?'<br><i>'+esc(x.note)+'</i>':"")+'</div>'; });
- h+='</div>';
- if(m.length){ h+='<div class="card" style="padding:10px 14px"><b>Still to answer ('+m.length+')</b>'; m.forEach(function(x){ h+='<div class="missing" data-go="'+S.indexOf(x.s)+'">• '+esc(x.s.title)+': '+esc(x.q.l)+' ›</div>'; }); h+='</div>'; }
- else h+='<div class="flag green" style="margin-bottom:12px"><b>COMPLETE</b>All required questions answered'+(reds?" — "+reds+" red flag(s) to review before sign-off.":".")+'</div>';
- h+='<div class="actions">';
- h+='<button class="primary" id="aPrint">🖨️ Print or Save as PDF<small>Opens the print sheet — choose a printer, or “Save as PDF” / Share › Save to Files</small></button>';
- if(IS_GAS) h+='<button class="primary" id="aGas">☁️ Save to Google Drive & Sheet<small>Logs it in the “Guernsey Pre-Assessments” sheet and files a PDF in Drive</small></button>';
- h+='<button id="aHtml">⬇️ Download record (.html)<small>A printable copy to keep on a computer or upload to your records system</small></button>';
- h+='<button id="aShareHtml">📤 Share record (.html)<small>Opens the share menu – use a secure route such as work email or the records system</small></button>';
- h+='<button id="aShareJson">📤 Share backup (.json)<small>For reopening later – secure route only</small></button>';
- h+='<p class="note" id="shareWarn">⚠️ Before sharing: use a secure route such as work email or the home\'s records system. Do not use WhatsApp, text message or personal email. For a PDF, use Print or Save as PDF, then share the saved PDF securely.</p>';
- h+='<button id="aJson">💾 Download backup (.json)<small>Lets you reopen and edit this assessment later</small></button>';
- h+='<button id="aPhotos">📷 Photos & attachments ('+photos.length+')<small>Add or review photos for this assessment</small></button>';
- h+='<button id="aLoad">📂 Open a saved assessment<small>Load a .json backup</small></button>';
- h+='<button class="danger" id="aNew">🗑️ Clear this assessment from this phone<small>Deletes everything typed here from this phone and starts a blank assessment</small></button>';
- h+='</div><p class="note">Privacy: answers are kept only on this device (until you clear them) and in any file you save. Health data is special-category data under the Data Protection (Bailiwick of Guernsey) Law, 2017 — store exports in your home’s secure records, not personal folders.</p>';
- return h;
+[... earlier output omitted: 795 lines, 85018 characters dropped from the start ...]
 }
 function bindReview(){
  $("app").querySelectorAll("[data-go]").forEach(function(el){ el.addEventListener("click",function(){ cur=+el.getAttribute("data-go"); render(); }); });
@@ -502,29 +16,29 @@ function bindReview(){
 /* ---------- Printable record ---------- */
 function reportHtml(){
  var f=flags(), name=data.name||"(name not entered)";
- var home=fmt({id:"assessHome",groups:HOME_GROUPS,other:"Other (type in)",otherId:"assessHomeOther"}); if(!home||home==="—") home=HOME_NAME;
- var h='<div class="rp"><h1>'+esc(modeTitle().replace("Pre-Assessment","Pre-Admission Assessment"))+'</h1><div class="sub">'+esc(home)+' · Guernsey · Resident: <b>'+esc(name)+'</b> · DOB '+esc(fmt({id:"dob",t:"date"}))+' · Assessed '+esc(fmt({id:"assessDate",t:"date"}))+' · Care type: '+esc(data.careType||"—")+' · <b>Mode: '+esc(careMode())+'</b>'+(data.modeOverride?' (set by hand)':'')+'<br>Assessor: <b>'+esc(data.assessor||"—")+'</b>'+(data.role?" · "+esc(data.role):"")+'</div>';
+ var home=fmt({id:"assessHome",groups:HOME_GROUPS,other:"Other (type in)",otherId:"assessHomeOther"}); if(!home||home==="—") home=HOME_NAME; if(isDom()) home=data.assessProvider||"Home care provider (not entered)";
+ var h='<div class="rp"><h1>'+esc(isDom()?modeTitle():modeTitle().replace("Pre-Assessment","Pre-Admission Assessment"))+'</h1><div class="sub">'+esc(home)+' · Guernsey · '+W("Resident","Client")+': <b>'+esc(name)+'</b> · DOB '+esc(fmt({id:"dob",t:"date"}))+' · Assessed '+esc(fmt({id:"assessDate",t:"date"}))+(isDom()?' · Service: '+esc(data.svcType||"—")+' · Area: '+esc(fmt({id:"area",other:"Other (type in)",otherId:"areaOther"})):' · Care type: '+esc(data.careType||"—"))+' · <b>Mode: '+esc(careMode())+'</b>'+(!isDom()&&data.modeOverride?' (set by hand)':'')+hospLine()+'<br>Assessor: <b>'+esc(data.assessor||"—")+'</b>'+(data.role?" · "+esc(data.role):"")+'</div>';
  h+='<h2 class="hlh">Flags for review</h2>';
  if(!f.length) h+='<div class="fl" style="border-color:#2e7d32;background:#e8f5e9">No red or amber flags.</div>';
  f.forEach(function(x){ h+='<div class="fl '+x.lv+'"><b>'+(x.lv==="red"?"RED":"AMBER")+'</b> – '+esc(x.txt)+(x.note?': '+esc(x.note):"")+'</div>'; });
- S.forEach(function(s){ if(!s.q.length) return; h+='<h2>'+esc(s.title)+'</h2><table>'; s.q.forEach(function(q){ if(q.t==="info"){ h+='<tr><td colspan="2"><i>'+esc(q.l)+'</i></td></tr>'; return; } h+='<tr'+(q.hl?' class="hlr'+(HLFIRST[q.id]?' hlf':'')+(HLLAST[q.id]?' hll':'')+'"':'')+'>'+'<td class="k">'+esc(q.l)+'</td><td>'+esc(fmt(q)).replace(/\n/g,"<br>")+'</td></tr>'; }); h+='</table>'; });
+ S.forEach(function(s){ if(!s.q.length) return; h+='<h2>'+esc(s.title)+'</h2><table>'; s.q.forEach(function(q){ if(q.showFn&&!q.showFn()) return; if(q.t==="info"){ h+='<tr><td colspan="2"><i>'+esc(q.l)+'</i></td></tr>'; return; } h+='<tr'+(q.hl?' class="hlr'+(HLFIRST[q.id]?' hlf':'')+((HLLAST[q.id]||q.hlLast)?' hll':'')+'"':'')+'>'+'<td class="k">'+esc(q.l)+'</td><td>'+esc(fmt(q)).replace(/\n/g,"<br>")+'</td></tr>'; }); h+='</table>'; });
  h+=scoreChartsHtml();
  h+=matchReportHtml();
  h+=photosReportHtml();
- var nd=neededList(); if(nd.length||data.neededNote) h+='<div class="small"><b>Needed on admission:</b> '+esc(nd.join(", ")||"—")+(data.neededNote?" · "+esc(data.neededNote):"")+'</div>';
- h+='<h2>Sign-off</h2><table class="sig"><tr><td class="k">Assessor signature</td><td>'+(sigImg("sigAssessor"))+'</td></tr><tr><td class="k">Name / role / assessing home</td><td>'+esc((data.assessor||"")+" · "+(data.role||"")+" · "+(function(){ var x=fmt({id:"assessHome",groups:HOME_GROUPS,other:"Other (type in)",otherId:"assessHomeOther"}); return (!x||x==="—")?(meHomeText()||""):x; })())+'</td></tr><tr><td class="k">Manager review – signature & date</td><td></td></tr><tr><td class="k">Person / representative – signature & date</td><td>'+(sigImg("sigPerson"))+'</td></tr></table>';
- h+='<div class="foot">Completed against the Guernsey Standards for Care Homes (Standard 3: Assessment – needs assessed before moving in; Standard 4: Meeting Needs), the Nursing Homes and Residential Homes (Guernsey) Law, 1976, the Capacity (Bailiwick of Guernsey) Law, 2020 and the Data Protection (Bailiwick of Guernsey) Law, 2017. Use the outcome to write the person-centred care plan (Standard 7). Generated '+esc(new Date().toLocaleString("en-GB"))+'.</div><div class="dpf">'+esc(DP_FOOTER)+' Privacy policy: feathersabound.github.io/guernsey-preassessment/privacy.html</div></div>';
+ var nd=neededList(); if(nd.length||data.neededNote) h+='<div class="small"><b>'+W("Needed on admission","Needed before care starts")+':</b> '+esc(nd.join(", ")||"—")+(data.neededNote?" · "+esc(data.neededNote):"")+'</div>';
+ h+='<h2>Sign-off</h2><table class="sig"><tr><td class="k">Assessor signature</td><td>'+(sigImg("sigAssessor"))+'</td></tr><tr><td class="k">'+W("Name / role / assessing home","Name / role / provider")+'</td><td>'+esc((data.assessor||"")+" · "+(data.role||"")+" · "+(function(){ if(isDom()) return data.assessProvider||me.provider||""; var x=fmt({id:"assessHome",groups:HOME_GROUPS,other:"Other (type in)",otherId:"assessHomeOther"}); return (!x||x==="—")?(meHomeText()||""):x; })())+'</td></tr><tr><td class="k">Manager review – signature & date</td><td></td></tr><tr><td class="k">Person / representative – signature & date</td><td>'+(sigImg("sigPerson"))+'</td></tr></table>';
+ h+='<div class="foot">'+(isDom()?esc(DOM_FOOT)+' ':'Completed against the Guernsey Standards for Care Homes (Standard 3: Assessment – needs assessed before moving in; Standard 4: Meeting Needs), the Nursing Homes and Residential Homes (Guernsey) Law, 1976, the Capacity (Bailiwick of Guernsey) Law, 2020 and the Data Protection (Bailiwick of Guernsey) Law, 2017. Use the outcome to write the person-centred care plan (Standard 7). ')+'Generated '+esc(new Date().toLocaleString("en-GB"))+'.</div><div class="dpf">'+esc(dpFoot())+' Privacy policy: feathersabound.github.io/guernsey-preassessment/privacy.html</div></div>';
  return h;
 }
 function doPrint(){ photosLoad().then(function(){ $("report").innerHTML=reportHtml(); setTimeout(function(){window.print(); markExported();},50); }); }
 function printCss(){ var css=document.querySelector("style").textContent; var i=css.indexOf(".rp h1"); return "body{font:10.5pt/1.4 Arial,Helvetica,sans-serif;color:#000;max-width:800px;margin:20px auto;padding:0 14px}@page{size:A4;margin:14mm 12mm 36mm 12mm}"+css.slice(i); }
-function standaloneReport(){ return "<!DOCTYPE html><html lang=\"en-GB\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Pre-Assessment – "+esc(data.name||"")+"</title><style>"+printCss()+"</style></head><body>"+reportHtml()+'<div id="dpFooter">'+esc(DP_FOOTER)+'<div class="dpdisc">'+esc(DP_DISCLAIMER)+'</div></div>'+"</body></html>"; }
-function fileBase(){ return "PreAssessment_"+String(data.name||"resident").replace(/[^A-Za-z0-9]+/g,"_")+"_"+(data.assessDate||""); }
+function standaloneReport(){ return "<!DOCTYPE html><html lang=\"en-GB\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Pre-Assessment – "+esc(data.name||"")+"</title><style>"+printCss()+"</style></head><body>"+reportHtml()+'<div id="dpFooter">'+esc(dpFoot())+'<div class="dpdisc">'+esc(DP_DISCLAIMER)+'</div></div>'+"</body></html>"; }
+function fileBase(){ return "PreAssessment_"+String(data.name||W("resident","client")).replace(/[^A-Za-z0-9]+/g,"_")+"_"+(data.assessDate||""); }
 function download(name, text, type){
  var blob=new Blob([text],{type:type+";charset=utf-8"});
  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000); toast("Saved "+name);
 }
-$("fileIn").addEventListener("change",function(){ var f=this.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ try{ var j=JSON.parse(r.result); data=j.data||j; stripPin(data); applyMe(); if(!data._aid) data._aid=null; cur=S.length-1; photosRestore(j.photos||[]).then(function(){ render(); }); render(); toast("Assessment loaded"); }catch(e){ toast("That file isn't a saved assessment"); } }; r.readAsText(f); this.value=""; });
+$("fileIn").addEventListener("change",function(){ var f=this.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ try{ var j=JSON.parse(r.result); data=j.data||j; stripPin(data); migrateData(); applyMe(); if(!data._aid) data._aid=null; S._sig=null; ensureS(); cur=S.length-1; photosRestore(j.photos||[]).then(function(){ render(); }); render(); toast("Assessment loaded"); }catch(e){ toast("That file isn't a saved assessment"); } }; r.readAsText(f); this.value=""; });
 
 /* ---------- Google Apps Script save ---------- */
 function saveGas(){
@@ -543,15 +57,18 @@ function saveGas(){
 /* ---------- Data protection helpers ---------- */
 function privacyInfo(){
  return '<div class="pinfo" id="privacyInfo"><b class="hd">Please tell the person (or their representative):</b><ul>'
- +'<li><b>Why we collect this:</b> to assess care and health needs and decide whether our home can meet them safely, and to plan care.</li>'
- +'<li><b>Who sees it:</b> staff at the home who need it for the assessment and care, and health or social care professionals involved (for example the GP, hospital or HSC) where needed.</li>'
- +'<li><b>How it is kept:</b> the finished record is kept by the home under its records policy. This app keeps answers only on this device until they are cleared.</li>'
- +'<li><b>Your rights:</b> the person can ask to see the information held about them and to have mistakes corrected. They can contact the home, or the Office of the Data Protection Authority (ODPA).</li>'
+ +'<li><b>Why we collect this:</b> '+W("to assess care and health needs and decide whether our home can meet them safely, and to plan care.","to assess care and health needs and decide whether our service can meet them safely at home, and to plan care.")+'</li>'
+ +'<li><b>Who sees it:</b> staff at the '+W("home","provider")+' who need it for the assessment and care, and health or social care professionals involved (for example the GP, hospital or HSC) where needed.</li>'
+ +'<li><b>How it is kept:</b> the finished record is kept by the '+W("home","provider")+' under its records policy. This app keeps answers only on this device until they are cleared.</li>'
+ +'<li><b>Your rights:</b> the person can ask to see the information held about them and to have mistakes corrected. They can contact the '+W("home","provider")+', or the Office of the Data Protection Authority (ODPA).</li>'
+ +(isDom()?'<li><b>Home details:</b> the person&#39;s address, who lives with them, how carers get in (never key safe or alarm codes) and emergency contacts are recorded so visits are safe.</li>':'')
+ +(hospOn()?'<li><b>Hospital information:</b> details from the hospital, such as the discharge summary and infection screening, are recorded so care can be planned safely.</li>':'')
  +'</ul>This is health information, protected as special category data under the Data Protection (Bailiwick of Guernsey) Law 2017.</div>';
 }
 function remindHtml(){
  return '<div class="remind" id="exportRemind"><b>📁 AFTER SAVING – PROTECT THIS RECORD</b>'
- +'<p>1. File the record in the home\'s approved records system.<br>2. Then delete any copies saved on this phone (Files / Downloads / share sheet destinations), including any photos saved outside this app.<br>3. Don\'t keep copies in personal iCloud or personal Google accounts.<br>4. When the record is filed, clear this assessment from this phone.</p>'
+ +'<p>1. File the record in '+W("the home\'s","the home\'s or provider\'s")+' approved records system.<br>2. Then delete any copies saved on this phone (Files / Downloads / share sheet destinations), including any photos saved outside this app.<br>3. Don\'t keep copies in personal iCloud or personal Google accounts.<br>4. When the record is filed, clear this assessment from this phone.</p>'
+ +(isDom()?'<p>5. Home care: use a work device with a screen lock, and keep exports out of personal cloud storage (iCloud, Google Drive, Dropbox).</p>':'')
  +'<div class="rb"><button class="clr" id="rClear">🗑️ Clear this assessment from this phone</button><button class="ok" id="rDone">Done – hide reminder</button></div></div>';
 }
 function oldHtml(){
@@ -903,7 +420,7 @@ function scoreRows(){
  var ms=matchSummary();
  rows.push(["Skills & resources match", ms.need.length+" need(s)", ms.no.length?ms.no.length+" cannot provide":ms.train.length?ms.train.length+" with training/support":(ms.need.length?"All can be provided":"—"), ms.no.length?"red":ms.train.length?"amber":ms.need.length?"green":""]);
  rows.push(["Suggested outcome", ms.sug||"—", data.canMeet?("Decision: "+data.canMeet):"Decision not yet made", ms.sug==="No"?"red":ms.sug==="Yes with conditions"?"amber":ms.sug==="Yes"?"green":""]);
- rows.push(["Mode", careMode(), data.modeOverride?"Set by hand":"Automatic", ""]);
+ rows.push([isDom()?"Setting":"Mode", careMode(), isDom()?"Chosen at the start":(data.modeOverride?"Set by hand":"Automatic"), ""]);
  rows.push(["Dependency (guide only)", String(d.total), d.level, d.level==="High"?"red":d.level==="Medium"?"amber":"green"]);
  return rows;
 }
@@ -999,7 +516,7 @@ function photoConsentOk(){ return on("photoConsent") && !!data.photoConsentBy; }
 function photosHtml(){
  var ok=photoConsentOk();
  var h='<div class="calc" id="photoBox"><h3>Photos & attachments</h3>';
- h+='<div class="notice" style="margin-top:6px"><b>📷 PHOTOS ARE CONFIDENTIAL</b>Wound and skin photos, and photos of the person, are health information (special category data) under the Data Protection (Bailiwick of Guernsey) Law 2017. Only take photos needed for care or records. Photos taken with the camera button stay inside this app and are not saved to the phone\'s photo library.</div>';
+ h+='<div class="notice" style="margin-top:6px"><b>📷 PHOTOS ARE CONFIDENTIAL</b>Wound and skin photos, and photos of the person, are health information (special category data) under the Data Protection (Bailiwick of Guernsey) Law 2017. Only take photos needed for care or records.'+(isDom()?' In the home, do not photograph other people, letters or medicine labels unless they have agreed.':'')+' Photos taken with the camera button stay inside this app and are not saved to the phone\'s photo library.</div>';
  h+='<div class="card" style="box-shadow:none;padding:0;border:1px solid var(--line)">';
  h+=qHtml({id:"photoConsent", l:"Photo consent recorded", t:"tog", req:1, offFlag:null});
  h+='<div class="q"><label class="t" for="f_photoConsentBy">Who consented?</label><select id="f_photoConsentBy" data-id="photoConsentBy"><option value="">Tap to choose…</option>';
@@ -1020,7 +537,7 @@ function photoListHtml(){
   h+='<div class="photo card" data-pid="'+esc(p.id)+'" style="padding:10px 12px"><img src="'+p.dataUrl+'" alt="Photo '+(i+1)+'" style="width:100%;border-radius:10px;display:block;margin-bottom:6px">';
   h+='<div class="sub">Taken / added: '+esc(new Date(p.ts).toLocaleString("en-GB"))+' · '+p.w+'×'+p.h+' px · '+Math.round(p.dataUrl.length*0.75/1024)+' KB</div>';
   h+='<label class="t" style="font-weight:600;font-size:14px">Type</label><select data-pf="type"><option value="">Tap to choose…</option>';
-  PHOTO_TYPES.forEach(function(t){ h+='<option'+(p.type===t?" selected":"")+'>'+esc(t)+'</option>'; });
+  photoTypes().forEach(function(t){ h+='<option'+(p.type===t?" selected":"")+'>'+esc(t)+'</option>'; });
   h+='</select>';
   h+='<div data-bodywrap style="margin-top:8px'+(p.type==="Wound / skin"?"":";display:none")+'"><input type="text" data-pf="body" placeholder="Body location (e.g. left heel, sacrum)" value="'+esc(p.body)+'"></div>';
   h+='<textarea data-pf="caption" placeholder="Caption" style="margin-top:8px;min-height:50px">'+esc(p.caption)+'</textarea>';
@@ -1065,12 +582,12 @@ function photosRestore(list){
 /* ---------- Needed on admission (short checklist) ---------- */
 var NEEDED=[["ndMattress","Pressure-relieving mattress"],["ndSensor","Sensor / falls mat"],["ndHoist","Hoist and sling"],["ndRails","Bed rails (with risk assessment)"],["ndBariatric","Bariatric equipment"],["ndIsolation","Isolation room / precautions"],["ndOther","Other"]];
 function neededHtml(){
- var h='<div class="calc" id="neededBox"><h3>Needed on admission</h3><div class="src">Tick what must be in place on day one.</div>';
- NEEDED.forEach(function(x){ h+=chkHtml(x[0],x[1]); });
+ var h='<div class="calc" id="neededBox"><h3>'+W("Needed on admission","Needed before care starts")+'</h3><div class="src">'+W("Tick what must be in place on day one.","Tick what must be in place before the first visit.")+'</div>';
+ neededItems().forEach(function(x){ h+=chkHtml(x[0],x[1]); });
  h+='<textarea data-id="neededNote" placeholder="Details (e.g. sling size, mattress type)" style="margin-top:6px">'+esc(data.neededNote)+'</textarea></div>';
  return h;
 }
-function neededList(){ var a=[]; NEEDED.forEach(function(x){ if(on(x[0])) a.push(x[1]); }); return a; }
+function neededList(){ var a=[]; neededItems().forEach(function(x){ if(on(x[0])) a.push(x[1]); }); return a; }
 
 /* ---------- Signature pads ---------- */
 var SIGS=[["sigAssessor","Assessor signature"],["sigPerson","Person / representative signature"]];
@@ -1108,16 +625,16 @@ var me = {}; var meSeen = false; var meOpen = false; var meFirst = false;
 try{ me = JSON.parse(localStorage.getItem(ME_STORE)||"null") || {}; }catch(e){ me = {}; }
 try{ meSeen = localStorage.getItem(ME_STORE+"_seen")==="1"; }catch(e){}
 function meSave(){ try{ localStorage.setItem(ME_STORE, JSON.stringify(me)); localStorage.setItem(ME_STORE+"_seen","1"); }catch(e){} meSeen=true; }
-function meHas(){ return !!(me.name||me.role||me.home); }
+function meHas(){ return !!(me.name||me.role||me.home||me.provider); }
 function meHomeText(){ if(!me.home) return ""; if(me.home==="Other (type in)") return me.homeOther ? "Other — "+me.homeOther : "Other"; return me.home; }
-var ME_KEYS=[["assessor","name"],["role","role"],["assessHome","home"],["assessHomeOther","homeOther"]];
-function applyMe(){ ME_KEYS.forEach(function(k){ if(!data[k[0]] && me[k[1]]) data[k[0]]=me[k[1]]; }); }
+var ME_KEYS=[["assessor","name"],["role","role"],["assessHome","home"],["assessHomeOther","homeOther"],["assessProvider","provider"]];
+function applyMe(){ ME_KEYS.forEach(function(k){ if(!data[k[0]] && me[k[1]]){ if(k[0]==="role" && roleList().indexOf(me[k[1]])<0) return; data[k[0]]=me[k[1]]; } }); }
 function stripPin(d){ if(d && typeof d==="object") delete d.pin; }
 stripPin(data);
 applyMe();
 function meCardHtml(){
- var h='<div class="notice" id="meCard" style="background:#fff;border-left-color:#1f5aa6"><b>👤 ASSESSOR &amp; ASSESSING HOME</b>';
- if(meHas()) h+=esc(me.name||"—")+(me.role?" · "+esc(me.role):"")+'<br>'+esc(meHomeText()||"Assessing home not set");
+ var h='<div class="notice" id="meCard" style="background:#fff;border-left-color:#1f5aa6"><b>👤 '+W("ASSESSOR &amp; ASSESSING HOME","ASSESSOR &amp; PROVIDER")+'</b>';
+ if(meHas()) h+=esc(me.name||"—")+(me.role?" · "+esc(me.role):"")+'<br>'+esc(isDom()?(me.provider||"Provider not set"):(meHomeText()||"Assessing home not set"));
  else h+='Not set yet. Add your name, role and home so they fill in every new assessment.';
  h+='<br><button type="button" id="meEdit" style="margin-top:6px;font:inherit;font-size:14px;padding:7px 12px;border-radius:10px;border:1px solid #c3d1e6;background:#fff">'+(meHas()?'Change my details':'Set up my details')+'</button></div>';
  return h;
@@ -1129,11 +646,12 @@ function meOverlayHtml(){
  h+='<details class="notice" id="meDp"><summary style="font-weight:700;color:#0d2f5e;cursor:pointer">🔒 Data protection</summary><div style="margin-top:6px">'+esc(DP_DISCLAIMER.replace(/^Data protection: /,""))+'</div><div style="margin-top:6px"><a href="./privacy.html" target="_blank" rel="noopener" style="font-weight:600;color:#1f5aa6">Privacy policy</a></div></details>';
  h+='<div class="q"><label class="t" for="me_name">Assessor name</label><input id="me_name" type="text" value="'+esc(me.name||"")+'"></div>';
  h+='<div class="q"><label class="t" for="me_role">Role</label><select id="me_role"><option value="">Tap to choose…</option>';
- ["Registered Nurse","Home Manager / Matron","Deputy Manager","Senior Carer","Other"].forEach(function(r){ h+=o(r, me.role); });
+ ROLE_DOM.forEach(function(r){ h+=o(r, me.role); });
  h+='</select></div>';
  h+='<div class="q"><label class="t" for="me_home">Assessing care home</label><select id="me_home"><option value="">Tap to choose…</option>';
  HOME_GROUPS.forEach(function(g){ h+='<optgroup label="'+esc(g.g)+'">'; g.o.forEach(function(x){ h+=o(x, me.home); }); h+='</optgroup>'; });
  h+=o("Other (type in)", me.home)+'</select><input id="me_homeOther" type="text" placeholder="Please type the home name" style="margin-top:8px'+(me.home==="Other (type in)"?"":";display:none")+'" value="'+esc(me.homeOther||"")+'"></div>';
+ h+='<div class="q"><label class="t" for="me_provider">Home care provider / agency (if you do home care assessments)</label><input id="me_provider" type="text" value="'+esc(me.provider||"")+'"></div>';
  h+='<div class="actions"><button class="primary" id="meSaveBtn">Save my details</button><button id="meSkipBtn">'+(meFirst?'Not now':'Cancel')+'</button>';
  if(meHas()) h+='<button class="danger" id="meForgetBtn">Forget my details</button>';
  h+='</div></div></div>';
@@ -1146,7 +664,7 @@ function renderMe(){
  document.body.insertAdjacentHTML("beforeend", meOverlayHtml());
  $("me_home").onchange=function(){ var show=this.value==="Other (type in)"; $("me_homeOther").style.display=show?"":"none"; if(show) $("me_homeOther").focus(); };
  $("meSaveBtn").onclick=function(){
-  me={name:$("me_name").value.trim(), role:$("me_role").value, home:$("me_home").value, homeOther:$("me_homeOther").value.trim()};
+  me={name:$("me_name").value.trim(), role:$("me_role").value, home:$("me_home").value, homeOther:$("me_homeOther").value.trim(), provider:$("me_provider").value.trim()};
   meSave(); meOpen=false; renderMe(); applyMe(); save(); setTitle(); render(); toast("My details saved on this device");
  };
  $("meSkipBtn").onclick=function(){ meSave(); meOpen=false; renderMe(); };
@@ -1195,10 +713,11 @@ function bindInstall(){
 }
 
 var WALK=[
- ["📋","What this app does","This is a <b>pre-admission assessment</b>. It helps you decide two things:<br><br>1. <b>Can the home meet this person's needs?</b><br>2. <b>What must be in place on day one?</b><br><br>It works offline and keeps everything on this device only."],
- ["👤","Enter your details once","Open <b>☰ Sections › My details</b> and add your name, role and care home. They fill in every new assessment automatically. Other managers can save their own details on their own device."],
+ ["📋","What this app does","This is a <b>pre-assessment</b> for <b>care homes</b> and for <b>care in a person's own home</b>. It helps you decide two things:<br><br>1. <b>Can the home or service meet this person's needs?</b><br>2. <b>What must be in place before care starts?</b><br><br>It works offline and keeps everything on this device only."],
+ ["🏠","Care home or home care?","The first question is <b>What is this assessment for?</b> Choose <b>Care home</b> or <b>Home care</b>. It decides which questions follow, and you can change it later. If the person is in hospital or coming from hospital, there is a <b>Hospital details</b> step too."],
+ ["👤","Enter your details once","Open <b>☰ Sections › My details</b> and add your name, role and care home or home care provider. They fill in every new assessment automatically. Other managers can save their own details on their own device."],
  ["👆","Tap through the steps","Answer one small section at a time with <b>Next</b>. It <b>saves as you go</b>, so you can stop and come back later. Scores such as MUST, Waterlow and the falls score add up automatically."],
- ["🖨️","Export, file, then clear","On the last screen, <b>Print or Save as PDF</b>. File the PDF in the home's approved records system. Then tap <b>Clear this assessment from this phone</b>."]
+ ["🖨️","Export, file, then clear","On the last screen, <b>Print or Save as PDF</b>. File the PDF in the home's or provider's approved records system. Then tap <b>Clear this assessment from this phone</b>."]
 ];
 var walkIdx=-1;
 function walkHtml(){
@@ -1233,11 +752,13 @@ function helpHtml(){
  var sec=function(icon,title,items){ var h='<div style="background:#fff;border:1px solid #bcd0ea;border-left:6px solid #1f5aa6;border-radius:14px;padding:12px 14px;margin:0 0 12px"><h3 style="margin:0 0 6px;font-size:20px;color:#0d2f5e">'+icon+' '+title+'</h3><ul style="margin:0;padding-left:22px;font-size:17px;line-height:1.45">'; items.forEach(function(t){ h+='<li style="margin:4px 0">'+t+'</li>'; }); return h+'</ul></div>'; };
  var h='<div id="helpOverlay" role="dialog" aria-modal="true" style="position:fixed;inset:0;background:#eef3fa;z-index:60;overflow:auto;padding:16px 12px calc(16px + env(safe-area-inset-bottom))"><div style="max-width:600px;margin:0 auto">';
  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0;font-size:26px;color:#0d2f5e">Help</h2><button type="button" id="helpClose" style="font:inherit;font-size:17px;font-weight:600;padding:12px 18px;border-radius:12px;border:0;background:#0d2f5e;color:#fff">Close ✕</button></div>';
- h+=sec("▶️","How to start",["Check <b>My details</b> (☰ Sections) so your name and home are filled in.","Tap <b>Next</b> to move through the sections. Questions with a <b>*</b> should be answered.","Use <b>☰ Sections</b> to jump to any part."]);
+ h+=sec("▶️","How to start",["Check <b>My details</b> (☰ Sections) so your name and home or provider are filled in.","The first question, <b>What is this assessment for?</b>, decides which questions you see: <b>Care home</b> or <b>Home care</b> (care in the person's own home).","Tap <b>Next</b> to move through the sections. Questions with a <b>*</b> should be answered.","Use <b>☰ Sections</b> to jump to any part."]);
  h+=sec("💾","Saving and coming back",["Everything saves automatically as you type. There is no save button.","If you close the app, just open it again. You carry on where you left off.","Only one assessment is kept at a time on this device."]);
  h+=sec("🖨️","Making the PDF",["Go to the last step, <b>Review &amp; save</b>.","Tap <b>Print or Save as PDF</b>.","On iPhone/iPad: tap <b>Share</b>, then <b>Save to Files</b>. On Android: choose <b>Save as PDF</b>. On a computer: choose <b>Save as PDF</b> as the printer.","You can also tap <b>Download record (.html)</b> to save a copy that opens in any web browser."]);
+ h+=sec("🏠","Care home or home care",["The first question sets which questions you see. You can change it later from <b>Getting started</b>. Your answers are kept, and questions that don't apply are hidden.","In home care, never type a key safe, door or alarm code. Record where the key safe is, not the code.","Home care: use a work device with a screen lock if you can, and keep exports out of personal cloud storage."]);
+ h+=sec("🏥","Hospital",["If the person is in hospital, or coming from hospital, choose <b>Hospital</b> for where the assessment is, or where they are now.","A <b>Hospital details</b> step then asks for the hospital, ward, discharge-ready date, discharge summary and infection screening.","No discharge summary shows an amber flag. ICU or HDU also shows an amber flag for extra review."]);
  h+='<div class="notice" id="helpDp"><b>🔒 DATA PROTECTION</b>'+esc(DP_DISCLAIMER.replace(/^Data protection: /,""))+'<div style="margin-top:6px"><a href="./privacy.html" target="_blank" rel="noopener" style="font-weight:600;color:#1f5aa6">Privacy policy</a></div></div>';
- h+=sec("🔒","Sharing safely",["The PDF contains health information. File it in the home's approved records system.","Send it only by the home's approved secure method. Do not use personal email, WhatsApp or personal iCloud/Google.","Delete any copies left in Downloads or Files on the device."]);
+ h+=sec("🔒","Sharing safely",["The PDF contains health information. File it in the home's or provider's approved records system.","Send it only by the home's or provider's approved secure method. Do not use personal email, WhatsApp or personal iCloud/Google.","Delete any copies left in Downloads or Files on the device."]);
  h+=sec("📷","Photos",["Switch on <b>Photo consent recorded</b> and say who agreed, then the camera button works.","Choose what the photo shows (for example wound or ID photo) and add a short caption.","Photos are included in the PDF and the backup. They are deleted when you clear the assessment."]);
  h+=sec("🗑️","Clearing",["When the record is filed, tap <b>Clear this assessment from this phone</b> (in ☰ Sections or on the last screen).","Clearing does <b>not</b> remove your My details.","To remove your saved name and home, open <b>My details</b> and tap <b>Forget my details</b>."]);
  h+=sec("📶","Using it without internet",["Once opened, the app keeps working without internet.","Adding it to your home screen makes it easy to find."]);
@@ -1275,10 +796,11 @@ function autoMode(){
  if(ctNur) return {mode:"Nursing", why:"nursing care requested"};
  return {mode:"Nursing", why:"default until care type or home is chosen"};
 }
-function careMode(){ if(data.modeOverride==="Residential"||data.modeOverride==="Nursing") return data.modeOverride; return autoMode().mode; }
+function careMode(){ if(isDom()) return "Home care"; if(data.modeOverride==="Residential"||data.modeOverride==="Nursing") return data.modeOverride; return autoMode().mode; }
 function isRes(){ return careMode()==="Residential"; }
-function modeTitle(){ return "Guernsey "+careMode()+" Pre-Assessment"; }
+function modeTitle(){ return isDom()?"Guernsey Home Care Pre-Assessment":"Guernsey "+careMode()+" Pre-Assessment"; }
 function modeBadgeHtml(){
+ if(isDom()) return domBadgeHtml();
  var a=autoMode(), m=careMode(), ov=(data.modeOverride==="Residential"||data.modeOverride==="Nursing");
  var h='<div class="notice" id="modeBadge" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#e8f1fc;border:2px solid #1f5aa6;border-left:6px solid #0d2f5e">';
  h+='<span style="font-weight:700;color:#0d2f5e">Mode:</span><span id="modeVal" style="font-weight:700;background:#0d2f5e;color:#fff;border-radius:999px;padding:4px 12px">'+m+'</span>';
@@ -1288,6 +810,7 @@ function modeBadgeHtml(){
  return h+'</span></div>';
 }
 function bindMode(){
+ document.querySelectorAll("[data-gosetting]").forEach(function(b){ b.onclick=function(){ cur=0; render(); }; });
  document.querySelectorAll("[data-mode]").forEach(function(b){ b.onclick=function(){ var v=b.getAttribute("data-mode"); if(v==="Auto") delete data.modeOverride; else data.modeOverride=v; save(); setTitle(); render(); }; });
 }
 function napLevel(){
@@ -1339,35 +862,45 @@ var PROV=["Yes","Yes with training or support","No"];
 function matchGet(id){ var m=data.match||{}; return m[id]||{}; }
 function matchSet(id,k,v){ if(!data.match) data.match={}; if(!data.match[id]) data.match[id]={}; data.match[id][k]=v; save(); }
 function matchSummary(){
- var need=[], no=[], train=[], unanswered=[];
- MATCH.forEach(function(x){ var m=matchGet(x[0]); if(!m.needed) return; need.push(x[1]);
+ var dom=isDom(), need=[], no=[], train=[], unanswered=[], dnOpen=[], dnAgreed=[];
+ matchList().forEach(function(x){ var m=matchGet(x[0]); if(!m.needed) return; need.push(x[1]);
+  if(dom && NURSING_ONLY[x[0]]){ if(m.cn) dnAgreed.push({label:x[1],note:m.cnNote||""}); else dnOpen.push({label:x[1],note:m.note||""}); return; }
   if(m.provide==="No") no.push(x[1]); else if(m.provide==="Yes with training or support") train.push(x[1]); else if(m.provide!=="Yes") unanswered.push(x[1]); });
  var rn=resNursingNeeds(), rnOpen=rn.filter(function(x){return !x.agreed;}), rnAgreed=rn.filter(function(x){return x.agreed;});
  var sug="", why="";
- if(no.length){ sug="No"; why="Home cannot provide: "+no.join(", ")+"."; }
+ if(no.length){ sug="No"; why=W("Home cannot provide: ","The provider cannot provide: ")+no.join(", ")+"."; }
  else if(rnOpen.length){ sug="No"; why="Nursing need(s) in residential mode without agreed community nursing support: "+rnOpen.map(function(x){return x.label;}).join(", ")+"."; }
- else if(train.length || rnAgreed.length){ sug="Yes with conditions"; var cond=train.slice(); rnAgreed.forEach(function(x){ if(cond.indexOf(x.label)<0) cond.push(x.label+" (community nursing support agreed)"); });
-  why="Conditions: "+cond.join(", ")+" – training or support needed before / on admission."; }
- else if(need.length && !unanswered.length){ sug="Yes"; why="The home can provide all "+need.length+" care need(s) identified."; }
+ else if(train.length || rnAgreed.length || dnOpen.length || dnAgreed.length){ sug="Yes with conditions"; var cond=train.slice(); rnAgreed.forEach(function(x){ if(cond.indexOf(x.label)<0) cond.push(x.label+" (community nursing support agreed)"); });
+  dnOpen.forEach(function(x){ cond.push(x.label+" (community nurse input to be agreed)"); }); dnAgreed.forEach(function(x){ cond.push(x.label+" (community nurse input agreed)"); });
+  why="Conditions: "+cond.join(", ")+W(" – training or support needed before / on admission."," – training, support or community nurse input needed before care starts."); }
+ else if(need.length && !unanswered.length){ sug="Yes"; why=W("The home can provide all ","The provider can provide all ")+need.length+" care need(s) identified."; }
  else if(!need.length){ sug=""; why="No care needs ticked yet."; }
  if(unanswered.length && !no.length) why+=(why?" ":"")+"Not yet answered: "+unanswered.join(", ")+".";
- return {need:need,no:no,train:train,unanswered:unanswered,sug:sug,why:why,rnOpen:rnOpen,rnAgreed:rnAgreed};
+ return {need:need,no:no,train:train,unanswered:unanswered,sug:sug,why:why,rnOpen:rnOpen,rnAgreed:rnAgreed,dnOpen:dnOpen,dnAgreed:dnAgreed};
 }
 function matchHtml(){
- var h='<div class="calc hlpanel" id="matchBox"><h3>Skills &amp; resources match</h3><div class="src">For each care need: is it needed? If yes, can the home provide it? Judge on assessed needs and what the home can provide.</div>';
- MATCH.forEach(function(x){
+ var dom=isDom();
+ var h='<div class="calc hlpanel" id="matchBox"><h3>Skills &amp; resources match</h3><div class="src">'+W("For each care need: is it needed? If yes, can the home provide it? Judge on assessed needs and what the home can provide.","For each care need: is it needed? If yes, can the provider provide it? Judge on assessed needs and what the provider can provide. Nursing tasks need community nurse input.")+'</div>';
+ matchList().forEach(function(x){
   var m=matchGet(x[0]);
   h+='<div class="mrow" style="border-top:1px solid #d6e0ee;padding:8px 0"><label class="chk"><input type="checkbox" data-mneed="'+x[0]+'" '+(m.needed?"checked":"")+'><span><b>'+esc(x[1])+'</b> – needed?</span></label>';
   if(m.needed){
-   h+='<div style="margin:6px 0 0 30px"><label class="t" style="font-size:14px">Home can provide?</label><select data-mprov="'+x[0]+'"><option value="">Tap to choose…</option>';
-   PROV.forEach(function(p){ h+='<option'+(m.provide===p?" selected":"")+'>'+p+'</option>'; });
-   h+='</select><input type="text" data-mnote="'+x[0]+'" placeholder="Notes (e.g. training needed, equipment, timescale)" style="margin-top:6px" value="'+esc(m.note||"")+'">';
-   if(isRes() && NURSING_ONLY[x[0]]){
-    h+='<div class="nurswarn" style="margin-top:6px;border-radius:10px;padding:8px 10px;font-size:14px;'+(m.cn?'background:#fff4e0;border:1px solid #f0d9a8;border-left:5px solid #b26a00;color:#6b4000':'background:#fdecea;border:1px solid #e3a3a3;border-left:5px solid #c62828;color:#7f1d1d')+'">⚠️ '+NURSING_WARN+(m.cn?' (community nursing support agreed)':'')+'</div>';
-    h+='<label class="chk" style="margin-top:6px"><input type="checkbox" data-mcn="'+x[0]+'" '+(m.cn?"checked":"")+'><span>Community nursing support agreed</span></label>';
-    if(m.cn) h+='<input type="text" data-mcnnote="'+x[0]+'" placeholder="Community nursing notes (who, how often, agreed by)" style="margin-top:6px" value="'+esc(m.cnNote||"")+'">';
+   if(dom && NURSING_ONLY[x[0]]){
+    h+='<div style="margin:6px 0 0 30px"><div class="dnwarn" style="border-radius:10px;padding:8px 10px;font-size:14px;'+(m.cn?'background:#e8f1fc;border:1px solid #bcd0ea;border-left:5px solid #1f5aa6;color:#16233a':'background:#fff4e0;border:1px solid #f0d9a8;border-left:5px solid #b26a00;color:#6b4000')+'">⚠️ Needs community nurse input'+(m.cn?' (agreed)':' – not yet agreed')+'</div>';
+    h+='<label class="chk" style="margin-top:6px"><input type="checkbox" data-mcn="'+x[0]+'" '+(m.cn?"checked":"")+'><span>Community nurse input agreed</span></label>';
+    if(m.cn) h+='<input type="text" data-mcnnote="'+x[0]+'" placeholder="Community nurse notes (who, how often, agreed by)" style="margin-top:6px" value="'+esc(m.cnNote||"")+'">';
+    h+='<input type="text" data-mnote="'+x[0]+'" placeholder="Notes" style="margin-top:6px" value="'+esc(m.note||"")+'"></div>';
+   } else {
+    h+='<div style="margin:6px 0 0 30px"><label class="t" style="font-size:14px">'+W("Home can provide?","Provider can provide?")+'</label><select data-mprov="'+x[0]+'"><option value="">Tap to choose…</option>';
+    PROV.forEach(function(p){ h+='<option'+(m.provide===p?" selected":"")+'>'+p+'</option>'; });
+    h+='</select><input type="text" data-mnote="'+x[0]+'" placeholder="Notes (e.g. training needed, equipment, timescale)" style="margin-top:6px" value="'+esc(m.note||"")+'">';
+    if(isRes() && NURSING_ONLY[x[0]]){
+     h+='<div class="nurswarn" style="margin-top:6px;border-radius:10px;padding:8px 10px;font-size:14px;'+(m.cn?'background:#fff4e0;border:1px solid #f0d9a8;border-left:5px solid #b26a00;color:#6b4000':'background:#fdecea;border:1px solid #e3a3a3;border-left:5px solid #c62828;color:#7f1d1d')+'">⚠️ '+NURSING_WARN+(m.cn?' (community nursing support agreed)':'')+'</div>';
+     h+='<label class="chk" style="margin-top:6px"><input type="checkbox" data-mcn="'+x[0]+'" '+(m.cn?"checked":"")+'><span>Community nursing support agreed</span></label>';
+     if(m.cn) h+='<input type="text" data-mcnnote="'+x[0]+'" placeholder="Community nursing notes (who, how often, agreed by)" style="margin-top:6px" value="'+esc(m.cnNote||"")+'">';
+    }
+    h+='</div>';
    }
-   h+='</div>';
   }
   h+='</div>';
  });
@@ -1401,8 +934,10 @@ function matchFlags(f){
  var s=matchSummary(), sec="Can we meet needs? – matching";
  s.rnOpen.forEach(function(x){ f.push({lv:"red",txt:"Nursing need in residential mode: "+x.label+" – "+NURSING_WARN,note:"",sec:sec}); });
  s.rnAgreed.forEach(function(x){ f.push({lv:"amber",txt:"Nursing need in residential mode: "+x.label+" – community nursing support agreed",note:x.note,sec:sec}); });
+ s.dnOpen.forEach(function(x){ f.push({lv:"amber",txt:"Community nurse input needed: "+x.label.replace(" (community nurse input)","")+" – not yet agreed",note:x.note,sec:sec}); });
+ s.dnAgreed.forEach(function(x){ f.push({lv:"amber",txt:"Community nurse input agreed: "+x.label.replace(" (community nurse input)",""),note:x.note,sec:sec}); });
  var nmm=napMismatch(); if(nmm) f.push({lv:nmm.lv,txt:"⚠️ "+nmm.txt,note:"",sec:"Funding & Guernsey paperwork"});
- s.no.forEach(function(n){ f.push({lv:"red",txt:"Home cannot provide: "+n,note:(matchGet(MATCH.filter(function(x){return x[1]===n;})[0][0]).note)||"",sec:sec}); });
+ s.no.forEach(function(n){ f.push({lv:"red",txt:W("Home cannot provide: ","The provider cannot provide: ")+n,note:(matchGet(matchList().filter(function(x){return x[1]===n;})[0][0]).note)||"",sec:sec}); });
  s.train.forEach(function(n){ f.push({lv:"amber",txt:"Can provide with training or support: "+n,note:"",sec:sec}); });
  if(s.unanswered.length) f.push({lv:"amber",txt:"Skills & resources match not answered for: "+s.unanswered.join(", "),note:"",sec:sec});
  if(s.sug && data.canMeet && data.canMeet!==s.sug && !data.canMeetWhy) f.push({lv:"amber",txt:"Decision ("+data.canMeet+") differs from the suggested outcome ("+s.sug+") – record reasons",note:"",sec:sec});
@@ -1414,18 +949,19 @@ function matchFlags(f){
  if(data.presBh==="Yes" && !(data.bhTriggers||data.bhHelps)) f.push({lv:"amber",txt:"Behaviour that challenges – record triggers and what helps",note:"",sec:sec});
 }
 function matchReportHtml(){
- var s=matchSummary(), h='<h2 class="hlh">Can we meet needs? – skills &amp; resources match</h2><table class="sc chart"><tr><th>Care need</th><th>Needed?</th><th>Home can provide</th><th>Notes</th></tr>';
- MATCH.forEach(function(x){ var m=matchGet(x[0]); var c=m.provide==="No"?"bg-red":m.provide==="Yes with training or support"?"bg-amber":m.provide==="Yes"?"bg-green":"";
+ var dom=isDom(), s=matchSummary(), h='<h2 class="hlh">Can we meet needs? – skills &amp; resources match</h2><table class="sc chart"><tr><th>Care need</th><th>Needed?</th><th>'+W("Home can provide","Provider can provide")+'</th><th>Notes</th></tr>';
+ matchList().forEach(function(x){ var m=matchGet(x[0]);
+  if(dom && NURSING_ONLY[x[0]]){ h+='<tr><td>'+esc(x[1])+'</td><td>'+(m.needed?"Yes":"No")+'</td><td class="'+(m.needed?(m.cn?"bg-green":"bg-amber"):"")+'">'+(m.needed?(m.cn?"Community nurse input agreed"+(m.cnNote?" ("+esc(m.cnNote)+")":""):"Community nurse input not yet agreed"):"—")+'</td><td>'+esc(m.note||"")+'</td></tr>'; return; }
+  var c=m.provide==="No"?"bg-red":m.provide==="Yes with training or support"?"bg-amber":m.provide==="Yes"?"bg-green":"";
   h+='<tr><td>'+esc(x[1])+'</td><td>'+(m.needed?"Yes":"No")+'</td><td class="'+(m.needed?c:"")+'">'+(m.needed?esc(m.provide||"Not answered"):"—")+'</td><td>'+esc(m.note||"")+'</td></tr>'; });
  h+='</table>';
  if(isRes()){ MATCH.forEach(function(x){ var m=matchGet(x[0]); if(NURSING_ONLY[x[0]] && m.needed) h+='<div class="small">⚠️ <b>'+esc(x[1])+':</b> '+NURSING_WARN+(m.cn?' – <b>community nursing support agreed</b>'+(m.cnNote?' ('+esc(m.cnNote)+')':''):' – community nursing support not recorded as agreed')+'</div>'; }); }
  var nmm2=napMismatch(); if(nmm2) h+='<div class="small">⚠️ <b>'+esc(nmm2.txt)+'</b></div>';
- h+='<div class="small"><b>Mode:</b> '+esc(careMode())+(napLevel()?' · <b>NAP approved level:</b> '+esc(napLevel()):'')+'</div><div class="small"><b>Suggested outcome:</b> '+esc(s.sug||"—")+(s.why?" – "+esc(s.why):"")+' · <b>Assessor decision:</b> '+esc(data.canMeet||"—")+'</div>';
+ h+='<div class="small"><b>Mode:</b> '+esc(careMode())+(!dom&&napLevel()?' · <b>NAP approved level:</b> '+esc(napLevel()):'')+'</div><div class="small"><b>Suggested outcome:</b> '+esc(s.sug||"—")+(s.why?" – "+esc(s.why):"")+' · <b>Assessor decision:</b> '+esc(data.canMeet||"—")+'</div>';
  return h;
 }
-
 /* ---------- Share button ---------- */
-var SHARE_WARN="Share this record?\n\nIt contains health information. Choose a SECURE route only, such as your work email or the home's records system.\n\nDo NOT share by WhatsApp, text message or personal email.\n\nAfter sharing, delete any copies left on this device.";
+var SHARE_WARN="Share this record?\n\nIt contains health information. Choose a SECURE route only, such as your work email or the home's or provider's records system.\n\nDo NOT share by WhatsApp, text message or personal email.\n\nAfter sharing, delete any copies left on this device.";
 function shareSupported(){ try{ return !!(navigator.share && window.File && navigator.canShare); }catch(e){ return false; } }
 function shareFile(name, text, type){
  if(!confirm(SHARE_WARN)) return;
@@ -1439,14 +975,14 @@ function shareFile(name, text, type){
 }
 
 /* ---------- Navigation ---------- */
-$("nextBtn").onclick=function(){ if(cur===S.length-1){ doPrint(); return; } cur++; render(); };
+$("nextBtn").onclick=function(){ if(S[cur].id==="start" && !data.setting){ toast("Please choose what this assessment is for"); return; } if(cur===S.length-1){ doPrint(); return; } cur++; render(); };
 $("backBtn").onclick=function(){ if(cur>0){cur--;render();} };
 $("menuBtn").onclick=function(){ var h='<h3>Jump to a section</h3>'; S.forEach(function(s,i){ h+='<button data-i="'+i+'" class="'+(i===cur?"cur":"")+'"><span class="dot'+((s.q.length&&sectionDone(s))||(s.photos&&photos.length)?" done":"")+'"></span>'+(i+1)+'. '+esc(s.title)+'</button>'; }); h+='<button id="menuHelp">❓ Help</button>'; h+='<button id="menuWalk">👋 How to use (walkthrough)</button>'; h+='<button id="menuMe">👤 My details (assessor &amp; assessing home)</button>'; h+='<button class="danger" id="menuClear">🗑️ Clear this assessment from this phone</button>'; $("menuSheet").innerHTML=h; $("menu").classList.add("on"); };
 $("menu").onclick=function(e){ if(e.target.closest("#menuClear")){ $("menu").classList.remove("on"); clearAll(); return; } if(e.target.closest("#menuMe")){ $("menu").classList.remove("on"); showMe(false); return; } if(e.target.closest("#menuHelp")){ $("menu").classList.remove("on"); showHelp(); return; } if(e.target.closest("#menuWalk")){ $("menu").classList.remove("on"); startWalk(); return; } var b=e.target.closest("button[data-i]"); if(b){ cur=+b.getAttribute("data-i"); render(); } $("menu").classList.remove("on"); };
 window.addEventListener("beforeprint",function(){ if(!photos.length) photosLoad().then(function(){ if(photos.length) $("report").innerHTML=reportHtml(); }); $("report").innerHTML=reportHtml(); });
 checkOld();
 if($("dpDisc")) $("dpDisc").textContent=DP_DISCLAIMER;
-function setTitle(){ var t=$("title"); if(t) t.textContent=careMode()+" Pre-Assessment"+(meHomeText()?" · "+meHomeText():""); }
+function setTitle(){ var t=$("title"); if(t) t.textContent=careMode()+" Pre-Assessment"+(isDom()?(me.provider?" · "+me.provider:""):(meHomeText()?" · "+meHomeText():"")); }
 setTitle();
 if(!walkSeen()) startWalk(); else if(!meSeen) showMe(true);
 photosLoad().then(function(){ if(S[cur].photos||S[cur].id==="review") render(); });
