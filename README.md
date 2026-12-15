@@ -66,3 +66,17 @@ Built against: Guernsey Standards for Care Homes (Std 2 Contract, 3 Assessment, 
 - The old fixed overlay is removed. Browsers that do not support margin boxes (for example Safari on iPhone) print the confidentiality block once, at the end of the report.
 - The closing note is kept with the sign-off block so it does not end up alone on a page.
 - The downloaded .html record uses the same print layout.
+
+## All ages and populations (gpa-v8)
+
+- **Who is it for?** The first page now has six big cards: Older adult, Adult (18–64), Child or young person, Mental health, Learning disability / autism, and Complex care. Each card has a small **i** that explains who it is for, with examples; tapping the **i** does not choose the card. Then choose Care home or Home care as before (Hospital stays as a location).
+- **Age rules.** Mental health, Learning disability / autism and Complex care use the date of birth (or a typed age) to apply child or adult rules. If the date of birth does not match the chosen card, a warning appears and an amber flag is added. Ages 16–17 show an amber consent banner.
+- **Child or young person in a care home** is not flagged. A neutral blue note asks you to check the service is registered and staffed for under-18s, and that child safeguarding and parental consent arrangements are in place.
+- **New sections** appear only for the group they apply to: consent, parental responsibility and competence; children's funding; education, development and family; safeguarding (references and dates only); mental health legal status, risk and crisis plan; learning disability / autism (communication, Hospital Passport recorded but not copied, behaviour support, restrictive practices, sensory needs); complex care skills/training and equipment.
+- **Draft sections.** Child and mental health sections show "Draft – awaiting specialist clinical check" in the app and in the PDF.
+- **Scores.** Every score has an internal on/off switch (the SCORES settings object), so a licence-free build is possible. MUST stays on for adults. MUST and Waterlow are off for children; FRAT is for older adults only; Abbey is not used for children. Free tools added: 4AT (delirium), and optional PHQ-9, GAD-7 and AUDIT, with credits in the PDF. Licensed tools (FLACC, Wong-Baker, STAMP, PYMS, Glamorgan, UK90, CFS, PURPOSE-T, DisDAT, HoNOS, SDQ, CRAFFT, C-SSRS, Braden QD) are not reproduced; structured non-scored questions are used instead.
+- **Capacity wording** softened, because the Capacity (Bailiwick of Guernsey) Law, 2020 is coming into force in stages. "ReSPECT" is now "Advance Care Plan (ACP)".
+- **Guernsey contacts** shown in the safeguarding section: MASH 01481 223182 (office hours) and out of hours via the Hospital switchboard 01481 220000 (Emergency Duty Team); Adult Safeguarding Team 01481 225960.
+- The PDF title is now "Guernsey [Care Home / Home Care] Pre-Assessment – [Group]", and shows only the sections that apply.
+- Switching group keeps your answers; questions that don't apply are hidden.
+- Service worker cache bumped to **gpa-v8**.

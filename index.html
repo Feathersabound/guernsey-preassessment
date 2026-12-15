@@ -153,6 +153,16 @@ nav.foot button{flex:1;font:inherit;font-weight:600;padding:14px;border-radius:1
 .rp .dpf{font-size:8pt;color:#7f1d1d;font-weight:700;margin-top:8px;border-top:1.5px solid #c62828;padding-top:5px}
 .rp .dpf .dpdisc{display:block;font-size:6.5pt;color:#444;font-weight:400;line-height:1.3;margin-top:2px}
 #printPage{display:none}
+.whogrid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:8px}
+@media (min-width:520px){.whogrid{grid-template-columns:1fr 1fr}}
+.whocard{position:relative;border:2px solid #1f5aa6;border-radius:16px;background:#fff}
+.whocard.sel{background:#0d2f5e;border-color:#0d2f5e}
+.whomain{display:block;width:100%;font:inherit;text-align:left;background:none;border:0;padding:16px 56px 16px 16px;color:#0d2f5e;cursor:pointer;border-radius:14px;min-height:76px}
+.whocard.sel .whomain{color:#fff}
+.whoe{font-size:24px;margin-right:6px}.whot{font-size:19px;font-weight:700}.whos{display:block;font-size:14px;opacity:.85;margin-top:2px}
+.whoi{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:2px solid #1f5aa6;background:#e8f1fc;color:#0d2f5e;font:700 17px/1 Georgia,serif;font-style:italic;cursor:pointer}
+.whoinfo{margin:0 12px 12px;padding:10px 12px;border-radius:12px;background:#f1f5fb;color:#16233a;font-size:14.5px;line-height:1.45}
+.rp .draftban{font-size:9pt;font-weight:700;color:#8a5200;background:#fff4e0;border-left:4px solid #b26a00;padding:3px 7px;margin:4px 0 0}
 </style>
 <style id="printPage"></style>
 </head>
@@ -236,14 +246,14 @@ var SALL = [
   {id:"contractTalk", l:"Fees, contract & terms explained (Standard 2)", t:"tog"},
   {id:"visitOffered", l:"Visit / trial stay offered to the person & family (Standard 5)", t:"tog"}
  ]},
- {id:"capacity", title:"Capacity, consent & legal", say:"A few questions on decision-making, under the Capacity (Bailiwick of Guernsey) Law, 2020.", q:[
+ {id:"capacity", title:"Capacity, consent & legal", say:"A few questions on decision-making. The Capacity (Bailiwick of Guernsey) Law, 2020 is coming into force in stages (Lasting Powers of Attorney are in force; advance decisions and advance care plans started in May 2025), so check which parts apply now.", q:[
   {id:"capConcern", l:"Any doubt about capacity to decide on moving into care?", t:"tog", onFlag:["amber","Capacity in doubt – a decision-specific capacity assessment is needed"], d:"What's the concern?"},
   {id:"capStatus", l:"Capacity for this decision", t:"sel", req:1, o:["Has capacity – agrees to move","Has capacity – undecided","Lacks capacity – best-interests decision needed","Assessment not yet done"], flagIf:{"Lacks capacity – best-interests decision needed":["red","Lacks capacity – record best-interests decision and involve attorney / family"],"Assessment not yet done":["amber","Capacity assessment not yet done"]}},
   {id:"lpa", l:"Lasting Power of Attorney", t:"sel", o:["None","Health & Welfare LPA – registered","Property & Financial Affairs LPA – registered","Both LPAs registered","Said to exist – not yet seen","Deputy appointed by the Court","Unknown"], flagIf:{"Said to exist – not yet seen":["amber","Ask to see the LPA / deputy order"]}},
   {id:"lpaName", l:"Attorney / deputy name & phone", t:"text"},
-  {id:"pa", l:"Will care involve significant restrictions (e.g. locked doors, constant supervision) the person can't consent to?", t:"tog", onFlag:["red","Protective Authorisation likely needed under the Capacity Law before / on admission"], d:"Which restrictions?"},
-  {id:"adrt", l:"Advance decision to refuse treatment in place", t:"tog", onFlag:["amber","Advance decision in place – get a copy"], d:"Details"},
-  {id:"resus", hl:"resus", l:"Resuscitation / future care plan", t:"sel", req:1, o:["For CPR – no DNACPR","DNACPR in place (copy seen)","DNACPR said to exist – not seen","ReSPECT / advance care plan in place","Not discussed yet"], flagIf:{"DNACPR said to exist – not seen":["red","DNACPR not seen – obtain the original before admission"],"Not discussed yet":["amber","Resuscitation wishes not yet discussed"]}}
+  {id:"pa", l:"Will care involve significant restrictions (e.g. locked doors, constant supervision) the person can't consent to?", t:"tog", onFlag:["red","Significant restrictions – check whether a Protective Authorisation will be needed (the scheme is being brought in in stages) and take advice before admission"], d:"Which restrictions?"},
+  {id:"adrt", l:"Advance Decision to Refuse Treatment (ADRT, Capacity Law) in place", t:"tog", onFlag:["amber","ADRT in place – get a copy"], d:"Details"},
+  {id:"resus", hl:"resus", l:"DNACPR, Advance Care Plan (ACP) and future care", t:"sel", req:1, o:["For CPR – no DNACPR","DNACPR in place (copy seen)","DNACPR said to exist – not seen","Advance Care Plan (ACP) in place","Not discussed yet"], flagIf:{"DNACPR said to exist – not seen":["red","DNACPR not seen – obtain the original before admission"],"Not discussed yet":["amber","Resuscitation wishes not yet discussed"]}}
  ]},
  {id:"health", title:"Health & medicines", say:"Let's cover health conditions and medication.", q:[
   {id:"diagnoses", l:"Main diagnoses / medical history", t:"txt", req:1},
@@ -361,7 +371,7 @@ var SALL = [
 var ROLE_CARE=["Registered Nurse","Home Manager / Matron","Deputy Manager","Senior Carer","Other"];
 var ROLE_DOM=["Registered Nurse","Manager","Home Manager / Matron","Deputy Manager","Care coordinator / supervisor","Senior Carer","Other"];
 /* Princess Elizabeth Hospital wards and units – from gov.gg/hospitalwards (adult wards and units; maternity and children's wards are not listed – use Other) */
-var PEH_WARDS=["Intensive Care Unit (ICU)","Carey Ward (acute medical)","Brock Ward (acute medical)","De Sausmarez Ward (orthopaedic)","Le Marchant Ward (assessment & rehabilitation)","Victoria Ward (private)","Day Patient Unit (DPU)","Day Assessment Unit (DAU)","Other (type in)"];
+var PEH_WARDS=["Intensive Care Unit (ICU)","Carey Ward (acute medical)","Brock Ward (acute medical)","De Sausmarez Ward (orthopaedic)","Le Marchant Ward (assessment & rehabilitation)","Victoria Ward (private)","Frossard Ward (Children)","Day Patient Unit (DPU)","Day Assessment Unit (DAU)","Other (type in)"];
 var PEH_NAME="Princess Elizabeth Hospital (Guernsey)";
 var HOSP_TYPES=["Emergency Department","Medical Assessment or Admissions unit","ICU or Critical Care","HDU","Medical ward","Surgical ward","Orthopaedic or Trauma","Stroke or Rehabilitation","Mental health (e.g. Oberlands)","Day patient or Day surgery","Minor injuries or walk-in","Other (type in)"];
 var HOSP_SUM_OK=["Yes – received and read","Not applicable – attended only, not admitted"];
@@ -551,7 +561,7 @@ function roleList(){ return isDom()?ROLE_DOM:ROLE_CARE; }
 function matchList(){ return isDom()?MATCH_DOM:MATCH; }
 function neededItems(){ return isDom()?NEEDED_DOM:NEEDED; }
 function photoTypes(){ if(!isDom()) return PHOTO_TYPES; var a=PHOTO_TYPES.slice(); a.splice(a.length-1,0,"Home / access / hazards (no people or documents)"); return a; }
-function sSig(){ return (isDom()?"d":"c")+(hospOn()?"h":""); }
+function sSig(){ return (isDom()?"d":"c")+(hospOn()?"h":"")+popSig(); }
 function buildS(){
  var dom=isDom(), out=[];
  SALL.forEach(function(sec){
@@ -568,7 +578,7 @@ function buildS(){
    });
    c.q=qs;
   }
-  out.push(c);
+  c=popFilterSec(c); if(c) out.push(c);
  });
  return out;
 }
@@ -588,6 +598,8 @@ function migrateData(){
  if(c==="Princess Elizabeth Hospital"){ data.currentLoc="Hospital"; if(!data.hospName) data.hospName=PEH_NAME; }
  else if(c==="Other hospital"){ data.currentLoc="Hospital"; if(!data.hospName) data.hospName="Other (type in)"; }
  if(!data.setting && (data.name||data.dob||data.careType||data.reason||data.nokName||data.assessHome||data.nap)) data.setting="Care home";
+ if(data.setting && !data.who) data.who="older";
+ if(data.resus==="ReSPECT / advance care plan"+" in place") data.resus="Advance Care Plan (ACP) in place";
 }
 function setSetting(v){
  if(data.setting===v) return;
@@ -652,6 +664,446 @@ function hospText(){
  return [n||"hospital not entered",t,w].filter(Boolean).join(" · ");
 }
 function hospLine(){ return hospOn()?'<br>Hospital: <b>'+esc(hospText())+'</b>':''; }
+/* ---------- Population (WHO) layer – gpa-v8 ---------- */
+/* Score settings. Set on:false to build a copy without that tool (e.g. a licence-free build). */
+var SCORES={
+ must:{on:true, name:"MUST (BAPEN)"},
+ waterlow:{on:true, name:"Waterlow"},
+ frat:{on:true, name:"FRAT falls (Peninsula Health)"},
+ abbey:{on:true, name:"Abbey Pain Scale"},
+ fourAT:{on:true, name:"4AT (delirium)"},
+ phq9:{on:true, name:"PHQ-9"},
+ gad7:{on:true, name:"GAD-7"},
+ audit:{on:true, name:"AUDIT"}
+};
+var WHO_LIST=[
+ {v:"older", t:"Older adult", e:"👵", s:"Aged 65 or over", i:"For people aged 65 or over. Use it for most care home and home care assessments of older people, including people living with dementia or frailty. Examples: an 82-year-old moving into a nursing home after a fall; a 70-year-old who needs morning and evening home care visits."},
+ {v:"adult", t:"Adult (18–64)", e:"🧑", s:"Aged 18 to 64", i:"For adults aged 18 to 64 whose main needs are physical or medical. Examples: a 45-year-old after a stroke; a 58-year-old with multiple sclerosis who needs home care. If the main need is mental health, a learning disability or autism, or very complex nursing, choose that card instead."},
+ {v:"child", t:"Child or young person", e:"🧒", s:"Under 18", i:"For anyone under 18. It asks about parental responsibility, consent, safeguarding, school and development. Examples: a 9-year-old who needs home care after surgery; a 15-year-old going home from Frossard Ward. If the main need is mental health, learning disability / autism or complex nursing, you can choose that card instead – child rules still apply from the date of birth."},
+ {v:"mh", t:"Mental health", e:"🧠", s:"Any age – main need is mental health", i:"For a person of any age whose main need is their mental health. It adds legal status under the Mental Health (Bailiwick of Guernsey) Law, 2010, Tribunal, risk, relapse signs and a crisis plan. Examples: a 40-year-old on a community treatment order moving into supported care; a 70-year-old with long-term psychosis. Enter the date of birth (or age) inside – child or adult rules follow from it."},
+ {v:"ld", t:"Learning disability / autism", e:"🧩", s:"Any age", i:"For a person of any age with a learning disability and/or autism. It adds a communication passport, whether they have a Hospital Passport (recorded, not copied), reasonable adjustments, behaviour support, restrictive practices and sensory needs. Examples: a 25-year-old autistic man who needs support at home; a 16-year-old with Down's syndrome. The date of birth (or age) inside decides child or adult rules."},
+ {v:"complex", t:"Complex care", e:"🫁", s:"Any age – complex nursing needs", i:"For a person of any age with complex nursing needs, such as a tracheostomy, ventilation, tube feeding, seizure rescue medicine or end of life care. It adds a skills and training list, equipment, a power-cut plan and staffing. Examples: a 30-year-old with a spinal injury who uses a ventilator; a 6-year-old with a gastrostomy and epilepsy. The date of birth (or age) inside decides child or adult rules."}
+];
+function whoObj(){ for(var i=0;i<WHO_LIST.length;i++) if(WHO_LIST[i].v===data.who) return WHO_LIST[i]; return null; }
+function popAge(){ var a=ageYears(); if(a!==null) return a; var n=num(data.whoAge); return n===null?null:Math.floor(n); }
+function popBand(){
+ var w=data.who||"older", a=popAge();
+ if(w==="older") return "older"; if(w==="adult") return "adult"; if(w==="child") return "child";
+ if(a===null) return "adult"; if(a<18) return "child"; if(a>=65) return "older"; return "adult";
+}
+function isChild(){ return popBand()==="child"; }
+function whoTitle(){
+ var o=whoObj(); if(!o) return "";
+ var t=o.t; if(data.who==="adult") t="Adult";
+ if(data.who==="mh"||data.who==="ld"||data.who==="complex") t+=" ("+(popAge()===null?"age not recorded":(isChild()?"Child":"Adult"))+")";
+ return t;
+}
+function whoShort(){ var o=whoObj(); return o?(data.who==="adult"?"Adult":o.t):""; }
+function scoreOn(k){
+ var s=SCORES[k]; if(!s||!s.on) return false;
+ var b=popBand();
+ if(k==="frat") return b==="older";
+ if(k==="fourAT") return b!=="child";
+ if(b==="child") return false;
+ return true;
+}
+function popDraft(){ return isChild()||data.who==="mh"; }
+function draftBan(){ return '<div class="notice draftban" style="background:#fff4e0;border-left:6px solid #b26a00;font-weight:700;color:#8a5200">📝 Draft – awaiting specialist clinical check</div>'; }
+var popNeed=function(id){ return function(){ return !!data[id] && data[id]!=="Not needed"; }; };
+var LVL=["None known","Low","Medium","High","Not assessed"];
+/* New sections */
+var POP_SECTIONS={
+ prc:{id:"prc", title:"Consent, parental responsibility & competence", draft:1, popIf:function(){ return isChild(); }, say:"For a child or young person: who has parental responsibility, who is consenting, and what the young person wants.", q:[
+  {id:"prc1617", t:"info", l:"Aged 16 or 17: the Capacity Law applies from 16, but parental responsibility continues until 18. Record both the young person's own decision and the parental responsibility holder's view. The consent pathway needs to be confirmed.", showFn:function(){ var a=popAge(); return a===16||a===17; }},
+  {id:"prNames", l:"Who has parental responsibility (names, relationship, contact)", t:"txt", req:1},
+  {id:"prOrder", l:"Any order affecting parental responsibility", t:"sel", o:["None","Care Requirement (Child, Youth and Community Tribunal)","Community Parenting Order (HSC has parental responsibility)","Other court order","Not known"], flagIf:{"Not known":["amber","Not known whether an order affects parental responsibility – check"]}},
+  {id:"prOrderRef", l:"Order reference and date (no narrative)", t:"text", showFn:function(){ return !!data.prOrder && data.prOrder!=="None" && data.prOrder!=="Not known"; }},
+  {id:"prConsent", l:"Consent recorded from a person with parental responsibility", t:"tog", d:"Who gave consent, and date"},
+  {id:"childViews", l:"The child's or young person's own wishes and feelings", t:"txt"},
+  {id:"competence", l:"Competence for this decision", t:"sel", o:["Not assessed yet","Competent for this decision (Gillick, under 16)","Not competent for this decision","Aged 16–17 – own decision and capacity recorded","Not applicable (too young)"]},
+  {id:"competenceNote", l:"How competence was assessed", t:"text"},
+  {id:"noInfo", l:"Anyone who must NOT be given information (names only)", t:"text"}
+ ]},
+ fundchild:{id:"fundchild", title:"Funding & support routes", draft:1, popIf:function(){ return isChild(); }, say:"Children are not funded through the Needs Assessment Panel or Long-term Care Benefit. Record the route.", q:[
+  {id:"fcRoute", l:"Main funding or support route", t:"sel", o:["HSC Children's services","Complex Needs Panel (off-island placement)","Severe Disability Benefit / Carer's Allowance","Privately funded","Other","Not known yet"], flagIf:{"Not known yet":["amber","Funding or support route not yet known"]}},
+  {id:"fcNote", l:"Funding details", t:"text"}
+ ]},
+ edu:{id:"edu", title:"Education, development & family", draft:1, popIf:function(){ return isChild(); }, say:"School, development and family for a child or young person.", q:[
+  {id:"school", l:"School or nursery, and year", t:"text"},
+  {id:"attend", l:"School attendance", t:"sel", o:["Attends full time","Part-time timetable","Not attending","Not of school age","Not known"]},
+  {id:"aln", l:"Additional learning needs (ALN)", t:"sel", o:["None","Support in place","ALN Determination","Being assessed","Not known"]},
+  {id:"devStage", l:"Development, milestones and play", t:"txt"},
+  {id:"toilet", l:"Toileting stage", t:"sel", o:["Nappies / pads","Toilet training","Independent","Needs help","Not applicable"]},
+  {id:"comfort", l:"Comfort objects, routines and who the child trusts", t:"text"},
+  {id:"immun", l:"Immunisations", t:"sel", o:["Up to date","Not up to date","Not known"], flagIf:{"Not up to date":["amber","Immunisations not up to date"]}},
+  {id:"chr", l:"Personal child health record seen", t:"tog"},
+  {id:"camhs", l:"CAMHS (Child and Adolescent Mental Health Service)", t:"sel", o:["Not involved","Referral made","Open to CAMHS","Not known"]},
+  {id:"transition", l:"Transition to adult services (ages 14+)", t:"sel", showFn:function(){ var a=popAge(); return a!==null&&a>=14; }, o:["Transition plan started – lead named","Not started","Not applicable"]},
+  {id:"transitionLead", l:"Transition lead (name / team)", t:"text", showFn:function(){ return data.transition==="Transition plan started – lead named"; }},
+  {id:"siblings", l:"Who lives at home (siblings, family)", t:"text"},
+  {id:"youngCarer", l:"Young carer, or siblings who are young carers", t:"tog", d:"Details"}
+ ]},
+ safeg:{id:"safeg", title:"Safeguarding (references only)", say:"Record references and dates only – no narrative. Detail belongs in the safeguarding record.", q:[
+  {id:"sgInfoC", t:"info", showFn:function(){ return isChild(); }, l:"Children: Multi-Agency Support Hub (MASH) 01481 223182 (Mon–Thu 8.45am–5pm, Fri 8.45am–4.45pm). Out of hours: Emergency Duty Team via the hospital switchboard 01481 220000 (gov.gg/childprotection). Immediate danger: 999."},
+  {id:"sgInfoA", t:"info", showFn:function(){ return !isChild(); }, l:"Adults: Adult Safeguarding Team 01481 225960, AdultSafeguardingTeam@gov.gg (Mon–Fri 8.45am–5pm). Out of hours or emergency: Police 999 (gov.gg/Adult-Safeguarding)."},
+  {id:"sgOpen", l:"Child safeguarding involvement", t:"sel", showFn:function(){ return isChild(); }, o:["None known","Referral made to MASH","Child in Need plan","Child Protection plan","Child, Youth and Community Tribunal / Children's Convenor involved","Not known"]},
+  {id:"adSgOpen", l:"Adult safeguarding involvement", t:"sel", showFn:function(){ return !isChild(); }, o:["None known","Referral made to the Adult Safeguarding Team","Open safeguarding enquiry","Not known"]},
+  {id:"sgRef", l:"Reference number(s)", t:"text"},
+  {id:"sgDate", l:"Date of referral or plan", t:"date"},
+  {id:"socialWorker", l:"Social worker (name and team)", t:"text"},
+  {id:"visitorRestrict", l:"Restrictions on who may visit or have contact", t:"tog", onFlag:["amber","Contact or visiting restrictions in place – make sure staff know"], d:"Order or plan reference only"}
+ ]},
+ mhlegal:{id:"mhlegal", title:"Mental health – legal status & care team", draft:1, popIf:function(){ return data.who==="mh"; }, say:"Legal status under the Mental Health (Bailiwick of Guernsey) Law, 2010, and who is involved.", q:[
+  {id:"mhStatus", l:"Legal status", t:"sel", req:1, o:["Informal (voluntary)","Assessment order","Treatment order","Community treatment order","Court order (Part IX)","Holding power","None","Not known"], flagIf:{"Not known":["amber","Mental health legal status not known – check"]}},
+  {id:"mhStart", l:"Date the order started", t:"date", showFn:function(){ return mhOrder(); }},
+  {id:"mhEnd", l:"Date the order ends or is reviewed", t:"date", showFn:function(){ return mhOrder(); }},
+  {id:"ctoCond", l:"Conditions of the order (approved establishment, leave, CTO conditions)", t:"text", showFn:function(){ return mhOrder(); }},
+  {id:"tribunal", l:"Tribunal (Mental Health and Capacity Review Tribunal)", t:"sel", o:["None","Application made","Hearing date set","Decided"]},
+  {id:"tribunalDate", l:"Tribunal hearing date", t:"date", showFn:function(){ return data.tribunal==="Hearing date set"; }},
+  {id:"nearestRel", l:"Nearest relative or nominated representative", t:"text"},
+  {id:"careCoord", l:"Care coordinator (e.g. Duty & Intervention Team, Oberlands)", t:"text"},
+  {id:"consultant", l:"Consultant psychiatrist", t:"text"},
+  {id:"asw", l:"Approved social worker", t:"text"}
+ ]},
+ mhrisk:{id:"mhrisk", title:"Mental health – risk, relapse & crisis", draft:1, popIf:function(){ return data.who==="mh"; }, say:"Risks, early warning signs and the crisis plan. Keep entries short – references, not narrative.", q:[
+  {id:"riskSelf", l:"Risk to self (suicide, self-harm, self-neglect)", t:"sel", o:LVL, flagIf:{"High":["red","High risk to self"],"Medium":["amber","Medium risk to self"]}},
+  {id:"riskOthers", l:"Risk to others", t:"sel", o:LVL, flagIf:{"High":["red","High risk to others"],"Medium":["amber","Medium risk to others"]}},
+  {id:"riskFromOthers", l:"Risk from others (exploitation, abuse)", t:"sel", o:LVL, flagIf:{"High":["red","High risk from others"],"Medium":["amber","Medium risk from others"]}},
+  {id:"abscond", l:"Absconding risk", t:"tog", onFlag:["amber","Absconding risk"]},
+  {id:"fireSet", l:"Fire-setting history", t:"tog", onFlag:["red","Fire-setting history – fire risk plan needed"]},
+  {id:"forensic", l:"Forensic or court involvement", t:"tog", onFlag:["amber","Forensic or court involvement"], d:"Reference only"},
+  {id:"relapseSig", l:"Relapse signature – early warning signs and what helps", t:"txt"},
+  {id:"crisisPlan", l:"Crisis plan in place (who to call, what works, what to avoid)", t:"tog", d:"Where the plan is kept, and who to call"},
+  {id:"advStatement", l:"Advance statement about mental health care", t:"tog"},
+  {id:"depot", l:"Depot injection", t:"tog", onFlag:["amber","Depot injection – schedule and administration needed"], d:"Medicine, dose, frequency, next due"},
+  {id:"clozLith", l:"Clozapine or lithium (blood monitoring)", t:"tog", onFlag:["amber","Clozapine or lithium – blood monitoring must continue"], d:"Monitoring arrangements"},
+  {id:"physMon", l:"Physical health monitoring needed", t:"text"},
+  {id:"insight", l:"Insight and engagement", t:"sel", o:["Good","Partial","Limited","Not known"]}
+ ]},
+ ldsec:{id:"ldsec", title:"Learning disability / autism – support", popIf:function(){ return data.who==="ld"; }, say:"Communication, reasonable adjustments and behaviour support.", q:[
+  {id:"commPass", l:"Has a communication passport", t:"tog"},
+  {id:"commHow", l:"How the person communicates (what yes and no look like, words and signs, what they don't understand)", t:"txt"},
+  {id:"hospPass", l:"Hospital Passport (Guernsey)", t:"sel", o:["Has one","Does not have one","Not known"], flagIf:{"Does not have one":["amber","No Hospital Passport – consider one via the Adult Disability Service"],"Not known":["amber","Not known whether the person has a Hospital Passport"]}},
+  {id:"hospPassDate", l:"Hospital Passport last reviewed", t:"date", showFn:function(){ return data.hospPass==="Has one"; }},
+  {id:"reasAdj", l:"Reasonable adjustments needed", t:"txt"},
+  {id:"pbs", l:"Behaviour support", t:"sel", o:["Positive Behaviour Support (PBS) plan in place","No plan – behaviour support needed","Not needed"], flagIf:{"No plan – behaviour support needed":["amber","Behaviour support needed but no PBS plan in place"]}},
+  {id:"triggers", l:"Triggers and calming strategies", t:"text"},
+  {id:"rpInfo", t:"info", l:"Restrictive practices in use:"},
+  {id:"rpPhysical", l:"Physical restraint or holding", t:"tog"},
+  {id:"rpChemical", l:"'As needed' medicines to manage behaviour", t:"tog"},
+  {id:"rpMechanical", l:"Mechanical restraint (e.g. belts, splints for behaviour)", t:"tog"},
+  {id:"rpEnvironmental", l:"Environmental restrictions (locked doors, removed items)", t:"tog"},
+  {id:"rpReview", l:"Restrictive practices – review date", t:"date", showFn:function(){ return rpAny(); }},
+  {id:"sensory", l:"Sensory needs (sound, light, touch, smell, taste, movement, crowds)", t:"txt"},
+  {id:"distressCues", l:"How the person shows pain or distress", t:"txt"},
+  {id:"epilepsy", l:"Epilepsy – care plan and rescue medicine", t:"tog", onFlag:["amber","Epilepsy – rescue medicine plan and trained staff needed"], d:"Rescue medicine and plan"},
+  {id:"healthCheck", l:"Annual health check / Health Action Plan", t:"sel", o:["Up to date","Overdue","Not known"]},
+  {id:"psychReview", l:"Psychotropic medicines – review date known", t:"tog"},
+  {id:"advocate", l:"Advocate or Independent Capacity Representative", t:"text"},
+  {id:"arap", l:"Adult Resource Allocation Panel (ARAP) referral", t:"sel", showFn:function(){ return !isChild(); }, o:["Referred","Not referred","Not needed"]}
+ ]},
+ cxskills:{id:"cxskills", title:"Complex care – skills & training", popIf:function(){ return data.who==="complex"; }, say:"For each skill: is it needed, and how many staff are trained and signed off?", q:[]},
+ cxequip:{id:"cxequip", title:"Complex care – equipment, power & emergency plan", popIf:function(){ return data.who==="complex"; }, say:"Equipment, the power-cut plan, staffing and the emergency plan.", q:[
+  {id:"ventDep", l:"Depends on a ventilator", t:"tog"},
+  {id:"o2Dep", l:"Depends on oxygen", t:"tog"},
+  {id:"powerPlan", l:"Power-cut plan", t:"sel", showFn:function(){ return on("ventDep")||on("o2Dep"); }, o:["Generator / UPS / battery back-up in place","Plan agreed with supplier","No plan yet"]},
+  {id:"ventBackup", l:"Back-up ventilator and spare batteries", t:"tog", showFn:function(){ return on("ventDep"); }},
+  {id:"suction2", l:"Two suction units", t:"tog"},
+  {id:"spareTrach", l:"Spare tracheostomy tubes", t:"sel", showFn:function(){ return cxTrach(); }, o:["Same size and one size smaller","Only one spare","None"]},
+  {id:"trachKit", l:"Emergency tracheostomy kit and bedhead sign (NTSP)", t:"tog", showFn:function(){ return cxTrach(); }},
+  {id:"o2Supplier", l:"Oxygen supplier", t:"text", showFn:function(){ return on("o2Dep"); }},
+  {id:"cxEquipOther", l:"Other equipment (bed, mattress, hoist and sling, seating)", t:"text"},
+  {id:"staffRatio", l:"Staffing ratio needed", t:"text"},
+  {id:"awakeNight", l:"Waking night staff needed", t:"tog"},
+  {id:"fireEvac", l:"Fire evacuation plan for the person", t:"text"},
+  {id:"ambPrealert", l:"Ambulance pre-alert set up", t:"tog"},
+  {id:"nearestED", l:"Nearest emergency department and contact", t:"text"},
+  {id:"eolPlace", l:"End of life: preferred place of care", t:"text"},
+  {id:"palliative", l:"Specialist palliative care team involved", t:"tog"},
+  {id:"cxFund", l:"Funding route", t:"sel", o:["NAP and Long-term Care Benefit (care home, adults)","Off-Island Service and Panel","Complex Needs Panel (children)","Severe Disability Benefit / Carer's Allowance","Other","Not known yet"], flagIf:{"Not known yet":["amber","Funding route for complex care not yet known"]}},
+  {id:"ntspInfo", t:"info", l:"Tracheostomy safety: NTSP bedhead signs and algorithms are free to use with credit – National Tracheostomy Safety Project, www.tracheostomy.org.uk."}
+ ]}
+};
+var CX_SKILLS=[
+ ["trach","Tracheostomy care (cuff, inner tube, suction, tube change, emergencies)"],
+ ["ivent","Invasive ventilation"],
+ ["niv","Non-invasive ventilation (NIV / CPAP / BiPAP)"],
+ ["cough","Cough assist"],
+ ["oxy","Oxygen therapy"],
+ ["enteral","Enteral feeding (PEG / PEJ / NG, pump, bolus, blended diet)"],
+ ["tpn","TPN, central line or PICC"],
+ ["seiz","Seizure rescue medicine (e.g. buccal midazolam)"],
+ ["cath","Urinary catheter (indwelling, suprapubic, intermittent)"],
+ ["stoma","Stoma care"],
+ ["bowel","Bowel management / autonomic dysreflexia (spinal injury)"],
+ ["eol","Syringe driver, anticipatory medicines and end of life care"],
+ ["insulin","Insulin or insulin pump"],
+ ["pd","Peritoneal dialysis"],
+ ["tone","Tone, posture and splints"],
+ ["hoist","Hoisting"],
+ ["abi","Behaviour support after brain injury"]
+];
+var CX_OPTS=["Not needed","Needed – 2 or more staff trained","Needed – 1 staff trained","Needed – no staff trained yet"];
+CX_SKILLS.forEach(function(k){
+ POP_SECTIONS.cxskills.q.push({id:"cx_"+k[0], l:k[1], t:"sel", o:CX_OPTS, flagIf:{"Needed – no staff trained yet":["red","Complex care: no staff trained yet – "+k[1]],"Needed – 1 staff trained":["amber","Complex care: only one trained staff member – "+k[1]]}});
+ POP_SECTIONS.cxskills.q.push({id:"cx_"+k[0]+"N", l:"How often, who does it now, training and sign-off date", t:"text", showFn:popNeed("cx_"+k[0])});
+});
+function mhOrder(){ return ["Assessment order","Treatment order","Community treatment order","Court order (Part IX)","Holding power"].indexOf(data.mhStatus)>=0; }
+function rpAny(){ return on("rpPhysical")||on("rpChemical")||on("rpMechanical")||on("rpEnvironmental"); }
+function cxTrach(){ return !!data.cx_trach && data.cx_trach!=="Not needed"; }
+/* Questions added into existing sections: key = existing question id to add after */
+var POP_ADD={
+ nokPhone:[
+  {id:"whoAge", l:"Age in years (only if the date of birth is not known)", t:"num", popIf:function(){ return data.who==="mh"||data.who==="ld"||data.who==="complex"; }},
+  {id:"adDependants", l:"Has children or other dependants at home", t:"tog", onFlag:["amber","Adult with children or dependants at home – think about their safety and support"], d:"Who, and who is caring for them now", popIf:function(){ return !isChild(); }},
+  {id:"adWork", l:"Work, benefits and housing", t:"text", popIf:function(){ return popBand()==="adult"; }}
+ ],
+ pain:[
+  {id:"childPain", l:"Pain score the child gives (0 = no pain, 10 = worst pain)", t:"sel", o:["0","1","2","3","4","5","6","7","8","9","10","Cannot say"], popIf:function(){ return isChild(); }},
+  {id:"childPainCues", l:"Pain cues seen (how the child shows pain)", t:"text", popIf:function(){ return isChild(); }},
+  {id:"weightDose", l:"Weight-based doses – current weight confirmed", t:"tog", offFlag:["amber","Child: current weight not confirmed for weight-based medicine doses"], popIf:function(){ return isChild(); }},
+  {id:"parentMedConsent", l:"Parental consent for medicines recorded", t:"tog", offFlag:["amber","Child: parental consent for medicines not recorded"], popIf:function(){ return isChild(); }}
+ ],
+ falls:[
+  {id:"frInfoAd", t:"info", l:"Falls risk factors (no score – the FRAT is for older people):", popIf:function(){ return popBand()==="adult"; }},
+  {id:"frDizzy", l:"Dizziness, blackouts or low blood pressure", t:"tog", onFlag:["amber","Falls risk: dizziness or blackouts"], popIf:function(){ return popBand()==="adult"; }},
+  {id:"frMedsAd", l:"Medicines that raise falls risk (sedatives, blood pressure)", t:"tog", onFlag:["amber","Falls risk: medicines"], popIf:function(){ return popBand()==="adult"; }},
+  {id:"frSeizure", l:"Seizures", t:"tog", onFlag:["amber","Falls risk: seizures"], popIf:function(){ return popBand()==="adult"; }},
+  {id:"frAlcohol", l:"Alcohol or drug use affecting balance", t:"tog", onFlag:["amber","Falls risk: alcohol or drugs"], popIf:function(){ return popBand()==="adult"; }},
+  {id:"supervision", l:"Level of supervision the child needs", t:"sel", o:["Age-appropriate supervision","Needs closer supervision than usual for age","Needs constant supervision"], flagIf:{"Needs constant supervision":["amber","Child needs constant supervision"]}, popIf:function(){ return isChild(); }}
+ ],
+ pressure:[
+  {id:"skInfo", t:"info", l:"Skin checklist (no score):", popIf:function(){ return isChild(); }},
+  {id:"skDevice", l:"Pressure from devices (tubes, masks, splints, casts)", t:"tog", onFlag:["amber","Child skin: device-related pressure risk"], popIf:function(){ return isChild(); }},
+  {id:"skMove", l:"Cannot change position on their own", t:"tog", onFlag:["amber","Child skin: needs help to change position"], popIf:function(){ return isChild(); }},
+  {id:"skMoist", l:"Moisture or incontinence affecting skin", t:"tog", onFlag:["amber","Child skin: moisture or incontinence"], popIf:function(){ return isChild(); }},
+  {id:"skNutr", l:"Nutrition concerns affecting skin", t:"tog", onFlag:["amber","Child skin: nutrition concerns"], popIf:function(){ return isChild(); }}
+ ],
+ weight:[
+  {id:"cHeight", l:"Height or length (cm)", t:"num", popIf:function(){ return isChild(); }},
+  {id:"cCentW", l:"Weight centile (typed from the growth chart used)", t:"text", popIf:function(){ return isChild(); }},
+  {id:"cCentH", l:"Height centile (typed from the growth chart used)", t:"text", popIf:function(){ return isChild(); }},
+  {id:"cTrend", l:"Growth trend", t:"sel", o:["Following their centile","Crossed centiles downwards","Crossed centiles upwards","Not known"], flagIf:{"Crossed centiles downwards":["amber","Child growth: crossed centiles downwards – dietitian review"]}, popIf:function(){ return isChild(); }},
+  {id:"cFeed", l:"Feeding", t:"sel", o:["Breast or bottle feeding","Formula","Weaning","Normal diet for age","Enteral (tube) feeding","Other"], popIf:function(){ return isChild(); }},
+  {id:"cDiet", l:"Dietitian referral needed", t:"tog", onFlag:["amber","Child: dietitian referral needed"], popIf:function(){ return isChild(); }}
+ ],
+ sleep:[
+  {id:"lsMatters", l:"What matters most to the person", t:"text", popIf:function(){ return popBand()==="older"; }},
+  {id:"lsHistory", l:"Life story – work, family, places, interests", t:"txt", popIf:function(){ return popBand()==="older"; }},
+  {id:"lsRoutine", l:"Daily routines and preferences", t:"text", popIf:function(){ return popBand()==="older"; }},
+  {id:"frailty", l:"Frailty in one line (your own words)", t:"text", popIf:function(){ return popBand()==="older"; }}
+ ]
+};
+/* Existing questions hidden for some groups */
+var POP_HIDE={
+ must:function(){ return !scoreOn("must"); },
+ waterlow:function(){ return !scoreOn("waterlow"); },
+ fallsRisk:function(){ return !scoreOn("frat"); },
+ cognition:function(){ return isChild(); }
+};
+/* Existing questions reworded for some groups */
+var POP_Q={
+ safeguard:function(){ return isChild()?{l:"Safeguarding concern or open referral (details go in the Safeguarding step)", onFlag:["red","SAFEGUARDING – follow the Guernsey child protection procedure (MASH 01481 223182)"], d:"Reference number and date only – no narrative"}:{d:"Reference number and date only – no narrative"}; },
+ finAbuse:function(){ return {d:"Reference number and date only – no narrative"}; },
+ mood:function(){ return isChild()?{d:"CAMHS or school nurse involvement"}:null; }
+};
+var POP_AFTER={prc:"capacity", fundchild:"funding", edu:"mind", mhlegal:"mind", mhrisk:"mhlegal", ldsec:"senses", cxskills:"nursing", cxequip:"cxskills", safeg:"safety"};
+var POP_HIDE_SEC={funding:function(){ return isChild(); }, capacity:function(){ return isChild(); }};
+function popFilterSec(c){
+ if(POP_HIDE_SEC[c.id] && POP_HIDE_SEC[c.id]()) return null;
+ if(c.popIf && !c.popIf()) return null;
+ var qs=[];
+ c.q.forEach(function(q){
+  if(POP_HIDE[q.id] && POP_HIDE[q.id]()) return;
+  if(q.popIf && !q.popIf()) return;
+  var o=POP_Q[q.id]&&POP_Q[q.id](); qs.push(o?Object.assign({},q,o):q);
+  (POP_ADD[q.id]||[]).forEach(function(a){ if(!a.popIf||a.popIf()) qs.push(a); });
+ });
+ var r=Object.assign({},c); r.q=qs; return r;
+}
+function popSig(){ return (data.who||"-")+popBand()+(popAge()!==null&&popAge()>=14?"t":""); }
+function setWho(v){
+ if(data.who===v) return;
+ var had=!!data.who; data.who=v; save(); render();
+ if(had) toast("Switched to "+whoShort()+" – your answers are kept, and questions that don't apply are hidden");
+}
+function popMismatch(){
+ var a=ageYears(), w=data.who; if(a===null||!w) return "";
+ var o=whoObj();
+ if(w==="older"&&a<65) return "Date of birth says "+a+" years old, but "+o.t+" is chosen.";
+ if(w==="adult"&&(a<18||a>=65)) return "Date of birth says "+a+" years old, but "+o.t+" is chosen.";
+ if(w==="child"&&a>=18) return "Date of birth says "+a+" years old, but "+o.t+" is chosen.";
+ return "";
+}
+function popAgeBanner(){
+ var h='<div id="popAge">', m=popMismatch(), a=popAge();
+ if(m) h+='<div class="notice" style="background:#fff4e0;border-left:6px solid #b26a00"><b>⚠️ Check the card</b>'+esc(m)+' <button type="button" data-gosetting="1" style="font:inherit;font-size:13.5px;padding:4px 10px;border-radius:10px;border:1px solid #1f5aa6;background:#fff;color:#0d2f5e">Change</button></div>';
+ if((data.who==="mh"||data.who==="ld"||data.who==="complex")){
+  if(a===null) h+='<div class="notice" style="background:#e8f1fc;border-left:6px solid #1f5aa6"><b>ℹ️ Age needed</b>Enter the date of birth (or the age, if the date of birth is not known). Child or adult rules follow from it. Adult rules are used until then.</div>';
+  else h+='<div class="notice" style="background:#e8f1fc;border-left:6px solid #1f5aa6"><b>ℹ️ '+(isChild()?"Child rules apply":"Adult rules apply")+'</b>Age '+a+(isChild()?" – parental responsibility, consent, safeguarding and school questions are added.":".")+'</div>';
+ }
+ if(a===16||a===17) h+=popConsentBanner();
+ return h+'</div>';
+}
+function popConsentBanner(){ return '<div class="notice" id="consent1617" style="background:#fff4e0;border-left:6px solid #b26a00"><b>⚠️ AGED 16 OR 17 – CONSENT</b>The Capacity Law applies from 16, but parental responsibility continues until 18. Record the young person\'s own decision and the parental responsibility holder\'s view. The consent pathway needs to be confirmed.</div>'; }
+function popChildCareNote(){ return '<div class="notice" id="childCareNote" style="background:#e8f1fc;border-left:6px solid #1f5aa6"><b>ℹ️ UNDER 18 IN A CARE HOME OR RESIDENTIAL SETTING</b>Check the service is registered and staffed for under-18s, and that child safeguarding and parental consent arrangements are in place.</div>'; }
+function whoBadgeHtml(){
+ if(!data.who) return "";
+ var h='<div class="notice" id="whoBadge" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#e8f1fc;border:2px solid #1f5aa6;border-left:6px solid #0d2f5e"><span style="font-weight:700;color:#0d2f5e">Who:</span><span id="whoVal" style="font-weight:700;background:#0d2f5e;color:#fff;border-radius:999px;padding:4px 12px">'+esc(whoTitle())+'</span><span style="margin-left:auto"><button type="button" data-gosetting="1" style="font:inherit;font-size:13.5px;padding:6px 10px;border-radius:10px;border:1px solid #1f5aa6;background:#fff;color:#0d2f5e">Change</button></span></div>';
+ if(isChild()&&!isDom()) h+=popChildCareNote();
+ return h;
+}
+function whoCardsHtml(q){
+ var v=data.who;
+ var h='<div class="q" data-q="who"><label class="t">'+esc(q.l)+'<span class="req">*</span></label><div class="whogrid">';
+ WHO_LIST.forEach(function(o){
+  var sel=(v===o.v);
+  h+='<div class="whocard'+(sel?' sel':'')+'"><button type="button" class="whomain" data-whochoice="'+o.v+'" aria-pressed="'+(sel?"true":"false")+'"><span class="whoe" aria-hidden="true">'+o.e+'</span><span class="whot">'+esc(o.t)+'</span><span class="whos">'+esc(o.s)+'</span></button><button type="button" class="whoi" data-whoinfo="'+o.v+'" aria-expanded="false" aria-controls="whoInfo_'+o.v+'" aria-label="Who is '+esc(o.t)+' for?">i</button><div class="whoinfo" id="whoInfo_'+o.v+'" hidden>'+esc(o.i)+'</div></div>';
+ });
+ return h+'</div></div>';
+}
+function bindPop(){
+ var app=$("app"); if(!app) return;
+ app.querySelectorAll("[data-whochoice]").forEach(function(b){ b.onclick=function(){ setWho(b.getAttribute("data-whochoice")); }; });
+ app.querySelectorAll("[data-whoinfo]").forEach(function(b){ b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); var p=$("whoInfo_"+b.getAttribute("data-whoinfo")); if(!p) return; var open=p.hidden; p.hidden=!open; b.setAttribute("aria-expanded",open?"true":"false"); }; });
+ app.querySelectorAll("[data-popsel]").forEach(function(el){ el.addEventListener("change",function(){ var id=el.getAttribute("data-popsel"), o=POPSEL[id]||[]; if(el.value===""){ delete data[id]; delete data[id+"_i"]; } else { var i=parseInt(el.value,10); data[id]=o[i][0]; data[id+"_i"]=i; } save(); popRefresh(); }); });
+ app.querySelectorAll("input,select,textarea").forEach(function(el){ var id=el.getAttribute("data-id"); if(id==="dob"||id==="whoAge"||id==="assessDate") el.addEventListener("change",function(){ setTimeout(function(){ var pa=$("popAge"); if(pa) pa.outerHTML=popAgeBanner(); bindGoSetting(); },0); }); });
+}
+function bindGoSetting(){ var app=$("app"); if(!app) return; app.querySelectorAll("#popAge [data-gosetting]").forEach(function(b){ b.onclick=function(){ cur=0; render(); window.scrollTo(0,0); }; }); }
+/* ---- Scored tools that are free to use (see credits) ---- */
+var FAT=[
+ ["fat1","1. Alertness","This includes patients who may be markedly drowsy (e.g. difficult to rouse and/or obviously sleepy during assessment) or agitated/hyperactive. Observe the patient. If asleep, attempt to wake with speech or gentle touch on shoulder. Ask the patient to state their name and address to assist rating.",[["0","Normal (fully alert, but not agitated, throughout assessment)"],["0","Mild sleepiness for <10 seconds after waking, then normal"],["4","Clearly abnormal"]]],
+ ["fat2","2. AMT4","Age, date of birth, place (name of the hospital or building), current year.",[["0","No mistakes"],["1","1 mistake"],["2","2 or more mistakes / untestable"]]],
+ ["fat3","3. Attention","Ask the patient: \"Please tell me the months of the year in backwards order, starting at December.\" To assist initial understanding one prompt of \"what is the month before December?\" is permitted.",[["0","Achieves 7 months or more correctly"],["1","Starts but scores <7 months / refuses to start"],["2","Untestable (cannot start because unwell, drowsy, inattentive)"]]],
+ ["fat4","4. Acute change or fluctuating course","Evidence of significant change or fluctuation in: alertness, cognition, other mental function (e.g. paranoia, hallucinations) arising over the last 2 weeks and still evident in last 24hrs.",[["0","No"],["4","Yes"]]]
+];
+var PHQ=["Little interest or pleasure in doing things","Feeling down, depressed, or hopeless","Trouble falling or staying asleep, or sleeping too much","Feeling tired or having little energy","Poor appetite or overeating","Feeling bad about yourself — or that you are a failure or have let yourself or your family down","Trouble concentrating on things, such as reading the newspaper or watching television","Moving or speaking so slowly that other people could have noticed? Or the opposite — being so fidgety or restless that you have been moving around a lot more than usual","Thoughts that you would be better off dead or of hurting yourself in some way"];
+var GAD=["Feeling nervous, anxious or on edge","Not being able to stop or control worrying","Worrying too much about different things","Trouble relaxing","Being so restless that it is hard to sit still","Becoming easily annoyed or irritable","Feeling afraid as if something awful might happen"];
+var FREQ4=[["0","Not at all"],["1","Several days"],["2","More than half the days"],["3","Nearly every day"]];
+var AUD_SC5=[["0","Never"],["1","Less than monthly"],["2","Monthly"],["3","Weekly"],["4","Daily or almost daily"]];
+var AUD_Y=[["0","No"],["2","Yes, but not in the last year"],["4","Yes, during the last year"]];
+var AUD=[
+ ["How often do you have a drink containing alcohol?",[["0","Never"],["1","Monthly or less"],["2","2 to 4 times a month"],["3","2 to 3 times a week"],["4","4 or more times a week"]]],
+ ["How many drinks containing alcohol do you have on a typical day when you are drinking?",[["0","1 or 2"],["1","3 or 4"],["2","5 or 6"],["3","7, 8, or 9"],["4","10 or more"]]],
+ ["How often do you have six or more drinks on one occasion?",AUD_SC5],
+ ["How often during the last year have you found that you were not able to stop drinking once you had started?",AUD_SC5],
+ ["How often during the last year have you failed to do what was normally expected from you because of drinking?",AUD_SC5],
+ ["How often during the last year have you needed a first drink in the morning to get yourself going after a heavy drinking session?",AUD_SC5],
+ ["How often during the last year have you had a feeling of guilt or remorse after drinking?",AUD_SC5],
+ ["How often during the last year have you been unable to remember what happened the night before because you had been drinking?",AUD_SC5],
+ ["Have you or someone else been injured as a result of your drinking?",AUD_Y],
+ ["Has a relative or friend or a doctor or another health worker been concerned about your drinking or suggested you cut down?",AUD_Y]
+];
+function sumIds(ids){ var t=0, n=0; ids.forEach(function(id){ var v=data[id]; if(v!==undefined&&v!==""){ t+=parseInt(v,10); n++; } }); return {total:t, n:n, complete:n===ids.length, done:n>0}; }
+function fatCalc(){ var ids=FAT.map(function(x){ return x[0]; }), s=sumIds(ids); s.band=s.complete?(s.total>=4?"Possible delirium +/- cognitive impairment":s.total>=1?"Possible cognitive impairment":"Delirium or severe cognitive impairment unlikely"):""; return s; }
+function phqCalc(){ var ids=PHQ.map(function(x,i){ return "phq"+(i+1); }), s=sumIds(ids); s.band=s.complete?(s.total>=20?"Severe":s.total>=15?"Moderately severe":s.total>=10?"Moderate":s.total>=5?"Mild":"Minimal"):""; s.item9=data.phq9?parseInt(data.phq9,10):0; return s; }
+function gadCalc(){ var ids=GAD.map(function(x,i){ return "gad"+(i+1); }), s=sumIds(ids); s.band=s.complete?(s.total>=15?"Severe":s.total>=10?"Moderate":s.total>=5?"Mild":"Minimal"):""; return s; }
+function audCalc(){ var ids=AUD.map(function(x,i){ return "aud"+(i+1); }), s=sumIds(ids); s.band=s.complete?(s.total>=20?"Possible dependence (zone IV)":s.total>=16?"Harmful drinking (zone III)":s.total>=8?"Hazardous drinking (zone II)":"Low risk (zone I)"):""; return s; }
+var POPSEL={};
+function popSelRow(id,label,opts,hint){
+ POPSEL[id]=opts;
+ var v=data[id]===undefined?"":String(data[id]), vi=data[id+"_i"];
+ var h='<div class="q"><label class="t" for="ps_'+id+'">'+esc(label)+'</label>'+(hint?'<div class="sub">'+esc(hint)+'</div>':'')+'<select id="ps_'+id+'" data-popsel="'+id+'" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #c8d4e6;background:#fff"><option value="">Choose…</option>';
+ var selIdx=-1; if(v!==""){ if(vi!==undefined&&opts[vi]&&opts[vi][0]===v) selIdx=vi; else for(var k=0;k<opts.length;k++) if(opts[k][0]===v){ selIdx=k; break; } }
+ opts.forEach(function(o,i){ h+='<option value="'+i+'"'+(i===selIdx?' selected':'')+'>'+esc(o[1])+' ('+o[0]+')</option>'; });
+ return h+'</select></div>';
+}
+function popOut(id,s,unit){ return '<div class="out" id="'+id+'">'+(s.done?'<b>Score '+s.total+unit+'</b>'+(s.complete?' · '+esc(s.band):' · '+s.n+' answered – incomplete'):'Not done')+'</div>'; }
+function popCalcHtml(){
+ var h='', b=popBand();
+ if(scoreOn("fourAT")){
+  var f=fatCalc(), open=b==="older";
+  h+='<details class="calc" id="fatBox"'+(open||f.done?' open':'')+'><summary><h3 style="display:inline">4AT – delirium screen'+(open?'':' (if confused)')+'</h3></summary><div class="src">4AT version 1.2 · © MacLullich et al. · CC BY 4.0 · www.the4at.com</div>';
+  FAT.forEach(function(x){ h+=popSelRow(x[0],x[1],x[3],x[2]); });
+  h+=popOut("fatOut",f,"/12")+'</details>';
+ }
+ var any=scoreOn("phq9")||scoreOn("gad7")||scoreOn("audit");
+ if(any){
+  h+='<details class="calc" id="screenBox"'+(phqCalc().done||gadCalc().done||audCalc().done?' open':'')+'><summary><h3 style="display:inline">Optional screening tools (mood, anxiety, alcohol)</h3></summary>';
+  if(scoreOn("phq9")){ h+='<h3>PHQ-9 – over the last 2 weeks, how often have you been bothered by any of the following problems?</h3><div class="src">PHQ-9 developed by Drs Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke and colleagues, with an educational grant from Pfizer Inc. No permission required to reproduce.</div>'; PHQ.forEach(function(t,i){ h+=popSelRow("phq"+(i+1),(i+1)+". "+t,FREQ4); }); h+=popOut("phqOut",phqCalc(),"/27"); }
+  if(scoreOn("gad7")){ h+='<h3>GAD-7 – over the last 2 weeks, how often have you been bothered by the following problems?</h3><div class="src">GAD-7 developed by Drs Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke and colleagues, with an educational grant from Pfizer Inc. No permission required to reproduce.</div>'; GAD.forEach(function(t,i){ h+=popSelRow("gad"+(i+1),(i+1)+". "+t,FREQ4); }); h+=popOut("gadOut",gadCalc(),"/21"); }
+  if(scoreOn("audit")){ h+='<h3>AUDIT – Alcohol Use Disorders Identification Test</h3><div class="src">AUDIT © World Health Organization (Babor et al., 2001). Used unchanged.</div>'; AUD.forEach(function(x,i){ h+=popSelRow("aud"+(i+1),(i+1)+". "+x[0],x[1]); }); h+=popOut("audOut",audCalc(),"/40"); }
+  h+='</details>';
+ }
+ return h;
+}
+function popRefresh(){
+ var m=[["fatOut",fatCalc,"/12"],["phqOut",phqCalc,"/27"],["gadOut",gadCalc,"/21"],["audOut",audCalc,"/40"]];
+ m.forEach(function(x){ var el=$(x[0]); if(el) el.outerHTML=popOut(x[0],x[1](),x[2]); });
+}
+function popScoreRows(rows){
+ if(scoreOn("fourAT")){ var f=fatCalc(); if(f.done||popBand()==="older") rows.push(["4AT (delirium)", f.done?f.total+"/12":"Not done", f.band||"—", f.complete?(f.total>=4?"red":f.total>=1?"amber":"green"):""]); }
+ if(scoreOn("phq9")){ var p=phqCalc(); if(p.done) rows.push(["PHQ-9", p.total+"/27", p.band||"incomplete", p.complete?(p.total>=10?"amber":"green"):""]); }
+ if(scoreOn("gad7")){ var g=gadCalc(); if(g.done) rows.push(["GAD-7", g.total+"/21", g.band||"incomplete", g.complete?(g.total>=10?"amber":"green"):""]); }
+ if(scoreOn("audit")){ var a=audCalc(); if(a.done) rows.push(["AUDIT", a.total+"/40", a.band||"incomplete", a.complete?(a.total>=20?"red":a.total>=8?"amber":"green"):""]); }
+}
+function popScoresReportHtml(){
+ var h='';
+ function tbl(title,items,ids,optsFn){ var t='<h2>'+esc(title)+'</h2><table class="sc chart"><tr><th>Item</th><th>Answer</th></tr>'; items.forEach(function(it,i){ var id=ids[i], v=data[id], os=optsFn(i), txt="—"; var vi=data[id+"_i"]; if(vi!==undefined&&os[vi]&&os[vi][0]===String(v)) txt=os[vi][1]+" ("+os[vi][0]+")"; else os.forEach(function(o){ if(v!==undefined&&o[0]===String(v)&&txt==="—") txt=o[1]+" ("+o[0]+")"; }); t+='<tr><td>'+esc(it)+'</td><td>'+esc(txt)+'</td></tr>'; }); return t+'</table>'; }
+ if(scoreOn("fourAT")&&fatCalc().done) h+=tbl("4AT – delirium screen",FAT.map(function(x){ return x[1]; }),FAT.map(function(x){ return x[0]; }),function(i){ return FAT[i][3]; });
+ if(scoreOn("phq9")&&phqCalc().done) h+=tbl("PHQ-9",PHQ,PHQ.map(function(x,i){ return "phq"+(i+1); }),function(){ return FREQ4; });
+ if(scoreOn("gad7")&&gadCalc().done) h+=tbl("GAD-7",GAD,GAD.map(function(x,i){ return "gad"+(i+1); }),function(){ return FREQ4; });
+ if(scoreOn("audit")&&audCalc().done) h+=tbl("AUDIT",AUD.map(function(x){ return x[0]; }),AUD.map(function(x,i){ return "aud"+(i+1); }),function(i){ return AUD[i][1]; });
+ return h;
+}
+function popCreditsHtml(){
+ var c=[];
+ if(data.iddsiFood||data.iddsiDrink) c.push("IDDSI framework © The International Dysphagia Diet Standardisation Initiative 2019 (CC BY-SA 4.0), iddsi.org");
+ if(scoreOn("abbey")&&abbeyCalc().done) c.push("Abbey Pain Scale: Abbey J, De Bellis A, Piller N et al. (Dementia Care Australia)");
+ if(scoreOn("fourAT")&&fatCalc().done) c.push("4AT version 1.2 © MacLullich et al., CC BY 4.0, www.the4at.com");
+ if((scoreOn("phq9")&&phqCalc().done)||(scoreOn("gad7")&&gadCalc().done)) c.push("PHQ-9 / GAD-7: Spitzer, Williams, Kroenke and colleagues, educational grant from Pfizer Inc.");
+ if(scoreOn("audit")&&audCalc().done) c.push("AUDIT © World Health Organization (Babor et al., 2001)");
+ if(data.who==="complex") c.push("Tracheostomy safety resources: National Tracheostomy Safety Project (NTSP), www.tracheostomy.org.uk");
+ return c.length?'<div class="small">Credits: '+esc(c.join(" · "))+'</div>':'';
+}
+function popFlags(f){
+ function add(lv,txt,sec){ f.push({lv:lv,txt:txt,note:"",sec:sec?secTitle(sec):whoShort()}); }
+ var m=popMismatch(); if(m) add("amber",m+" Check the card chosen.","person");
+ var a=popAge();
+ if((data.who==="mh"||data.who==="ld"||data.who==="complex")&&a===null) add("amber","Age not recorded – child or adult rules cannot be confirmed (adult rules used)","person");
+ if(isChild()){
+  if(a===16||a===17) add("amber","Aged 16 or 17 – consent pathway to be confirmed (Capacity Law from 16, parental responsibility until 18)","prc");
+  if(!data.prNames||!on("prConsent")) add("red","Child: parental responsibility holder or consent not recorded","prc");
+  if(["Referral made to MASH","Child in Need plan","Child Protection plan","Child, Youth and Community Tribunal / Children's Convenor involved"].indexOf(data.sgOpen)>=0&&!data.sgRef) add("red","Open child safeguarding involvement with no reference recorded","safeg");
+  if(a!==null&&a>=14&&data.transition!=="Transition plan started – lead named"&&data.transition!=="Not applicable") add("amber","Aged 14 or over – no transition plan to adult services recorded","edu");
+  var p=data.childPain; if(p&&p!=="Cannot say"){ var n=parseInt(p,10); if(n>=7) add("red","Child pain score "+n+"/10","health"); else if(n>=4) add("amber","Child pain score "+n+"/10","health"); }
+ } else {
+  if(!isDom()&&a!==null&&a<65&&data.nap&&data.nap!=="Not applicable") add("amber","Under 65 with a care home / NAP route – check this is the right route","funding");
+  if(["Referral made to the Adult Safeguarding Team","Open safeguarding enquiry"].indexOf(data.adSgOpen)>=0&&!data.sgRef) add("amber","Adult safeguarding involvement with no reference recorded","safeg");
+ }
+ if(data.who==="mh"){
+  if(mhOrder()&&(!data.mhStart||!data.mhEnd||!data.ctoCond)) add("red","On a Mental Health Law order but the order details (start, end or review date, conditions) are missing","mhlegal");
+  if((data.riskSelf==="High"||data.riskOthers==="High")&&!on("crisisPlan")) add("red","High risk to self or others with no crisis plan","mhrisk");
+  if(data.tribunal==="Application made"||data.tribunal==="Hearing date set") add("amber","Tribunal application pending","mhlegal");
+  if(!data.relapseSig) add("amber","Relapse signature (early warning signs) not recorded","mhrisk");
+  if(!on("crisisPlan")) add("amber","No crisis plan recorded","mhrisk");
+  if(!isDom()&&mhOrder()) add("amber","On an order – check the care home can meet the order's conditions","mhlegal");
+ }
+ if(data.who==="ld"){
+  if(rpAny()&&!data.rpReview) add("amber","Restrictive practice in use with no review date","ldsec");
+  if(rpAny()) add("amber","Restrictive practices in use – make sure they are lawful, agreed and recorded","ldsec");
+ }
+ if(data.who==="complex"){
+  if((on("ventDep")||on("o2Dep"))&&data.powerPlan!=="Generator / UPS / battery back-up in place"&&data.powerPlan!=="Plan agreed with supplier") add("red","Ventilator or oxygen dependent with no power-cut plan","cxequip");
+  if(cxTrach()&&data.spareTrach!=="Same size and one size smaller") add("amber","Spare tracheostomy tubes: same size and one size smaller not confirmed","cxequip");
+  if(cxTrach()&&!on("trachKit")) add("amber","Emergency tracheostomy kit and bedhead sign not confirmed","cxequip");
+ }
+ if(scoreOn("fourAT")){ var fa=fatCalc(); if(fa.complete){ if(fa.total>=4) add("red","4AT "+fa.total+" – possible delirium: medical review","mind"); else if(fa.total>=1) add("amber","4AT "+fa.total+" – possible cognitive impairment","mind"); } }
+ if(scoreOn("phq9")){ var pq=phqCalc(); if(pq.item9>0) add("red","PHQ-9 item 9: thoughts of being better off dead or self-harm – assess risk today","mind"); if(pq.complete&&pq.total>=10) add("amber","PHQ-9 "+pq.total+" ("+pq.band+")","mind"); }
+ if(scoreOn("gad7")){ var gq=gadCalc(); if(gq.complete&&gq.total>=10) add("amber","GAD-7 "+gq.total+" ("+gq.band+")","mind"); }
+ if(scoreOn("audit")){ var au=audCalc(); if(au.complete&&au.total>=8) add(au.total>=20?"red":"amber","AUDIT "+au.total+" – "+au.band,"mind"); }
+}
+(function(){
+ /* insert the new sections into SALL after their anchors */
+ Object.keys(POP_AFTER).forEach(function(k){
+  var after=POP_AFTER[k], i=-1;
+  for(var j=0;j<SALL.length;j++) if(SALL[j].id===after) i=j;
+  SALL.splice(i<0?SALL.length-2:i+1,0,POP_SECTIONS[k]);
+ });
+ SALL[0].q.unshift({id:"who", l:"Who is the assessment for?", t:"who", req:1});
+})();
+var CHILD_TOUCH=["person","health","mobility","skin","eating","mind","safety","safeg"];
+function secDraft(s){ return !!s.draft || (isChild() && CHILD_TOUCH.indexOf(s.id)>=0); }
 /* ---------- State ---------- */
 var data = {}; var cur = 0; var savedTs = 0; var oldAsk = null; var exported = false;
 try{ var saved = JSON.parse(localStorage.getItem(STORE)||"null"); if(saved){data=saved.data||{};cur=saved.cur||0;savedTs=saved.ts||0;} }catch(e){}
@@ -673,8 +1125,8 @@ function render(){
  var s=S[cur]; var app=$("app"); var h="";
  h+=oldHtml();
  if(exported && s.id!=="review") h+=remindHtml();
- h+=modeBadgeHtml();
- h+='<div class="bubble">'+esc(s.say)+'<small>Step '+(cur+1)+' of '+S.length+' · '+esc(s.title)+'</small></div>';
+ h+=modeBadgeHtml()+whoBadgeHtml();
+ h+='<div class="bubble">'+esc(s.say)+'<small>Step '+(cur+1)+' of '+S.length+' · '+esc(s.title)+'</small></div>'; if(secDraft(s)) h+=draftBan(); if(s.id==="start"&&(popDraft()||data.who==="ld")) h+='<div class="notice" id="sensNotice"><b>🔒 SENSITIVE DETAILS</b>Record references and dates only for safeguarding, legal orders and court involvement – no narrative. The detail belongs in the official record.</div>';
  if(s.id==="start") h+=meCardHtml()+installHtml();
  if(s.id==="start") h+='<details class="notice" id="dpPanel"><summary style="font-weight:700;color:var(--teal);cursor:pointer">🔒 Data protection</summary><div style="margin-top:6px">'+esc(DP_DISCLAIMER.replace(/^Data protection: /,""))+'</div><div style="margin-top:6px"><a href="./privacy.html" target="_blank" rel="noopener" style="font-weight:600;color:#1f5aa6">Privacy policy</a></div></details>';
  if(s.id==="start") h+='<div class="notice" id="devNotice"><b>🔒 DATA STAYS ON THIS DEVICE ONLY</b>Nothing you type is sent to GitHub, to us or anywhere else. Answers are saved only in this browser until you clear them. Please use a passcode-locked (or Face ID) work device.</div>'; if(s.id==="start"&&isDom()) h+=domDeviceNotice();
@@ -683,17 +1135,18 @@ function render(){
  if(s.id==="review"){ h+=reviewHtml(); app.innerHTML=h; bindReview(); }
  else{
   h+='<div class="card">';
-  var gate=(s.id==="start"&&!data.setting); s.q.forEach(function(q){ if(gate&&q.id!=="setting") return; h+=qHtml(q); }); if(gate) h+='<p class="note" id="gateNote">Choose one to start. You can change it later, and your answers are kept.</p>';
+  var gate=(s.id==="start"&&(!data.setting||!data.who)); s.q.forEach(function(q){ if(gate&&q.id!=="setting"&&q.id!=="who") return; h+=qHtml(q); }); if(gate) h+='<p class="note" id="gateNote">Choose who the assessment is for and where to start. You can change these later, and your answers are kept.</p>';
   h+='</div>';
-  if(s.id==="person") h+='<div class="calc" id="ageBox">'+ageHtml()+'</div>';
-  if(s.id==="mobility") h+=fratHtml();
-  if(s.id==="skin") h+=waterlowHtml();
-  if(s.id==="eating") h+=mustHtml();
-  if(s.id==="health") h+=abbeyHtml();
+  if(s.id==="person") h+='<div class="calc" id="ageBox">'+ageHtml()+'</div>'+popAgeBanner();
+  if(s.id==="mobility"&&scoreOn("frat")) h+=fratHtml();
+  if(s.id==="skin"&&scoreOn("waterlow")) h+=waterlowHtml();
+  if(s.id==="eating"&&scoreOn("must")) h+=mustHtml();
+  if(s.id==="health"&&scoreOn("abbey")) h+=abbeyHtml();
+  if(s.id==="mind") h+=popCalcHtml();
   if(s.match) h+=matchHtml();
   if(s.id==="outcome") h+=depHtml()+suggestHtml()+neededHtml()+sigHtml();
   if(s.photos) h+=photosHtml();
-  app.innerHTML=h; bindStep(s); bindCalc(); if(s.photos) bindPhotos(); if(s.id==="outcome") bindSigs(); if(s.match||s.id==="outcome") bindMatch(); if($("neededBox")) bindText();
+  app.innerHTML=h; bindStep(s); bindCalc(); bindPop(); if(s.photos) bindPhotos(); if(s.id==="outcome") bindSigs(); if(s.match||s.id==="outcome") bindMatch(); if($("neededBox")) bindText();
  }
  bindCommon(); bindInstall(); bindMode();
  $("progBar").style.width=Math.round(cur/(S.length-1)*100)+"%";
@@ -711,6 +1164,7 @@ HLFIRST.selfAdmin="💊 Medicines support"; HLLAST.selfAdmin=1; HLFIRST.chkArea=
 function qHtml(q){
  if(q.showIf && data[q.showIf[0]]!==q.showIf[1]) return "";
  if(q.showFn && !q.showFn()) return "";
+ if(q.t==="who") return whoCardsHtml(q);
  var v=data[q.id]; var hl=q.hl?' hl'+(HLFIRST[q.id]?' hlf':'')+(HLLAST[q.id]||q.hlLast||(q.id==="allergyStatus"&&v!=="Allergies – list below")?' hll':'')+(HLRED[q.id]?' hlr':''):''; var r=q.req?'<span class="req">*</span>':""; var h='<div class="q'+hl+'" data-q="'+q.id+'">'+(q.hl&&HLFIRST[q.id]?'<div class="hlhd">'+esc(HLFIRST[q.id])+'</div>':'');
  if(q.t==="choice"){ var cs='<div class="q" data-q="'+q.id+'"><label class="t">'+esc(q.l)+r+'</label><div class="choice" role="group" aria-label="'+esc(q.l)+'" style="display:grid;gap:10px;margin-top:8px">'; q.o.forEach(function(o){ var sel=(v===o.v); cs+='<button type="button" data-setchoice="'+esc(o.v)+'" aria-pressed="'+(sel?"true":"false")+'" style="font:inherit;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid #1f5aa6;'+(sel?'background:#0d2f5e;color:#fff':'background:#fff;color:#0d2f5e')+'"><span style="display:block;font-size:19px;font-weight:700">'+esc(o.t)+'</span><span style="display:block;font-size:14px;opacity:.85;margin-top:2px">'+esc(o.d)+'</span></button>'; }); return cs+'</div></div>'; }
  if(q.t==="info") return '<div class="notice" data-q="'+q.id+'">'+esc(q.l)+'</div>';
@@ -748,15 +1202,15 @@ function bindStep(s){
 }
 
 /* ---------- Flags & completeness ---------- */
-function allQ(){ var a=[]; S.forEach(function(s){ s.q.forEach(function(q){ a.push({s:s,q:q}); }); }); return a; }
+function allQ(){ var a=[]; S.forEach(function(s){ s.q.forEach(function(q){ if(q.showIf && data[q.showIf[0]]!==q.showIf[1]) return; if(q.showFn && !q.showFn()) return; a.push({s:s,q:q}); }); }); return a; }
 function flags(){
  var f=[]; allQ().forEach(function(x){ var q=x.q, v=data[q.id];
   if(q.t==="tog"){ var on=v&&v.on; if(on&&q.onFlag) f.push({lv:q.onFlag[0],txt:q.onFlag[1],note:v.note||"",sec:x.s.title}); if(!on&&q.offFlag) f.push({lv:q.offFlag[0],txt:q.offFlag[1],note:"",sec:x.s.title}); }
   else if(q.flagIf&&v&&q.flagIf[v]) f.push({lv:q.flagIf[v][0],txt:q.flagIf[v][1],note:"",sec:x.s.title});
  });
  calcFlags(f);
- matchFlags(f); hospFlags(f); if(isDom()) domFlags(f);
- if(!isDom() && napWarn()){
+ matchFlags(f); hospFlags(f); if(isDom()) domFlags(f); popFlags(f);
+ if(!isDom() && !isChild() && napWarn()){
   var lt=["Residential","Residential – EMI (dementia)","Nursing","Nursing – EMI"].indexOf(data.careType)>=0;
   var red=lt && data.nap==="No";
   f.push({lv:red?"red":"amber",txt:"No NAP certificate ("+data.nap+") – Long-term Care funding may not be available until NAP approval is in place"+(red?" – long-term "+data.careType.toLowerCase()+" care requested":""),note:"",sec:"Funding & Guernsey paperwork"});
@@ -767,7 +1221,7 @@ function flags(){
 function secTitle(id){ for(var i=0;i<S.length;i++) if(S[i].id===id) return S[i].title; return id; }
 function missing(){ var m=[]; allQ().forEach(function(x){ var q=x.q,v=data[q.id]; if(!q.req) return; if(q.t==="tog") return; if(!v) m.push({s:x.s,q:q}); }); return m; }
 function sectionDone(s){ return s.q.every(function(q){ return !q.req || q.t==="tog" || !!data[q.id]; }); }
-function fmt(q){ var v=data[q.id]; if(q.t==="tog"){ if(!v) return "No"; return (v.on?"Yes":"No")+(v.on&&v.note?" — "+v.note:""); } if(q.t==="date"&&v){ var p=v.split("-"); return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:v; } if(q.otherId&&v===q.other&&data[q.otherId]) return "Other — "+data[q.otherId];
+function fmt(q){ var v=data[q.id]; if(q.t==="who") return whoTitle()||"—"; if(q.t==="tog"){ if(!v) return "No"; return (v.on?"Yes":"No")+(v.on&&v.note?" — "+v.note:""); } if(q.t==="date"&&v){ var p=v.split("-"); return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:v; } if(q.otherId&&v===q.other&&data[q.otherId]) return "Other — "+data[q.otherId];
  if(q.d2&&data[q.d2]) return (v||"")+" — "+data[q.d2]; return v?v:"—"; }
 
 /* ---------- Review screen ---------- */
@@ -816,16 +1270,19 @@ function bindReview(){
 function reportHtml(){
  var f=flags(), name=data.name||"(name not entered)";
  var home=fmt({id:"assessHome",groups:HOME_GROUPS,other:"Other (type in)",otherId:"assessHomeOther"}); if(!home||home==="—") home=HOME_NAME; if(isDom()) home=data.assessProvider||"Home care provider (not entered)";
- var h='<div class="rp"><h1>'+esc(isDom()?modeTitle():modeTitle().replace("Pre-Assessment","Pre-Admission Assessment"))+'</h1><div class="sub">'+esc(home)+' · Guernsey · '+W("Resident","Client")+': <b>'+esc(name)+'</b> · DOB '+esc(fmt({id:"dob",t:"date"}))+' · Assessed '+esc(fmt({id:"assessDate",t:"date"}))+(isDom()?' · Service: '+esc(data.svcType||"—")+' · Area: '+esc(fmt({id:"area",other:"Other (type in)",otherId:"areaOther"})):' · Care type: '+esc(data.careType||"—"))+' · <b>Mode: '+esc(careMode())+'</b>'+(!isDom()&&data.modeOverride?' (set by hand)':'')+hospLine()+'<br>Assessor: <b>'+esc(data.assessor||"—")+'</b>'+(data.role?" · "+esc(data.role):"")+'</div>';
+ var h='<div class="rp"><h1>'+esc(modeTitle())+'</h1><div class="sub">'+esc(home)+' · Guernsey · '+W("Resident","Client")+': <b>'+esc(name)+'</b> · DOB '+esc(fmt({id:"dob",t:"date"}))+' · Assessed '+esc(fmt({id:"assessDate",t:"date"}))+(isDom()?' · Service: '+esc(data.svcType||"—")+' · Area: '+esc(fmt({id:"area",other:"Other (type in)",otherId:"areaOther"})):' · Care type: '+esc(data.careType||"—"))+' · <b>Mode: '+esc(careMode())+'</b>'+(data.who?' · Group: <b>'+esc(whoTitle())+'</b>':'')+(!isDom()&&data.modeOverride?' (set by hand)':'')+hospLine()+'<br>Assessor: <b>'+esc(data.assessor||"—")+'</b>'+(data.role?" · "+esc(data.role):"")+'</div>';
+ if(popDraft()) h+='<div class="draftban">📝 Draft – awaiting specialist clinical check (child or mental health sections)</div>';
+ if(isChild()&&!isDom()) h+='<div class="small" style="border-left:4px solid #1f5aa6;background:#e8f1fc;padding:4px 7px;margin:4px 0">ℹ️ Under 18 in a care home or residential setting: check the service is registered and staffed for under-18s, and that child safeguarding and parental consent arrangements are in place.</div>';
  h+='<h2 class="hlh">Flags for review</h2>';
  if(!f.length) h+='<div class="fl" style="border-color:#2e7d32;background:#e8f5e9">No red or amber flags.</div>';
  f.forEach(function(x){ h+='<div class="fl '+x.lv+'"><b>'+(x.lv==="red"?"RED":"AMBER")+'</b> – '+esc(x.txt)+(x.note?': '+esc(x.note):"")+'</div>'; });
- S.forEach(function(s){ if(!s.q.length) return; h+='<h2>'+esc(s.title)+'</h2><table>'; s.q.forEach(function(q){ if(q.showFn&&!q.showFn()) return; if(q.t==="info"){ h+='<tr><td colspan="2"><i>'+esc(q.l)+'</i></td></tr>'; return; } h+='<tr'+(q.hl?' class="hlr'+(HLFIRST[q.id]?' hlf':'')+((HLLAST[q.id]||q.hlLast)?' hll':'')+'"':'')+'>'+'<td class="k">'+esc(q.l)+'</td><td>'+esc(fmt(q)).replace(/\n/g,"<br>")+'</td></tr>'; }); h+='</table>'; });
+ S.forEach(function(s){ if(!s.q.length) return; h+='<h2>'+esc(s.title)+'</h2>'+(secDraft(s)?'<div class="draftban">📝 Draft – awaiting specialist clinical check</div>':'')+'<table>'; s.q.forEach(function(q){ if(q.showFn&&!q.showFn()) return; if(q.t==="info"){ h+='<tr><td colspan="2"><i>'+esc(q.l)+'</i></td></tr>'; return; } h+='<tr'+(q.hl?' class="hlr'+(HLFIRST[q.id]?' hlf':'')+((HLLAST[q.id]||q.hlLast)?' hll':'')+'"':'')+'>'+'<td class="k">'+esc(q.l)+'</td><td>'+esc(fmt(q)).replace(/\n/g,"<br>")+'</td></tr>'; }); h+='</table>'; });
  h+=scoreChartsHtml();
  h+=matchReportHtml();
  h+=photosReportHtml();
  var nd=neededList(); if(nd.length||data.neededNote) h+='<div class="small"><b>'+W("Needed on admission","Needed before care starts")+':</b> '+esc(nd.join(", ")||"—")+(data.neededNote?" · "+esc(data.neededNote):"")+'</div>';
  h+='<h2>Sign-off</h2><table class="sig"><tr><td class="k">Assessor signature</td><td>'+(sigImg("sigAssessor"))+'</td></tr><tr><td class="k">'+W("Name / role / assessing home","Name / role / provider")+'</td><td>'+esc((data.assessor||"")+" · "+(data.role||"")+" · "+(function(){ if(isDom()) return data.assessProvider||me.provider||""; var x=fmt({id:"assessHome",groups:HOME_GROUPS,other:"Other (type in)",otherId:"assessHomeOther"}); return (!x||x==="—")?(meHomeText()||""):x; })())+'</td></tr><tr><td class="k">Manager review – signature & date</td><td></td></tr><tr><td class="k">Person / representative – signature & date</td><td>'+(sigImg("sigPerson"))+'</td></tr></table>';
+ h+=popCreditsHtml();
  h+='<div class="foot">'+(isDom()?esc(DOM_FOOT)+' ':'Completed against the Guernsey Standards for Care Homes (Standard 3: Assessment – needs assessed before moving in; Standard 4: Meeting Needs), the Nursing Homes and Residential Homes (Guernsey) Law, 1976, the Capacity (Bailiwick of Guernsey) Law, 2020 and the Data Protection (Bailiwick of Guernsey) Law, 2017. Use the outcome to write the person-centred care plan (Standard 7). ')+'Generated '+esc(new Date().toLocaleString("en-GB"))+'.</div><div class="dpf">'+esc(dpFoot())+' Privacy policy: feathersabound.github.io/guernsey-preassessment/privacy.html<div class="dpdisc">'+esc(DP_DISCLAIMER)+'</div></div>';
  return h;
 }
@@ -1194,22 +1651,26 @@ function depOutHtml(){
 
 /* ---------- Flags from scores ---------- */
 function calcFlags(f){
- var mu=mustCalc();
+ if(scoreOn("must")){ var mu=mustCalc();
  if(mu.band==="High") f.push({lv:"amber",txt:"High MUST"+(mu.total!==null?" (score "+mu.total+")":" (subjective)")+" – flag for care planning",note:"",sec:secTitle("eating")});
  else if(mu.band==="Medium") f.push({lv:"amber",txt:"Medium MUST – observe / monitor nutrition",note:"",sec:secTitle("eating")});
  else if(mu.mode==="incomplete"&&!data.must) f.push({lv:"amber",txt:"MUST not yet done",note:"",sec:secTitle("eating")});
  else if(mu.mode==="incomplete"&&data.must){ if(data.must==="2+ – high") f.push({lv:"amber",txt:"High MUST – flag for care planning",note:"",sec:secTitle("eating")}); if(data.must==="Not done") f.push({lv:"amber",txt:"MUST not yet done",note:"",sec:secTitle("eating")}); }
- var wl=wlCalc();
+ }
+ if(scoreOn("waterlow")){ var wl=wlCalc();
  if(wl.complete){
   if(wl.band==="Very high risk") f.push({lv:"red",txt:"Very high pressure-ulcer risk (Waterlow "+wl.total+")",note:"",sec:secTitle("skin")});
   else if(wl.band==="High risk") f.push({lv:"amber",txt:"High pressure-ulcer risk (Waterlow "+wl.total+")",note:"",sec:secTitle("skin")});
  } else if(!data.waterlow) f.push({lv:"amber",txt:"Waterlow not yet completed",note:"",sec:secTitle("skin")});
  else { if(data.waterlow==="15–19 – high risk") f.push({lv:"amber",txt:"High pressure-ulcer risk (Waterlow 15–19)",note:"",sec:secTitle("skin")}); if(data.waterlow==="20+ – very high risk") f.push({lv:"red",txt:"Very high pressure-ulcer risk (Waterlow 20+)",note:"",sec:secTitle("skin")}); }
- var ab=abbeyCalc();
+ }
+ if(scoreOn("abbey")){ var ab=abbeyCalc();
  if(ab.complete&&(ab.band==="Moderate pain"||ab.band==="Severe pain")) f.push({lv:ab.band==="Severe pain"?"red":"amber",txt:ab.band+" on Abbey Pain Scale (score "+ab.total+")",note:"",sec:secTitle("health")});
- var fr=fratCalc();
+ }
+ if(scoreOn("frat")){ var fr=fratCalc();
  if(fr.band==="High") f.push({lv:"red",txt:"High falls risk (FRAT"+(fr.complete?" score "+fr.total:"")+(fr.auto.length?", automatic high":"")+") – commence fall alert",note:"",sec:secTitle("mobility")});
  else if(fr.band==="Medium") f.push({lv:"amber",txt:"Medium falls risk (FRAT score "+fr.total+") – flag for care planning",note:"",sec:secTitle("mobility")});
+ }
 }
 
 /* ---------- Score summaries ---------- */
@@ -1217,11 +1678,12 @@ function scoreRows(){
  var mu=mustCalc(), wl=wlCalc(), ab=abbeyCalc(), fr=fratCalc(), d=depCalc(), a=ageYears();
  var rows=[];
  rows.push(["Age", a===null?"—":a+" years", "", ""]);
- rows.push(["BMI", mu.bmi===null?"—":mu.bmi.toFixed(1)+" kg/m²", "", ""]);
- rows.push(["MUST (BAPEN)", mu.mode==="scored"?String(mu.total):(mu.mode==="subjective"?"Subjective":(data.must||"Not done")), mu.band?(mu.band+" risk"):"—", mustColour(mu.band)]);
- rows.push(["Waterlow (2005)", wl.complete?String(wl.total):(data.waterlow||"Not done"), wl.band||(data.waterlow||"—"), wlColour(wl.band)]);
- rows.push(["FRAT falls (Peninsula Health)", fr.complete?fr.total+"/20":(fr.band?"auto high":(data.fallsRisk||"Not done")), fr.band?(fr.band+" risk"+(fr.auto.length?" (automatic)":"")):(data.fallsRisk||"—"), fratColour(fr.band)]);
- rows.push(["Abbey Pain Scale", ab.complete?ab.total+"/18":"Not done", ab.band||"—", abbeyColour(ab.band)]);
+ if(scoreOn("must")) rows.push(["BMI", mu.bmi===null?"—":mu.bmi.toFixed(1)+" kg/m²", "", ""]);
+ if(scoreOn("must")) rows.push(["MUST (BAPEN)", mu.mode==="scored"?String(mu.total):(mu.mode==="subjective"?"Subjective":(data.must||"Not done")), mu.band?(mu.band+" risk"):"—", mustColour(mu.band)]);
+ if(scoreOn("waterlow")) rows.push(["Waterlow (2005)", wl.complete?String(wl.total):(data.waterlow||"Not done"), wl.band||(data.waterlow||"—"), wlColour(wl.band)]);
+ if(scoreOn("frat")) rows.push(["FRAT falls (Peninsula Health)", fr.complete?fr.total+"/20":(fr.band?"auto high":(data.fallsRisk||"Not done")), fr.band?(fr.band+" risk"+(fr.auto.length?" (automatic)":"")):(data.fallsRisk||"—"), fratColour(fr.band)]);
+ popScoreRows(rows);
+ if(scoreOn("abbey")) rows.push(["Abbey Pain Scale", ab.complete?ab.total+"/18":"Not done", ab.band||"—", abbeyColour(ab.band)]);
  var ms=matchSummary();
  rows.push(["Skills & resources match", ms.need.length+" need(s)", ms.no.length?ms.no.length+" cannot provide":ms.train.length?ms.train.length+" with training/support":(ms.need.length?"All can be provided":"—"), ms.no.length?"red":ms.train.length?"amber":ms.need.length?"green":""]);
  rows.push(["Suggested outcome", ms.sug||"—", data.canMeet?("Decision: "+data.canMeet):"Decision not yet made", ms.sug==="No"?"red":ms.sug==="Yes with conditions"?"amber":ms.sug==="Yes"?"green":""]);
@@ -1239,8 +1701,9 @@ function scoreChartsHtml(){
  scoreRows().forEach(function(r){ h+='<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td class="'+(r[3]&&r[3]!=="grey"&&r[2]!=="—"?"bg-"+r[3]:"")+'">'+esc(r[2])+'</td></tr>'; });
  h+='</table>';
  var mu=mustCalc();
- h+='<div class="small">MUST: BMI '+(mu.bmi===null?"—":mu.bmi.toFixed(1))+' (step 1 score '+(mu.bmiScore===null?"—":mu.bmiScore)+') · weight loss '+(mu.wlPct===null?"—":mu.wlPct.toFixed(1)+"%")+' (step 2 score '+(mu.wlScore===null?"—":mu.wlScore)+') · acute disease '+mu.acute+(mu.height?' · height '+(mu.height*100).toFixed(1)+' cm, '+esc(mu.method):"")+(mu.band?' · '+esc(mustPlanNote(mu.band)):"")+'</div>';
+ if(scoreOn("must")) h+='<div class="small">MUST: BMI '+(mu.bmi===null?"—":mu.bmi.toFixed(1))+' (step 1 score '+(mu.bmiScore===null?"—":mu.bmiScore)+') · weight loss '+(mu.wlPct===null?"—":mu.wlPct.toFixed(1)+"%")+' (step 2 score '+(mu.wlScore===null?"—":mu.wlScore)+') · acute disease '+mu.acute+(mu.height?' · height '+(mu.height*100).toFixed(1)+' cm, '+esc(mu.method):"")+(mu.band?' · '+esc(mustPlanNote(mu.band)):"")+'</div>';
  // FRAT chart
+ if(scoreOn("frat")){
  var fr=fratCalc();
  h+='<h2>Falls risk – FRAT chart (Peninsula Health)</h2><table class="sc frat chart"><tr><th>Risk factor</th><th>1 / 2</th><th>2 / 4</th><th>3 / 6</th><th>4 / 8</th><th>Score</th></tr>';
  var cells=[
@@ -1254,14 +1717,18 @@ function scoreChartsHtml(){
  h+='<tr><td colspan="5"><b>Falls risk status</b> (Low 5–11 · Medium 12–15 · High 16–20)</td><td class="'+(fr.band?"bg-"+fratColour(fr.band):"")+'"><b>'+esc(fr.band||"—")+'</b></td></tr></table>';
  var rf=[]; FRAT_RF.forEach(function(x){ if(on(x[0])) rf.push(x[1]+(x[2]?" – "+x[2]:"")); }); if(data.frOther) rf.push("Other: "+data.frOther);
  h+='<div class="small">Part 2 risk factors ticked: '+(rf.length?esc(rf.join("; ")):"none")+'</div>';
+ }
  // Waterlow breakdown
+ if(scoreOn("waterlow")){
  var wl=wlCalc();
  h+='<h2>Waterlow breakdown (revised 2005)</h2><table class="sc chart"><tr><th>Category</th><th>Answer</th><th>Score</th></tr>';
  wl.items.forEach(function(it){ h+='<tr><td>'+esc(it[0])+'</td><td>'+esc(it[1])+'</td><td>'+(it[2]===null?"—":it[2])+'</td></tr>'; });
  h+='<tr><td colspan="2"><b>Total</b></td><td><b>'+(wl.complete?wl.total:"incomplete")+'</b> '+esc(wl.band||"")+'</td></tr></table>';
+ }
  // Abbey breakdown
  var ab=abbeyCalc();
- if(ab.done){ h+='<h2>Abbey Pain Scale</h2><table class="sc chart"><tr><th>Item</th><th>Score (0–3)</th></tr>'; ABBEY.forEach(function(q,i){ h+='<tr><td>'+esc(q[1])+'</td><td>'+(ab.scores[i]===null?"—":ab.scores[i])+'</td></tr>'; }); h+='<tr><td><b>Total</b></td><td><b>'+(ab.complete?ab.total+"/18":"incomplete")+'</b> '+esc(ab.band||"")+(data.abType?" · "+esc(data.abType):"")+'</td></tr></table>'; }
+ if(ab.done&&scoreOn("abbey")){ h+='<h2>Abbey Pain Scale</h2><table class="sc chart"><tr><th>Item</th><th>Score (0–3)</th></tr>'; ABBEY.forEach(function(q,i){ h+='<tr><td>'+esc(q[1])+'</td><td>'+(ab.scores[i]===null?"—":ab.scores[i])+'</td></tr>'; }); h+='<tr><td><b>Total</b></td><td><b>'+(ab.complete?ab.total+"/18":"incomplete")+'</b> '+esc(ab.band||"")+(data.abType?" · "+esc(data.abType):"")+'</td></tr></table>'; }
+ h+=popScoresReportHtml();
  // dependency
  var d=depCalc();
  h+='<h2>Dependency summary (guide only, clinical judgement applies)</h2><table class="sc chart"><tr><th>Area</th><th>Answer</th><th>Points</th></tr>';
@@ -1276,7 +1743,7 @@ function bindCalc(){
  $("app").querySelectorAll("[data-chk]").forEach(function(el){ el.addEventListener("change",function(){ var id=el.getAttribute("data-chk"); var o=data[id]||{}; o.on=el.checked; data[id]=o; if(id!=="wlSkinHealthy"){} save(); refreshCalc(); }); });
  $("app").querySelectorAll("[data-plain]").forEach(function(el){ el.addEventListener("change",function(){ data[el.getAttribute("data-plain")]=el.checked; save(); refreshCalc(); }); });
 }
-function refreshCalc(){
+function refreshCalc(){ popRefresh();
  var a=$("ageOut"); if(a) a.outerHTML=ageHtml();
  var m=$("mustOut"); if(m) m.innerHTML=mustOutHtml(mustCalc());
  var w=$("wlOut"); if(w) w.innerHTML=wlOutHtml();
@@ -1520,6 +1987,7 @@ function bindInstall(){
 var WALK=[
  ["📋","What this app does","This is a <b>pre-assessment</b> for <b>care homes</b> and for <b>care in a person's own home</b>. It helps you decide two things:<br><br>1. <b>Can the home or service meet this person's needs?</b><br>2. <b>What must be in place before care starts?</b><br><br>It works offline and keeps everything on this device only."],
  ["🏠","Care home or home care?","The first question is <b>What is this assessment for?</b> Choose <b>Care home</b> or <b>Home care</b>. It decides which questions follow, and you can change it later. If the person is in hospital or coming from hospital, there is a <b>Hospital details</b> step too."],
+ ["👥","Who is it for?","Tap one of six big cards: <b>Older adult</b>, <b>Adult (18–64)</b>, <b>Child or young person</b>, <b>Mental health</b>, <b>Learning disability / autism</b> or <b>Complex care</b>. Tap the small <b>i</b> to read who a card is for – it does not choose the card. For Mental health, Learning disability / autism and Complex care, the date of birth decides whether child or adult rules apply."],
  ["👤","Enter your details once","Open <b>☰ Sections › My details</b> and add your name, role and care home or home care provider. They fill in every new assessment automatically. Other managers can save their own details on their own device."],
  ["👆","Tap through the steps","Answer one small section at a time with <b>Next</b>. It <b>saves as you go</b>, so you can stop and come back later. Scores such as MUST, Waterlow and the falls score add up automatically."],
  ["🖨️","Export, file, then clear","On the last screen, <b>Print or Save as PDF</b>. File the PDF in the home's or provider's approved records system. Then tap <b>Clear this assessment from this phone</b>."]
@@ -1560,6 +2028,7 @@ function helpHtml(){
  h+=sec("▶️","How to start",["Check <b>My details</b> (☰ Sections) so your name and home or provider are filled in.","The first question, <b>What is this assessment for?</b>, decides which questions you see: <b>Care home</b> or <b>Home care</b> (care in the person's own home).","Tap <b>Next</b> to move through the sections. Questions with a <b>*</b> should be answered.","Use <b>☰ Sections</b> to jump to any part."]);
  h+=sec("💾","Saving and coming back",["Everything saves automatically as you type. There is no save button.","If you close the app, just open it again. You carry on where you left off.","Only one assessment is kept at a time on this device."]);
  h+=sec("🖨️","Making the PDF",["Go to the last step, <b>Review &amp; save</b>.","Tap <b>Print or Save as PDF</b>.","On iPhone/iPad: tap <b>Share</b>, then <b>Save to Files</b>. On Android: choose <b>Save as PDF</b>. On a computer: choose <b>Save as PDF</b> as the printer.","You can also tap <b>Download record (.html)</b> to save a copy that opens in any web browser."]);
+ h+=sec("👥","Who the assessment is for",["The first page has six big cards. Tap one to choose it. Tap the small <b>i</b> on a card to read who it is for, with examples.","<b>Older adult</b> keeps the familiar care home and home care questions, plus a delirium screen (4AT) and life story.","<b>Adult (18–64)</b> adds work, housing and dependants, and uses falls risk factors instead of the FRAT score.","<b>Child or young person</b> replaces adult funding and capacity with parental responsibility, consent, competence, safeguarding, school, growth and child pain and skin checklists. These sections are marked Draft – awaiting specialist clinical check.","<b>Mental health</b> adds legal status, Tribunal, risk, relapse signs and crisis plan (also marked Draft). <b>Learning disability / autism</b> adds communication, Hospital Passport (recorded, not copied), behaviour support, restrictive practices and sensory needs. <b>Complex care</b> adds a skills and training list, equipment, power-cut plan and staffing.","For Mental health, Learning disability / autism and Complex care, enter the date of birth (or age): child or adult rules follow from it. If the date of birth does not match the card, a warning appears.","Safeguarding: record references and dates only, never narrative.","Changing the card keeps your answers and hides the questions that do not apply."]);
  h+=sec("🏠","Care home or home care",["The first question sets which questions you see. You can change it later from <b>Getting started</b>. Your answers are kept, and questions that don't apply are hidden.","In home care, never type a key safe, door or alarm code. Record where the key safe is, not the code.","Home care: use a work device with a screen lock if you can, and keep exports out of personal cloud storage."]);
  h+=sec("🏥","Hospital",["If the person is in hospital, or coming from hospital, choose <b>Hospital</b> for where the assessment is, or where they are now.","A <b>Hospital details</b> step then asks for the hospital, ward, discharge-ready date, discharge summary and infection screening.","No discharge summary shows an amber flag. ICU or HDU also shows an amber flag for extra review."]);
  h+='<div class="notice" id="helpDp"><b>🔒 DATA PROTECTION</b>'+esc(DP_DISCLAIMER.replace(/^Data protection: /,""))+'<div style="margin-top:6px"><a href="./privacy.html" target="_blank" rel="noopener" style="font-weight:600;color:#1f5aa6">Privacy policy</a></div></div>';
@@ -1603,7 +2072,7 @@ function autoMode(){
 }
 function careMode(){ if(isDom()) return "Home care"; if(data.modeOverride==="Residential"||data.modeOverride==="Nursing") return data.modeOverride; return autoMode().mode; }
 function isRes(){ return careMode()==="Residential"; }
-function modeTitle(){ return isDom()?"Guernsey Home Care Pre-Assessment":"Guernsey "+careMode()+" Pre-Assessment"; }
+function modeTitle(){ var w=whoTitle(); return "Guernsey "+(isDom()?"Home Care":"Care Home")+" Pre-Assessment"+(w?" – "+w:"")+(isDom()?"":" ("+careMode()+")"); }
 function modeBadgeHtml(){
  if(isDom()) return domBadgeHtml();
  var a=autoMode(), m=careMode(), ov=(data.modeOverride==="Residential"||data.modeOverride==="Nursing");
@@ -1780,14 +2249,14 @@ function shareFile(name, text, type){
 }
 
 /* ---------- Navigation ---------- */
-$("nextBtn").onclick=function(){ if(S[cur].id==="start" && !data.setting){ toast("Please choose what this assessment is for"); return; } if(cur===S.length-1){ doPrint(); return; } cur++; render(); };
+$("nextBtn").onclick=function(){ if(S[cur].id==="start" && (!data.setting||!data.who)){ toast(!data.who?"Please choose who the assessment is for":"Please choose what this assessment is for"); return; } if(cur===S.length-1){ doPrint(); return; } cur++; render(); };
 $("backBtn").onclick=function(){ if(cur>0){cur--;render();} };
 $("menuBtn").onclick=function(){ var h='<h3>Jump to a section</h3>'; S.forEach(function(s,i){ h+='<button data-i="'+i+'" class="'+(i===cur?"cur":"")+'"><span class="dot'+((s.q.length&&sectionDone(s))||(s.photos&&photos.length)?" done":"")+'"></span>'+(i+1)+'. '+esc(s.title)+'</button>'; }); h+='<button id="menuHelp">❓ Help</button>'; h+='<button id="menuWalk">👋 How to use (walkthrough)</button>'; h+='<button id="menuMe">👤 My details (assessor &amp; assessing home)</button>'; h+='<button class="danger" id="menuClear">🗑️ Clear this assessment from this phone</button>'; $("menuSheet").innerHTML=h; $("menu").classList.add("on"); };
 $("menu").onclick=function(e){ if(e.target.closest("#menuClear")){ $("menu").classList.remove("on"); clearAll(); return; } if(e.target.closest("#menuMe")){ $("menu").classList.remove("on"); showMe(false); return; } if(e.target.closest("#menuHelp")){ $("menu").classList.remove("on"); showHelp(); return; } if(e.target.closest("#menuWalk")){ $("menu").classList.remove("on"); startWalk(); return; } var b=e.target.closest("button[data-i]"); if(b){ cur=+b.getAttribute("data-i"); render(); } $("menu").classList.remove("on"); };
 window.addEventListener("beforeprint",function(){ syncPrintPage(); if(!photos.length) photosLoad().then(function(){ if(photos.length) $("report").innerHTML=reportHtml(); }); $("report").innerHTML=reportHtml(); });
 checkOld();
 if($("dpDisc")) $("dpDisc").textContent=DP_DISCLAIMER;
-function setTitle(){ var t=$("title"); if(t) t.textContent=careMode()+" Pre-Assessment"+(isDom()?(me.provider?" · "+me.provider:""):(meHomeText()?" · "+meHomeText():"")); }
+function setTitle(){ var t=$("title"); if(t) t.textContent=(data.who?whoShort()+" · ":"")+careMode()+" Pre-Assessment"+(isDom()?(me.provider?" · "+me.provider:""):(meHomeText()?" · "+meHomeText():"")); }
 setTitle();
 if(!walkSeen()) startWalk(); else if(!meSeen) showMe(true);
 photosLoad().then(function(){ if(S[cur].photos||S[cur].id==="review") render(); });
