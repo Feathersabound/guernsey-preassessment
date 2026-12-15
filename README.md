@@ -59,3 +59,10 @@ Built against: Guernsey Standards for Care Homes (Std 2 Contract, 3 Assessment, 
 - PDF: title "Guernsey Home Care Pre-Assessment" in Home care mode, Client wording, provider, the Hospital details section, and a footer that does not claim compliance with any home care regulator.
 - Printed footer: the closing "Completed using / Completed against" note now moves to the next page rather than being hidden behind the fixed confidentiality footer.
 - `privacy.html`, Help and the walkthrough now cover both care homes and home care. Service worker cache is `gpa-v6`.
+
+## Print footer fix (gpa-v7)
+- The confidentiality footer used to be a fixed overlay at the bottom of every printed page, and in Chrome it covered the bottom of the content, hiding flags and rows.
+- It now sits in the bottom page margin (CSS @page margin box), outside the content area, on every printed page, with the data protection note under it. The wording follows the mode (home's or provider's records policy).
+- The old fixed overlay is removed. Browsers that do not support margin boxes (for example Safari on iPhone) print the confidentiality block once, at the end of the report.
+- The closing note is kept with the sign-off block so it does not end up alone on a page.
+- The downloaded .html record uses the same print layout.
