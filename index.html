@@ -34,6 +34,14 @@ input[type=text],input[type=date],input[type=tel],input[type=number],select,text
 select{background-image:linear-gradient(45deg,transparent 50%,#557 50%),linear-gradient(135deg,#557 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
 textarea{min-height:76px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--teal2);border-color:transparent}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.seg button{flex:1 1 auto;min-width:64px;overflow-wrap:anywhere;min-height:48px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.25;border-radius:12px;border:2px solid #1f5aa6;background:#fff;color:#0d2f5e;text-align:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.seg.mid button{flex:1 1 calc(50% - 8px)}
+.seg.stack button{flex:1 1 100%;text-align:left}
+.seg button[aria-pressed="true"]{background:#0d2f5e;color:#fff;font-weight:700}
+.seg button[aria-pressed="true"]::before{content:"\2713\00a0"}
+.seg button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+@media print{.seg button:not([aria-pressed="true"]){display:none}.seg{display:block}}
 .trow{display:flex;align-items:center;gap:12px;cursor:pointer}
 .trow .t{flex:1;margin:0!important}
 .sw{position:relative;width:52px;height:32px;flex:0 0 52px}
@@ -213,6 +221,7 @@ var SALL = [
   {id:"allergyStatus", hl:"allergyStatus", l:"⚠️ Allergies", t:"sel", req:1, o:["None known","Allergies – list below"], flagIf:{"Allergies – list below":["red","ALLERGIES – see list"]}},
   {id:"allergyList", hl:"allergyList", l:"Allergies – allergen and reaction", t:"txt", showIf:["allergyStatus","Allergies – list below"]},
   {id:"assessPlace", l:"Where is the assessment taking place?", t:"sel", req:1, o:["Person's own home","Hospital","Another care home","Telephone / video","Other"]},
+  {id:"assessProvider", l:"Home care provider / agency (saved earlier)", t:"text", h:"Usually not needed in a care home. It shows only because a provider was saved on this assessment. Clear it if it does not apply.", showFn:function(){ return !isDom() && !!data.assessProvider; }},
   {id:"assessHome", l:"Assessing care home", t:"sel", h:"The home carrying out this assessment. List from the States of Guernsey care homes list.", pre:[], groups:HOME_GROUPS, other:"Other (type in)", otherId:"assessHomeOther"},
   {id:"consent", l:"The person (or their representative) agrees to this assessment", t:"tog", req:1, offFlag:["red","No consent recorded for the assessment"], d:"Who gave consent?"},
   {id:"others", l:"Others involved today (family, GP, social worker, ward nurse)", t:"txt", h:"Standard 3 asks for involvement of relatives, GP and other professionals."}
@@ -364,7 +373,9 @@ var SALL = [
   {id:"admitDate", l:"Proposed admission date", t:"date"},
   {id:"room", l:"Room", t:"text"},
   {id:"assessor", l:"Assessor name", t:"text", req:1},
-  {id:"role", l:"Role", t:"sel", req:1, o:["Registered Nurse","Home Manager / Matron","Deputy Manager","Senior Carer","Other"]},
+  {id:"role", l:"Role", t:"sel", req:1, o:["Registered Nurse","Home Manager / Matron","Operations Manager","Deputy Manager","Senior Carer","Other"]},
+  {id:"reviewerName", l:"Reviewed by – name (optional)", t:"text", h:"If the Operations Manager or another manager reviews this assessment, add their name here."},
+  {id:"reviewerRole", l:"Reviewer role", t:"sel", o:["Operations Manager","Home Manager / Matron","Other"]},
  ]},
  {id:"review", title:"Review & save", say:"All done. Here's what needs attention, then print, save as PDF or download the record.", q:[]}
 ];
@@ -373,8 +384,8 @@ var SALL = [
 /* The first question ("What is this assessment for?") sets data.setting = "Care home" or "Home care".
    SALL holds every section. buildS() makes S, the sections and questions for the chosen setting.
    Care home keeps exactly the questions above (plus the hospital section when Hospital is chosen). */
-var ROLE_CARE=["Registered Nurse","Home Manager / Matron","Deputy Manager","Senior Carer","Other"];
-var ROLE_DOM=["Registered Nurse","Manager","Home Manager / Matron","Deputy Manager","Care coordinator / supervisor","Senior Carer","Other"];
+var ROLE_CARE=["Registered Nurse","Home Manager / Matron","Operations Manager","Deputy Manager","Senior Carer","Other"];
+var ROLE_DOM=["Registered Nurse","Manager","Home Manager / Matron","Operations Manager","Deputy Manager","Care coordinator / supervisor","Senior Carer","Other"];
 /* Princess Elizabeth Hospital wards and units – from gov.gg/hospitalwards (adult wards and units; maternity and children's wards are not listed – use Other) */
 var PEH_WARDS=["Intensive Care Unit (ICU)","Carey Ward (acute medical)","Brock Ward (acute medical)","De Sausmarez Ward (orthopaedic)","Le Marchant Ward (assessment & rehabilitation)","Victoria Ward (private)","Frossard Ward (Children)","Day Patient Unit (DPU)","Day Assessment Unit (DAU)","Other (type in)"];
 var PEH_NAME="Princess Elizabeth Hospital (Guernsey)";
@@ -393,6 +404,7 @@ var HOSP_SECTION={id:"hospital", hosp:1, title:"Hospital details", say:"The pers
  {id:"hospAdmit", l:"Date admitted to hospital (or attended)", t:"date"},
  {id:"hospReady", l:"Discharge-ready date (medically fit)", t:"date"},
  {id:"hospContact", l:"Discharge coordinator or ward contact (name and phone)", t:"text"},
+ {id:"hospHomeCare", l:"Had a home care provider before admission", t:"tog", d:"Provider name and number of visits (optional)"},
  {id:"hospSummary", l:"Discharge summary received?", t:"sel", req:1, o:["Yes – received and read","Requested – not received yet","Not requested yet","Not applicable – attended only, not admitted"]},
  {id:"hospScreen", l:"Infection screening done in hospital", t:"sel", req:1, o:["Not done / not known","Done – results negative","Done – at least one positive (give details)","Done – results awaited"]},
  {id:"hospScreenNote", l:"Screening details (which swabs, results, dates)", t:"txt", h:"e.g. MRSA, COVID, flu, CPE / ESBL, C. diff"},
@@ -1407,7 +1419,7 @@ function render(){
   if(s.photos) h+=photosHtml();
   app.innerHTML=h; bindStep(s); bindCalc(); bindPop(); bindDir(); if(s.photos) bindPhotos(); if(s.id==="outcome") bindSigs(); if(s.match||s.id==="outcome") bindMatch(); if($("neededBox")) bindText();
  }
- bindCommon(); bindInstall(); bindMode();
+ bindCommon(); bindInstall(); bindMode(); segScan(app);
  $("progBar").style.width=Math.round(cur/(S.length-1)*100)+"%";
  $("backBtn").style.visibility=cur===0?"hidden":"visible";
  $("nextBtn").textContent=cur===S.length-1?"Print / PDF":(cur===S.length-2?"Review ›":"Next ›");
@@ -1545,7 +1557,7 @@ function reportHtml(){
  h+=matchReportHtml();
  h+=photosReportHtml();
  var nd=neededList(); if(nd.length||data.neededNote) h+='<div class="small"><b>'+W("Needed on admission","Needed before care starts")+':</b> '+esc(nd.join(", ")||"—")+(data.neededNote?" · "+esc(data.neededNote):"")+'</div>';
- h+='<h2>Sign-off</h2><table class="sig"><tr><td class="k">Assessor signature</td><td>'+(sigImg("sigAssessor"))+'</td></tr><tr><td class="k">'+W("Name / role / assessing home","Name / role / provider")+'</td><td>'+esc((data.assessor||"")+" · "+(data.role||"")+" · "+(function(){ if(isDom()) return data.assessProvider||me.provider||""; var x=fmt({id:"assessHome",groups:HOME_GROUPS,other:"Other (type in)",otherId:"assessHomeOther"}); return (!x||x==="—")?(meHomeText()||""):x; })())+'</td></tr><tr><td class="k">Manager review – signature & date</td><td></td></tr><tr><td class="k">Person / representative – signature & date</td><td>'+(sigImg("sigPerson"))+'</td></tr></table>';
+ h+='<h2>Sign-off</h2><table class="sig"><tr><td class="k">Assessor signature</td><td>'+(sigImg("sigAssessor"))+'</td></tr><tr><td class="k">'+W("Name / role / assessing home","Name / role / provider")+'</td><td>'+esc((data.assessor||"")+" · "+(data.role||"")+" · "+(function(){ if(isDom()) return data.assessProvider||me.provider||""; var x=fmt({id:"assessHome",groups:HOME_GROUPS,other:"Other (type in)",otherId:"assessHomeOther"}); return (!x||x==="—")?(meHomeText()||""):x; })())+'</td></tr><tr><td class="k">Manager / Operations Manager review – name, signature &amp; date</td><td>'+(data.reviewerName?esc(data.reviewerName+(data.reviewerRole?" · "+data.reviewerRole:"")):"")+(data.reviewerName&&data.sigReviewer?"<br>":"")+sigImg("sigReviewer")+'</td></tr><tr><td class="k">Person / representative – signature & date</td><td>'+(sigImg("sigPerson"))+'</td></tr></table>';
  h+=popCreditsHtml();
  h+='<div class="foot">'+(isDom()?esc(DOM_FOOT)+' ':'Completed against the Guernsey Standards for Care Homes (Standard 3: Assessment – needs assessed before moving in; Standard 4: Meeting Needs), the Nursing Homes and Residential Homes (Guernsey) Law, 1976, the Capacity (Bailiwick of Guernsey) Law, 2020 and the Data Protection (Bailiwick of Guernsey) Law, 2017. Use the outcome to write the person-centred care plan (Standard 7). ')+'Generated '+esc(new Date().toLocaleString("en-GB"))+'.</div><div class="dpf">'+esc(dpFoot())+' Privacy policy: feathersabound.github.io/guernsey-preassessment/privacy.html<div class="dpdisc">'+esc(DP_DISCLAIMER)+'</div></div>';
  return h;
@@ -2128,7 +2140,7 @@ function neededHtml(){
 function neededList(){ var a=[]; neededItems().forEach(function(x){ if(on(x[0])) a.push(x[1]); }); return a; }
 
 /* ---------- Signature pads ---------- */
-var SIGS=[["sigAssessor","Assessor signature"],["sigPerson","Person / representative signature"]];
+var SIGS=[["sigAssessor","Assessor signature"],["sigReviewer","Operations Manager / manager review signature (optional)"],["sigPerson","Person / representative signature"]];
 function sigImg(id){ return data[id]?'<img src="'+data[id]+'" alt="signature" style="height:48px;max-width:240px">':""; }
 function sigHtml(){
  var h='<div class="calc" id="sigBox"><h3>Signatures</h3><div class="src">Sign with a finger or stylus. Saved with this assessment, in the backup and on the PDF.</div>';
@@ -2166,7 +2178,7 @@ function meSave(){ try{ localStorage.setItem(ME_STORE, JSON.stringify(me)); loca
 function meHas(){ return !!(me.name||me.role||me.home||me.provider); }
 function meHomeText(){ if(!me.home) return ""; if(me.home==="Other (type in)") return me.homeOther ? "Other — "+me.homeOther : "Other"; return me.home; }
 var ME_KEYS=[["assessor","name"],["role","role"],["assessHome","home"],["assessHomeOther","homeOther"],["assessProvider","provider"]];
-function applyMe(){ ME_KEYS.forEach(function(k){ if(!data[k[0]] && me[k[1]]){ if(k[0]==="role" && roleList().indexOf(me[k[1]])<0) return; data[k[0]]=me[k[1]]; } }); }
+function applyMe(){ ME_KEYS.forEach(function(k){ if(k[0]==="assessProvider" && !isDom()) return; if(!data[k[0]] && me[k[1]]){ if(k[0]==="role" && roleList().indexOf(me[k[1]])<0) return; data[k[0]]=me[k[1]]; } }); }
 function stripPin(d){ if(d && typeof d==="object") delete d.pin; }
 stripPin(data);
 applyMe();
@@ -2189,7 +2201,9 @@ function meOverlayHtml(){
  h+='<div class="q"><label class="t" for="me_home">Assessing care home</label><select id="me_home"><option value="">Tap to choose…</option>';
  HOME_GROUPS.forEach(function(g){ h+='<optgroup label="'+esc(g.g)+'">'; g.o.forEach(function(x){ h+=o(x, me.home); }); h+='</optgroup>'; });
  h+=o("Other (type in)", me.home)+'</select><input id="me_homeOther" type="text" placeholder="Please type the home name" style="margin-top:8px'+(me.home==="Other (type in)"?"":";display:none")+'" value="'+esc(me.homeOther||"")+'"></div>';
- h+='<div class="q"><label class="t" for="me_provider">Home care provider / agency (if you do home care assessments)</label><input id="me_provider" type="text" value="'+esc(me.provider||"")+'"></div>';
+ var provOn=isDom()||!!me.provider;
+ if(isDom()) h+='<div class="q"><label class="t" for="me_provider">Home care provider / agency</label><input id="me_provider" type="text" value="'+esc(me.provider||"")+'"></div>';
+ else h+='<div class="q"><label class="trow"><span class="t">I also do home care assessments for a provider</span><span class="yn" id="me_provYn">'+(provOn?"Yes":"No")+'</span><span class="sw"><input type="checkbox" id="me_provToggle" '+(provOn?"checked":"")+'><span></span></span></label><div id="me_provWrap" style="margin-top:8px;'+(provOn?"":"display:none")+'"><label class="t" for="me_provider">Home care provider / agency</label><input id="me_provider" type="text" value="'+esc(me.provider||"")+'"></div></div>';
  h+='<div class="actions"><button class="primary" id="meSaveBtn">Save my details</button><button id="meSkipBtn">'+(meFirst?'Not now':'Cancel')+'</button>';
  if(meHas()) h+='<button class="danger" id="meForgetBtn">Forget my details</button>';
  h+='</div></div></div>';
@@ -2199,10 +2213,11 @@ function showMe(first){ meOpen=true; meFirst=!!first; renderMe(); }
 function renderMe(){
  var old=$("meOverlay"); if(old) old.remove();
  if(!meOpen) return;
- document.body.insertAdjacentHTML("beforeend", meOverlayHtml());
+ document.body.insertAdjacentHTML("beforeend", meOverlayHtml()); segScan($("meOverlay"));
+ var pt=$("me_provToggle"); if(pt) pt.onchange=function(){ $("me_provWrap").style.display=pt.checked?"":"none"; $("me_provYn").textContent=pt.checked?"Yes":"No"; if(pt.checked) $("me_provider").focus(); };
  $("me_home").onchange=function(){ var show=this.value==="Other (type in)"; $("me_homeOther").style.display=show?"":"none"; if(show) $("me_homeOther").focus(); };
  $("meSaveBtn").onclick=function(){
-  me={name:$("me_name").value.trim(), role:$("me_role").value, home:$("me_home").value, homeOther:$("me_homeOther").value.trim(), provider:$("me_provider").value.trim()};
+  me={name:$("me_name").value.trim(), role:$("me_role").value, home:$("me_home").value, homeOther:$("me_homeOther").value.trim(), provider:($("me_provToggle")&&!$("me_provToggle").checked)?"":$("me_provider").value.trim()};
   meSave(); meOpen=false; renderMe(); applyMe(); save(); setTitle(); render(); toast("My details saved on this device");
  };
  $("meSkipBtn").onclick=function(){ meSave(); meOpen=false; renderMe(); };
@@ -2518,6 +2533,29 @@ $("backBtn").onclick=function(){ if(cur>0){cur--;render();} };
 $("menuBtn").onclick=function(){ var h='<h3>Jump to a section</h3>'; S.forEach(function(s,i){ h+='<button data-i="'+i+'" class="'+(i===cur?"cur":"")+'"><span class="dot'+((s.q.length&&sectionDone(s))||(s.photos&&photos.length)?" done":"")+'"></span>'+(i+1)+'. '+esc(s.title)+'</button>'; }); h+='<button id="menuHelp">❓ Help</button>'; h+='<button id="menuWalk">👋 How to use (walkthrough)</button>'; h+='<button id="menuMe">👤 My details (assessor &amp; assessing home)</button>'; h+='<button id="menuDir">📇 My directory (contacts on this phone)</button>'; h+='<button id="menuRates">💷 Funding rates (NAP check)</button>'; h+='<button class="danger" id="menuClear">🗑️ Clear this assessment from this phone</button>'; $("menuSheet").innerHTML=h; $("menu").classList.add("on"); };
 $("menu").onclick=function(e){ if(e.target.closest("#menuClear")){ $("menu").classList.remove("on"); clearAll(); return; } if(e.target.closest("#menuMe")){ $("menu").classList.remove("on"); showMe(false); return; } if(e.target.closest("#menuDir")){ $("menu").classList.remove("on"); showDir(); return; } if(e.target.closest("#menuRates")){ $("menu").classList.remove("on"); showRates(); return; } if(e.target.closest("#menuHelp")){ $("menu").classList.remove("on"); showHelp(); return; } if(e.target.closest("#menuWalk")){ $("menu").classList.remove("on"); startWalk(); return; } var b=e.target.closest("button[data-i]"); if(b){ cur=+b.getAttribute("data-i"); render(); } $("menu").classList.remove("on"); };
 window.addEventListener("beforeprint",function(){ syncPrintPage(); if(!photos.length) photosLoad().then(function(){ if(photos.length) $("report").innerHTML=reportHtml(); }); $("report").innerHTML=reportHtml(); });
+/* ---------- Tap buttons instead of short dropdowns ----------
+   Every plain dropdown with 2 to 6 choices gets a row of buttons. The real <select> stays in the page (hidden), with the same id and values,
+   and the buttons set it and fire its input and change events. So saved data, scoring, flags and show/hide logic behave exactly as before. */
+function segBuild(sel){
+ if(sel.dataset.seg||sel.multiple||sel.hasAttribute("data-dir")||sel.hasAttribute("data-noseg")||sel.querySelector("optgroup")) return;
+ var opts=[].slice.call(sel.options), ph=-1; opts.forEach(function(o,i){ if(ph<0&&o.value==="") ph=i; });
+ var real=opts.filter(function(o){ return o.value!==""; });
+ if(real.length<2||real.length>6) return;
+ sel.dataset.seg="1";
+ var max=0; real.forEach(function(o){ max=Math.max(max,o.textContent.length); });
+ var g=document.createElement("div"); g.className="seg"+(max>30?" stack":(max>12?" mid":"")); g.setAttribute("role","group");
+ var lab=sel.id?document.querySelector('label[for="'+sel.id+'"]'):null;
+ if(lab){ if(!lab.id) lab.id="lb_"+sel.id; g.setAttribute("aria-labelledby",lab.id); } else g.setAttribute("aria-label",sel.getAttribute("aria-label")||"Choose one");
+ var btns=real.map(function(o){ var b=document.createElement("button"); b.type="button"; b.textContent=o.textContent; b.setAttribute("data-segv",o.value);
+  b.onclick=function(){ var now=sel.value; if(now===o.value){ sel.selectedIndex=ph; } else sel.value=o.value;
+   sel.dispatchEvent(new Event("input",{bubbles:true})); sel.dispatchEvent(new Event("change",{bubbles:true})); sync(); };
+  g.appendChild(b); return b; });
+ function sync(){ btns.forEach(function(b){ b.setAttribute("aria-pressed",b.getAttribute("data-segv")===sel.value?"true":"false"); }); }
+ sel.addEventListener("change",sync); sync();
+ sel.style.display="none"; sel.parentNode.insertBefore(g,sel);
+}
+function segScan(root){ if(root.nodeType!==1) return; if(root.tagName==="SELECT") segBuild(root); [].slice.call(root.querySelectorAll("select")).forEach(segBuild); }
+try{ new MutationObserver(function(ms){ ms.forEach(function(m){ [].slice.call(m.addedNodes).forEach(segScan); }); }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
 checkOld();
 if($("dpDisc")) $("dpDisc").textContent=DP_DISCLAIMER;
 function setTitle(){ var t=$("title"); if(t) t.textContent=(data.who?whoShort()+" · ":"")+careMode()+" Pre-Assessment"+(isDom()?(me.provider?" · "+me.provider:""):(meHomeText()?" · "+meHomeText():"")); }
@@ -2525,6 +2563,7 @@ setTitle();
 if(!walkSeen()) startWalk(); else if(!meSeen) showMe(true);
 photosLoad().then(function(){ if(S[cur].photos||S[cur].id==="review") render(); });
 render();
+segScan(document.body);
 })();
 </script>
 <script>
