@@ -80,3 +80,15 @@ Built against: Guernsey Standards for Care Homes (Std 2 Contract, 3 Assessment, 
 - The PDF title is now "Guernsey [Care Home / Home Care] Pre-Assessment – [Group]", and shows only the sections that apply.
 - Switching group keeps your answers; questions that don't apply are hidden.
 - Service worker cache bumped to **gpa-v8**.
+
+## Social worker, NAP check and My directory (gpa-v9)
+
+- **Social worker first.** The Funding step opens with the social worker presenting at the Thursday NAP panel (name, phone, email). It is printed at the top of page 1 of the PDF.
+- **NAP check (care home mode).** Status, then – when a certificate is issued – certificate number, level awarded (Residential / EMI / Nursing) and date issued. The app shows the Long-term Care Benefit, the co-payment and the weekly total. The old "NAP approved level" field is merged into "Level awarded", and old "Certificate issued – …" answers are converted automatically. A note says the panel meets on Thursdays, with an optional panel date and a "Use next Thursday" button. Hidden in home care mode.
+- **Funding rates** live in one settings object (defaults: Residential £636, EMI £832, Nursing £1,148, co-payment £342 per week) and can be changed in Menu › Funding rates, because they change every year.
+- **Recommended care level and rationale** (Outcome step): the level plus a few lines on what was seen that day, with a read-only list of key flagged needs alongside. Printed on page 1 next to the NAP check. An amber flag appears if the level awarded doesn't match the recommended level.
+- **Conditional questions.** "Does the person take any medicines?" – if No, the medicines, controlled drugs, high-risk, day-one supply, medicines management and pharmacy questions are hidden. Named GP shows after a practice is chosen; NOK phone is hidden when there is no next of kin; attorney details show only when an LPA or deputy exists; the privacy-notice date shows only once the notice is given.
+- **Island dropdowns with ➕ Add new…** for pharmacy (registered pharmacies from gov.gg/pharmacies, Guernsey and Alderney, with gov.gg phone numbers), GP practice (phone numbers from each practice's website), current location / care home (phone numbers from gov.gg/article/204295) and social worker (never pre-loaded).
+- **My directory.** Contacts you choose or add are saved on the device (localStorage), most recently used first, and fill in phone and email next time. Not wiped by Clear assessment. Menu › My directory lets you edit, delete, export to a file, import, or forget the directory.
+- The "Draft – awaiting specialist clinical check" banners are removed from the child and mental health sections; those sections print the assessment date instead.
+- Service worker cache bumped to **gpa-v9**.

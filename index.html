@@ -163,6 +163,9 @@ nav.foot button{flex:1;font:inherit;font-weight:600;padding:14px;border-radius:1
 .whoi{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:2px solid #1f5aa6;background:#e8f1fc;color:#0d2f5e;font:700 17px/1 Georgia,serif;font-style:italic;cursor:pointer}
 .whoinfo{margin:0 12px 12px;padding:10px 12px;border-radius:12px;background:#f1f5fb;color:#16233a;font-size:14.5px;line-height:1.45}
 .rp .draftban{font-size:9pt;font-weight:700;color:#8a5200;background:#fff4e0;border-left:4px solid #b26a00;padding:3px 7px;margin:4px 0 0}
+.dirstar{border:2px solid #1f5aa6;background:#e8f1fc;border-radius:14px;padding:12px}
+.dirstar .hlhd{font-weight:700;color:#0d2f5e;margin-bottom:6px}
+.rp table.napsum tr.swrow td{font-size:11pt;background:#e8f1fc}
 </style>
 <style id="printPage"></style>
 </head>
@@ -239,7 +242,7 @@ var SALL = [
   {id:"currentSupport", l:"Current support at home", t:"sel", o:["Lives alone, no support","Lives alone with home care","Lives with family / carer","In hospital","In another care home"]}
  ]},
  {id:"funding", title:"Funding & Guernsey paperwork", say:"Now the Guernsey funding side — Needs Assessment Panel and Long-term Care Benefit.", q:[
-  {id:"nap", l:"Needs Assessment Panel (NAP) care certificate", t:"sel", req:1, h:"NAP (HSC) issues the residential / EMI / nursing care certificate needed for Long-term Care Benefit.", o:["No","Not yet referred to NAP","Referred – awaiting panel","Unknown","Certificate issued – Residential","Certificate issued – Residential EMI","Certificate issued – Nursing","Certificate issued – Nursing EMI","Private / self-funding (no NAP)","Not applicable (respite)","Not applicable (day care)"]},
+  {id:"nap", l:"Needs Assessment Panel (NAP) care certificate", t:"sel", req:1, h:"NAP (HSC) issues the residential / EMI / nursing care certificate needed for Long-term Care Benefit.", o:["No","Not yet referred to NAP","Referred – awaiting panel","Unknown","Certificate issued","Private / self-funding (no NAP)","Not applicable (respite)","Not applicable (day care)"]},
   {id:"napLevel", l:"NAP approved level", t:"sel", o:["Residential","Nursing","Not yet known"], h:"Filled from the certificate answer if left blank."},
   {id:"ltcb", l:"Long-term Care Benefit to be claimed", t:"tog", d:"Notes (co-payment, top-up, who pays)"},
   {id:"funder", l:"Who pays the co-payment / top-up?", t:"sel", o:["Self","Family","Attorney / deputy (property & finance)","Not yet agreed","Not applicable"]},
@@ -462,7 +465,7 @@ var DOM_SEC={
  funding:{title:"Funding & paperwork", say:"Now how the home care will be paid for, and the paperwork."},
  outcome:{say:"Last step: can the service meet their needs at home?"}
 };
-var DOM_HIDE={assessHome:1,napLevel:1,ltcb:1,funder:1,visitOffered:1,isolation:1,medsArrival:1,room:1};
+var DOM_HIDE={assessHome:1,napLevel:1,napCert:1,napIssued:1,napPanelInfo:1,napPanel:1,recLevel:1,recWhy:1,ltcb:1,funder:1,visitOffered:1,isolation:1,medsArrival:1,room:1};
 var DOM_Q={
  assessPlace:{o:["Person's own home","Hospital","Telephone / video","Other"]},
  others:{h:""},
@@ -470,7 +473,7 @@ var DOM_Q={
  gp:{groups:GP_GROUPS_DOM},
  careType:{id:"svcType", l:"Type of service requested", o:["Personal care visits","Support or domestic help visits","Medicines support only","Night or waking-night care","Live-in / 24-hour care","Short-term (reablement or after hospital)","Palliative / end of life at home","Respite for the carer","Day care","Other"]},
  refSource:{o:["Self / family","HSC Adult Community Services","Princess Elizabeth Hospital discharge team","GP","Community nursing","Another agency","Other"]},
- currentLoc:{l:"Where is the person now?", h:"If Hospital, the next step asks for the hospital details.", pre:null, groups:null, other:null, otherId:null, o:["Home (own home)","Hospital","Short-term stay in a care home","Other"]},
+ currentLoc:{t:"sel", l:"Where is the person now?", h:"If Hospital, the next step asks for the hospital details.", pre:null, groups:null, other:null, otherId:null, o:["Home (own home)","Hospital","Short-term stay in a care home","Other"]},
  currentSupport:{o:["Lives alone, no support","Lives alone with home care","Lives with family / carer","Other"]},
  nap:{id:"payHow", l:"How will the home care be paid for?", h:"Long-term Care Benefit and NAP certificates are for care homes, so they are not asked here.", o:["Self-funded (private)","Family pays","Private care insurance","HSC Community Carers (States service)","Part States, part private","Not yet agreed","Other"], flagIf:{"Not yet agreed":["amber","How the home care will be paid for is not yet agreed"]}},
  contractTalk:{l:"Fees, terms and the service agreement explained"},
@@ -591,6 +594,10 @@ function ensureS(){
  return true;
 }
 function migrateData(){
+ if(/^Certificate issued – /.test(data.nap||"")){ var nt=data.nap; data.nap="Certificate issued"; if(!data.napLevel||data.napLevel==="Not yet known") data.napLevel=(/Residential EMI/.test(nt)?"EMI":(/Nursing/.test(nt)?"Nursing":"Residential")); }
+ if(data.gp==="Other (type in)"){ data.gp=data.gpOther||""; }
+ if(data.currentLoc==="Other (type in)"){ data.currentLoc=data.currentLocOther||""; }
+ if(data.meds && !data.medsYN) data.medsYN="Yes";
  var p=data.assessPlace;
  if(p==="Princess Elizabeth Hospital (ward)"){ data.assessPlace="Hospital"; if(!data.hospName) data.hospName=PEH_NAME; }
  else if(p==="Mignot Memorial Hospital (Alderney)"){ data.assessPlace="Hospital"; if(!data.hospName) data.hospName="Mignot Memorial Hospital (Alderney)"; }
@@ -1104,6 +1111,248 @@ function popFlags(f){
 })();
 var CHILD_TOUCH=["person","health","mobility","skin","eating","mind","safety","safeg"];
 function secDraft(s){ return !!s.draft || (isChild() && CHILD_TOUCH.indexOf(s.id)>=0); }
+/* ---------- v9: social worker, NAP check, funding rates, local directory ---------- */
+/* Funding rates – edit in Menu > Funding rates. Defaults are Ray's figures (also on gov.gg "Long-term care – Residential and Nursing Homes"). */
+var RATES_STORE="gsy_preassess_rates_v1";
+var RATES_DEFAULT={res:636, emi:832, nur:1148, co:342};
+var RATE_NAMES={res:"Residential (per week)", emi:"EMI (per week)", nur:"Nursing (per week)", co:"Co-payment (per week)"};
+function ratesSaved(){ var s=null; try{ s=JSON.parse(localStorage.getItem(RATES_STORE)||"null"); }catch(e){} return (s&&typeof s==="object")?s:{}; }
+function rates(){ var s=ratesSaved(), r={}; for(var k in RATES_DEFAULT){ var v=parseFloat(s[k]); r[k]=(isFinite(v)&&v>0)?v:RATES_DEFAULT[k]; } return r; }
+function money(n){ var s=(Math.round(n*100)/100).toFixed(2).replace(/\.00$/,""); var p=s.split("."); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,","); return "£"+p.join("."); }
+var NAP_LEVELS=["Residential","EMI","Nursing"];
+function levelRate(l){ var r=rates(); return l==="Residential"?r.res:l==="EMI"?r.emi:l==="Nursing"?r.nur:0; }
+function napAwarded(){ return NAP_LEVELS.indexOf(data.napLevel)>=0?data.napLevel:""; }
+function napIssuedYes(){ return data.nap==="Certificate issued"; }
+function napPanelShow(){ return ["Not yet referred to NAP","Referred – awaiting panel","Certificate issued","Unknown"].indexOf(data.nap)>=0; }
+function napLevelLabel(o){ if(NAP_LEVELS.indexOf(o)<0) return o; return o+" – "+money(levelRate(o))+"/wk"; }
+function napTotalText(){ var l=napAwarded(); if(!l) return ""; var r=rates(), b=levelRate(l); return l+": "+money(b)+"/wk + co-payment "+money(r.co)+"/wk = total "+money(b+r.co)+"/wk"; }
+function napTotalHtml(){ var l=napAwarded(); if(!l) return ""; var r=rates(), b=levelRate(l); return '<div class="out" id="napTotal" style="margin-top:8px"><b>Long-term Care Benefit:</b> '+money(b)+'/wk<br><b>Co-payment:</b> '+money(r.co)+'/wk<br><b>Total per week:</b> <span id="napTotalVal">'+money(b+r.co)+'</span><div class="hint" style="margin-top:4px">Rates from Menu › Funding rates. Check them each year.</div></div>'; }
+function nextThu(){ var d=new Date(); d.setHours(12,0,0,0); var add=(4-d.getDay()+7)%7; if(add===0) add=7; d.setDate(d.getDate()+add); var m=d.getMonth()+1, dd=d.getDate(); return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd; }
+function isoUk(iso){ var p=String(iso||"").split("-"); return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:iso; }
+function notThu(iso){ if(!iso) return false; var d=new Date(iso+"T12:00:00"); return !isNaN(d) && d.getDay()!==4; }
+function napPanelExtraHtml(){ var n=nextThu(); return '<div style="margin-top:8px"><button type="button" data-nextthu="'+n+'" style="font:inherit;font-size:14px;padding:7px 12px;border-radius:10px;border:1px solid #c3d1e6;background:#fff">📅 Use next Thursday ('+isoUk(n)+')</button></div>'+(notThu(data.napPanel)?'<div class="hint" style="color:#8a5200">This date is not a Thursday – the NAP panel usually meets on Thursdays.</div>':''); }
+function recLevel(){ return NAP_LEVELS.indexOf(data.recLevel)>=0?data.recLevel:""; }
+var REC_SECS=["health","nursing","mobility","skin","eating","mind","senses","safety","mhrisk","ldsec","cxskills","cxequip","match"];
+function recNeedsHtml(){
+ var titles={}; REC_SECS.forEach(function(id){ titles[secTitle(id)]=1; });
+ var f=flags().filter(function(x){ return titles[x.sec] || /^Nursing need|^Community nurse|cannot provide|with training/.test(x.txt); }).slice(0,10);
+ if(!f.length) return '<div class="hint" id="recNeeds">No clinical flags yet – they will be listed here as you complete the assessment.</div>';
+ var h='<div class="notice" id="recNeeds" style="margin-top:8px;background:#f6f8fb;border-left-color:#1f5aa6"><b>Key flagged needs (read only)</b><ul style="margin:4px 0 0 18px;padding:0">';
+ f.forEach(function(x){ h+='<li>'+(x.lv==="red"?"🔴 ":"🟠 ")+esc(x.txt)+'</li>'; });
+ return h+'</ul></div>';
+}
+
+/* ---------- Local directory (professional contacts, this device only; not wiped by Clear assessment) ---------- */
+var DIR_STORE="gsy_preassess_dir_v1";
+var DIR_KINDS={sw:"Social workers", gp:"GP practices", pharmacy:"Pharmacies", home:"Care homes"};
+var DIR_ORDER=["sw","gp","pharmacy","home"];
+/* Pharmacies – registered premises listed on gov.gg/pharmacies (Medicines Law 2008, s.56). Phone numbers from the same page. */
+var PHARM_SEED=[
+ {g:"Boots", o:[["Boots Pharmacy – High Street, St Peter Port","01481 723565"],["Boots Pharmacy – Bridge Terrace, Vale","01481 244928"]]},
+ {g:"Healthcare Pharmacies", o:[["Healthcare Pharmacy – St Martin's Medical Centre","01481 232999"],["Rohais Pharmacy – Rohais Medical Centre","01481 726999"],["Cobo Pharmacy – Cobo Medical Centre","01481 250999"],["Admiral Pharmacy – Waitrose, Admiral Park","01481 728840"]]},
+ {g:"Co-op Pharmacy", o:[["Co-op Pharmacy – Market Buildings, St Peter Port","01481 720174"],["Co-op Pharmacy – Grand Marché, Nocq Road, St Sampson's","01481 727476"],["Co-op Pharmacy – Queen's Road Medical Practice","01481 725555"],["Co-op Pharmacy – St Sampson's Medical Centre","01481 243197"],["Co-op Pharmacy – L'Aumone Surgery, Castel","01481 253151"],["Co-op Pharmacy – Le Longfrie Surgery, St Pierre du Bois","01481 266414"],["Co-op Pharmacy – The Care Hub, L'Aumone",""]]},
+ {g:"Independent pharmacies", o:[["St Martin's Pharmacy – Grande Rue, St Martin's","01481 237963"],["Stonelakes Pharmacy – The Bridge, St Sampson's","01481 244356"],["420 Pharma – Smith Street, St Peter Port","01481 666520"]]},
+ {g:"Alderney", o:[["Boardman's Pharmacy (Alderney)","01481 822126"]]}
+];
+/* GP phone numbers – from each practice's own website (healthcare.gg, islandhealth.co.uk, qrmp.gg, imc-alderney.com) */
+var GP_PHONE={"Healthcare Group – Rohais Surgery":"01481 723322","Healthcare Group – St Martin's Surgery":"01481 237757","Healthcare Group – Cobo Surgery":"01481 256404","Healthcare Group – High Street Surgery":"01481 711237","IslandHealth – L'Aumone Surgery":"01481 256517","IslandHealth – St Sampson's Medical Centre":"01481 245915","IslandHealth – Town Surgery (Le Truchot)":"01481 724747","Queen's Road Medical Practice – The Grange":"01481 881700","Queen's Road Medical Practice – Longfrie Surgery":"01481 881700","Island Medical Centre (Alderney)":"01481 822077"};
+/* Care home phone numbers – gov.gg "Long-term care – Residential and Nursing Homes" (gov.gg/article/204295) */
+var HOME_PHONE={"Blanchelande Park Nursing and Residential Home":"01481 232000","Browhill Nursing Home":"01481 710787","Chateau Des Tielles Nursing and Residential Home":"01481 263953","Chateau Du Village Nursing Home":"01481 236604","Coolderry House Residential Home":"01481 722653","Gardenia Lodge Residential Home":"01481 248819","GreenAcres Residential EMI Home":"01481 213640","Green Oaks Nursing Home":"01481 267300","Highfield House Care Home":"01481 722667","Les Ormes Residential Home":"01481 256700","Le Platon Residential Home":"01481 723640","Maison De Beauvoir Residential Home":"01481 255739","Maison L'Aumone Residential Home":"01481 256926","Maison De Quetteville":"01481 259935","Orchard House Residential Home":"01481 700003","Saumarez Park Manor Residential Home":"01481 251234","St John's Residential Home":"01481 256865","Summerland House Nursing Home":"01481 724196","The Connaught (Alderney)":"01481 822756"};
+var SW_INFO="Social Work Team – Community Services 01481 223900 (gov.gg). Needs Assessment Panel Co-ordinator 01481 223020 (gov.gg). Individual social workers are never pre-loaded – add them once and they are remembered on this phone.";
+function dirSeed(kind){
+ if(kind==="pharmacy") return PHARM_SEED;
+ var map=kind==="gp"?GP_PHONE:kind==="home"?HOME_PHONE:null, src=kind==="gp"?GP_GROUPS:kind==="home"?HOME_GROUPS:[];
+ return src.map(function(g){ return {g:g.g, o:g.o.map(function(n){ return [n, (map&&map[n])||""]; })}; });
+}
+function seedPhone(kind,name){ var p=""; dirSeed(kind).forEach(function(g){ g.o.forEach(function(x){ if(x[0]===name) p=x[1]; }); }); return p; }
+function dirLoad(){ var d=null; try{ d=JSON.parse(localStorage.getItem(DIR_STORE)||"null"); }catch(e){} if(!d||typeof d!=="object"||Array.isArray(d)) d={}; for(var k in DIR_KINDS) if(!Array.isArray(d[k])) d[k]=[]; return d; }
+function dirSave(d){ try{ localStorage.setItem(DIR_STORE, JSON.stringify(d)); }catch(e){} }
+function dirStr(v,n){ return String(v==null?"":v).replace(/[\u0000-\u001f]/g," ").trim().slice(0,n); }
+function dirClean(e){ return {n:dirStr(e.n,120), p:dirStr(e.p,40), e:dirStr(e.e,120), ts:(+e.ts>0?+e.ts:Date.now())}; }
+function dirList(kind){ return (dirLoad()[kind]||[]).slice().sort(function(a,b){ return (b.ts||0)-(a.ts||0); }); }
+function dirIdx(list,name){ var k=String(name||"").trim().toLowerCase(); for(var i=0;i<list.length;i++) if(String(list[i].n||"").trim().toLowerCase()===k) return i; return -1; }
+function dirFind(kind,name){ var L=dirLoad()[kind]||[], i=dirIdx(L,name); return i>=0?L[i]:null; }
+function dirPut(kind, e){
+ if(!DIR_KINDS[kind]) return; var name=dirStr(e.n,120); if(!name) return;
+ var d=dirLoad(), L=d[kind], i=dirIdx(L,name), o=i>=0?L[i]:{n:name,p:"",e:""};
+ o.n=name; if(e.hasOwnProperty("p")) o.p=dirStr(e.p,40); if(e.hasOwnProperty("e")) o.e=dirStr(e.e,120); o.ts=Date.now();
+ if(i<0) L.push(o); dirSave(d);
+}
+function dirDel(kind, name){ var d=dirLoad(), L=d[kind], i=dirIdx(L,name); if(i>=0){ L.splice(i,1); dirSave(d); } }
+function dirCount(){ var d=dirLoad(), n=0; for(var k in DIR_KINDS) n+=d[k].length; return n; }
+var dirNew={};
+function dirPreHas(q,v){ return (q.pre||[]).indexOf(v)>=0; }
+function dirContactShow(q){ var v=data[q.id]; return !!v && !dirPreHas(q,v); }
+function dirFieldHtml(q){
+ var v=data[q.id]||"", r=q.req?'<span class="req">*</span>':"", mru=dirList(q.kind), seen={}, h='';
+ var star=q.star&&!isDom();
+ h+='<div class="q'+(star?' dirstar':'')+'" data-q="'+q.id+'">';
+ if(star) h+='<div class="hlhd">⭐ Key contact for the Thursday NAP panel</div>';
+ h+='<label class="t" for="f_'+q.id+'">'+esc(q.lf?q.lf():q.l)+r+'</label>'+(q.h?'<div class="hint">'+esc(q.h)+'</div>':"");
+ var opt=function(o,lab){ seen[o]=1; return '<option value="'+esc(o)+'"'+(v===o?" selected":"")+'>'+esc(lab||o)+'</option>'; };
+ h+='<select id="f_'+q.id+'" data-dir="'+q.id+'"><option value="">'+(q.kind==="sw"?"Tap to choose or add…":"Tap to choose…")+'</option>';
+ (q.pre||[]).forEach(function(o){ h+=opt(o); });
+ if(mru.length){ h+='<optgroup label="Recently used (my directory)">'; mru.forEach(function(e){ if(!seen[e.n]) h+=opt(e.n); }); h+='</optgroup>'; }
+ dirSeed(q.kind).forEach(function(g){ var inner=''; g.o.forEach(function(x){ if(!seen[x[0]]) inner+=opt(x[0]); }); if(inner) h+='<optgroup label="'+esc(g.g)+'">'+inner+'</optgroup>'; });
+ if(v && !seen[v] && !dirNew[q.id]) h+=opt(v);
+ h+='<option value="__new"'+(dirNew[q.id]?" selected":"")+'>➕ Add new…</option></select>';
+ if(dirNew[q.id]) h+='<input type="text" style="margin-top:8px" data-dirname="'+q.id+'" placeholder="'+(q.kind==="sw"?"Social worker's full name":"Name")+'" value="">';
+ if(dirNew[q.id] || dirContactShow(q)){
+  if(q.phoneId) h+='<label class="t" style="margin-top:8px;font-size:15px" for="f_'+q.phoneId+'">Phone</label><input id="f_'+q.phoneId+'" type="tel" data-dirf="'+q.phoneId+'" data-dirfor="'+q.id+'" value="'+esc(data[q.phoneId])+'" placeholder="Phone number">';
+  if(q.emailId) h+='<label class="t" style="margin-top:8px;font-size:15px" for="f_'+q.emailId+'">Email</label><input id="f_'+q.emailId+'" type="email" data-dirf="'+q.emailId+'" data-dirfor="'+q.id+'" value="'+esc(data[q.emailId])+'" placeholder="Email address">';
+  if(!dirNew[q.id]) h+='<div class="hint">Saved to My directory on this phone. Change the phone or email here and it updates there too.</div>';
+ }
+ if(q.info) h+='<div class="hint" style="margin-top:6px">'+esc(q.info)+'</div>';
+ return h+'</div>';
+}
+function dirQ(id){ for(var i=0;i<S.length;i++) for(var j=0;j<S[i].q.length;j++) if(S[i].q[j].id===id) return S[i].q[j]; return null; }
+function dirSaveFromField(q){ var n=data[q.id]; if(!n||dirPreHas(q,n)) return; var e={n:n}; if(q.phoneId) e.p=data[q.phoneId]||""; if(q.emailId) e.e=data[q.emailId]||""; dirPut(q.kind,e); }
+function bindDir(){
+ var app=$("app"); if(!app) return;
+ app.querySelectorAll("[data-dir]").forEach(function(el){ el.addEventListener("change",function(){
+  var q=dirQ(el.getAttribute("data-dir")); if(!q) return; var v=el.value;
+  if(v==="__new"){ dirNew[q.id]=true; data[q.id]=""; if(q.phoneId) data[q.phoneId]=""; if(q.emailId) data[q.emailId]=""; save(); render(); var ni=app.querySelector('[data-dirname="'+q.id+'"]'); if(ni) ni.focus(); return; }
+  dirNew[q.id]=false; data[q.id]=v;
+  if(v && !dirPreHas(q,v)){ var e=dirFind(q.kind,v); if(q.phoneId) data[q.phoneId]=e?(e.p||""):seedPhone(q.kind,v); if(q.emailId) data[q.emailId]=e?(e.e||""):""; dirSaveFromField(q); }
+  else { if(q.phoneId) data[q.phoneId]=""; if(q.emailId) data[q.emailId]=""; }
+  save(); render();
+ }); });
+ app.querySelectorAll("[data-dirname]").forEach(function(el){ el.addEventListener("change",function(){
+  var q=dirQ(el.getAttribute("data-dirname")); if(!q) return; var n=dirStr(el.value,120); if(!n) return;
+  var ex=dirFind(q.kind,n); data[q.id]=n; dirNew[q.id]=false;
+  if(ex){ if(q.phoneId&&!data[q.phoneId]) data[q.phoneId]=ex.p||""; if(q.emailId&&!data[q.emailId]) data[q.emailId]=ex.e||""; }
+  dirSaveFromField(q); save(); render(); toast("Saved to My directory");
+ }); });
+ app.querySelectorAll("[data-dirf]").forEach(function(el){
+  el.addEventListener("input",function(){ data[el.getAttribute("data-dirf")]=el.value; save(); });
+  el.addEventListener("change",function(){ var q=dirQ(el.getAttribute("data-dirfor")); if(q) dirSaveFromField(q); });
+ });
+ app.querySelectorAll("[data-nextthu]").forEach(function(b){ b.onclick=function(){ data.napPanel=b.getAttribute("data-nextthu"); save(); render(); }; });
+}
+function dirFmt(q){ var v=data[q.id]; if(!v) return "—"; var a=[v]; if(dirContactShow(q)){ if(q.phoneId&&data[q.phoneId]) a.push("Tel "+data[q.phoneId]); if(q.emailId&&data[q.emailId]) a.push(data[q.emailId]); } return a.join(" · "); }
+var RR_IDS=["allergyStatus","presBh","canMeet","nap","napLevel","careType","assessHome","assessPlace","currentLoc","hospName","hospType","medsYN","nokRel","lpa","dpNotice","recLevel","napPanel"];
+function medsYes(){ return data.medsYN==="Yes"; }
+
+/* ---------- v9 questions ---------- */
+var V9_FUND_Q=[
+ {id:"swName", t:"dir", kind:"sw", star:1, phoneId:"swPhone", emailId:"swEmail", l:"Social worker presenting at the NAP panel", lf:function(){ return isDom()?"Social worker (if involved)":"Social worker presenting at the NAP panel (Thursday)"; }, h:"Name, phone and email. Pick from your directory, or choose ➕ Add new… once and it is remembered.", info:SW_INFO},
+ {id:"napCert", l:"NAP certificate number", t:"text", showFn:napIssuedYes},
+ {id:"napLevel", l:"Level awarded on the NAP certificate", t:"sel", o:["Residential","EMI","Nursing","Not yet known"], oLab:napLevelLabel, showFn:napIssuedYes, h:"Long-term Care Benefit on top of the weekly co-payment. Rates are set in Menu › Funding rates."},
+ {id:"napIssued", l:"Date the certificate was issued", t:"date", showFn:napIssuedYes},
+ {id:"napPanelInfo", t:"info", l:"The Needs Assessment Panel (NAP) meets on Thursdays. NAP Co-ordinator 01481 223020 (gov.gg)."},
+ {id:"napPanel", l:"NAP panel date (optional)", t:"date", showFn:napPanelShow}
+];
+var V9_REC_Q=[
+ {id:"recLevel", hl:"recLevel", l:"Recommended care level", t:"sel", req:1, o:["Residential","EMI","Nursing"], showFn:function(){ return !isChild(); }, h:"From what you assessed today – not from the referral alone."},
+ {id:"recWhy", hl:"recWhy", l:"Rationale – link what you saw to this level", t:"txt", req:1, max:500, showFn:function(){ return !isChild(); }, h:"What you saw today that supports this level. Keep it to a few lines."}
+];
+var SUMQ={swName:1,nap:1,napCert:1,napLevel:1,napIssued:1,napPanelInfo:1,napPanel:1,recLevel:1,recWhy:1};
+function sumSkip(q){ if(q.id==="swName") return true; return !isDom() && !!SUMQ[q.id]; }
+function v9Flags(f){
+ if(isDom()) return; var sec=secTitle("funding");
+ if(["Referred – awaiting panel","Not yet referred to NAP"].indexOf(data.nap)>=0 && !data.swName) f.push({lv:"amber",txt:"No social worker recorded for the NAP panel",note:"",sec:sec});
+ if(napIssuedYes() && !data.napCert) f.push({lv:"amber",txt:"NAP certificate number not recorded",note:"",sec:sec});
+ if(napIssuedYes() && !napAwarded()) f.push({lv:"amber",txt:"NAP level awarded not recorded",note:"",sec:sec});
+ if(recLevel() && !String(data.recWhy||"").trim()) f.push({lv:"amber",txt:"Recommended care level has no rationale",note:"",sec:secTitle("outcome")});
+}
+function napSummaryHtml(){
+ var sw=data.swName, swq=dirQ("swName")||{phoneId:"swPhone",emailId:"swEmail"};
+ var swTxt=sw?'<b>'+esc(sw)+'</b>'+(data.swPhone?' · Tel '+esc(data.swPhone):'')+(data.swEmail?' · '+esc(data.swEmail):''):'<i>Not recorded</i>';
+ if(isDom()) return sw?'<div class="small napsum"><b>Social worker:</b> '+swTxt+'</div>':'';
+ if(isChild()) return sw?'<div class="small napsum"><b>Social worker:</b> '+swTxt+'</div>':'';
+ var r=rates(), h='<h2 class="hlh">NAP panel, social worker &amp; care level</h2><table class="napsum">';
+ var row=function(k,v,cls){ h+='<tr'+(cls?' class="'+cls+'"':'')+'><td class="k">'+k+'</td><td>'+v+'</td></tr>'; };
+ row("Social worker presenting at the NAP panel (Thursday)", swTxt, "swrow");
+ row("NAP certificate", esc(data.nap||"—"));
+ if(napIssuedYes()){ row("Certificate number", esc(data.napCert||"—")); row("Level awarded", esc(napTotalText()||(data.napLevel||"—"))); row("Date issued", esc(isoUk(data.napIssued)||"—")); }
+ if(napPanelShow()) row("NAP panel date (panel meets Thursdays)", esc(data.napPanel?isoUk(data.napPanel):"—"));
+ row("Recommended care level", '<b>'+esc(recLevel()||"—")+'</b>');
+ row("Rationale (what was seen on "+esc(isoUk(data.assessDate)||"the day")+")", esc(data.recWhy||"—").replace(/\n/g,"<br>"));
+ var mm=napMismatch(); if(mm) row("Check", '⚠️ <b>'+esc(mm.txt)+'</b>');
+ h+='</table><div class="small">Weekly rates used: Residential '+money(r.res)+', EMI '+money(r.emi)+', Nursing '+money(r.nur)+', co-payment '+money(r.co)+' (from this phone\'s Funding rates settings).</div>';
+ return h;
+}
+
+/* ---------- Overlays: My directory and Funding rates ---------- */
+var DIR_PRIV="Your directory holds professional contact details only (social workers, GP practices, pharmacies and care homes). It is kept on this phone only, is never sent anywhere, and is not deleted when you clear an assessment. Never put residents' or clients' details in it.";
+function ovWrap(id,inner){ return '<div id="'+id+'" class="ov" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;overflow:auto;padding:18px 12px"><div style="background:#fff;border-radius:16px;max-width:560px;margin:0 auto;padding:16px">'+inner+'</div></div>'; }
+var dirOpen=false;
+function dirOverlayHtml(){
+ var d=dirLoad(), h='<h2 style="margin:0 0 6px">📇 My directory</h2><p style="font-size:14px;margin:0 0 10px">'+esc(DIR_PRIV)+'</p>';
+ DIR_ORDER.forEach(function(k){
+  var L=d[k].slice().sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+  h+='<h3 style="margin:14px 0 6px">'+esc(DIR_KINDS[k])+' ('+L.length+')</h3>';
+  if(!L.length) h+='<div class="hint">None saved yet.</div>';
+  L.forEach(function(e){ h+='<div class="dirrow" data-dk="'+k+'" data-dn="'+esc(e.n)+'" style="border:1px solid #d6dfec;border-radius:12px;padding:8px;margin-bottom:8px"><input type="text" data-de="n" value="'+esc(e.n)+'" aria-label="Name"><input type="tel" data-de="p" value="'+esc(e.p)+'" placeholder="Phone" style="margin-top:6px" aria-label="Phone"><input type="email" data-de="e" value="'+esc(e.e)+'" placeholder="Email" style="margin-top:6px" aria-label="Email"><div style="display:flex;gap:8px;margin-top:6px"><button type="button" data-dsave>Save</button><button type="button" class="danger" data-ddel>Delete</button></div></div>'; });
+  h+='<details style="margin-bottom:6px"><summary style="cursor:pointer;color:#0d2f5e;font-weight:600">➕ Add to '+esc(DIR_KINDS[k].toLowerCase())+'</summary><div class="dirrow" data-dk="'+k+'" data-dn="" style="padding:6px 0"><input type="text" data-de="n" placeholder="Name"><input type="tel" data-de="p" placeholder="Phone" style="margin-top:6px"><input type="email" data-de="e" placeholder="Email" style="margin-top:6px"><div style="margin-top:6px"><button type="button" data-dsave>Add</button></div></div></details>';
+ });
+ h+='<div class="actions" style="margin-top:12px"><button class="primary" id="dirExport">⬆️ Export directory (file)</button><button id="dirImport">⬇️ Import directory</button><button class="danger" id="dirForget">Forget directory</button><button id="dirClose">Close</button></div>';
+ h+='<input type="file" id="dirFileIn" accept=".json,application/json" style="display:none">';
+ return ovWrap("dirOverlay",h);
+}
+function showDir(){ dirOpen=true; renderDir(); }
+function renderDir(){
+ var old=$("dirOverlay"); if(old) old.remove(); if(!dirOpen) return;
+ document.body.insertAdjacentHTML("beforeend", dirOverlayHtml());
+ var ov=$("dirOverlay");
+ ov.querySelectorAll("[data-dsave]").forEach(function(b){ b.onclick=function(){ var row=b.closest(".dirrow"), k=row.getAttribute("data-dk"), old=row.getAttribute("data-dn"); var g=function(f){ return row.querySelector('[data-de="'+f+'"]').value; }; var n=dirStr(g("n"),120); if(!n){ toast("Please enter a name"); return; } if(old && old.toLowerCase()!==n.toLowerCase()) dirDel(k,old); dirPut(k,{n:n,p:g("p"),e:g("e")}); toast(old?"Saved":"Added to My directory"); renderDir(); }; });
+ ov.querySelectorAll("[data-ddel]").forEach(function(b){ b.onclick=function(){ var row=b.closest(".dirrow"); var n=row.getAttribute("data-dn"); if(!confirm("Delete "+n+" from your directory?")) return; dirDel(row.getAttribute("data-dk"),n); renderDir(); }; });
+ $("dirClose").onclick=function(){ dirOpen=false; renderDir(); render(); };
+ $("dirForget").onclick=function(){ if(!confirm("Forget the whole directory on this phone?\n\nThis deletes all saved social workers, GP practices, pharmacies and care homes. Assessments are not affected.")) return; try{ localStorage.removeItem(DIR_STORE); }catch(e){} toast("Directory forgotten"); renderDir(); };
+ $("dirExport").onclick=dirExport;
+ $("dirImport").onclick=function(){ $("dirFileIn").click(); };
+ $("dirFileIn").addEventListener("change",function(){ var f=this.files[0]; if(!f) return; var rd=new FileReader(); rd.onload=function(){ var n=dirImportText(String(rd.result)); if(n<0) toast("That file is not a directory export"); else { toast("Imported "+n+" contact"+(n===1?"":"s")); renderDir(); } }; rd.readAsText(f); });
+}
+function dirExportText(){ return JSON.stringify({type:"gpa-directory", v:1, exported:new Date().toISOString(), note:"Professional contacts only – Guernsey Pre-Assessment app", dir:dirLoad()}, null, 1); }
+function dirExport(){
+ var name="GPA_directory_"+new Date().toISOString().slice(0,10)+".json", text=dirExportText(), type="application/json";
+ var file=null; try{ file=new File([new Blob([text],{type:type})],name,{type:type}); }catch(e){}
+ if(file && shareSupported() && navigator.canShare({files:[file]})){ navigator.share({files:[file],title:name}).catch(function(err){ if(err&&err.name==="AbortError") return; download(name,text,type); }); }
+ else download(name,text,type);
+}
+function dirImportText(t){
+ var j=null; try{ j=JSON.parse(t); }catch(e){ return -1; }
+ if(!j||j.type!=="gpa-directory"||!j.dir||typeof j.dir!=="object") return -1;
+ var d=dirLoad(), n=0;
+ for(var k in DIR_KINDS){ var src=Array.isArray(j.dir[k])?j.dir[k]:[]; src.slice(0,500).forEach(function(e){ if(!e||typeof e!=="object") return; var c=dirClean(e); if(!c.n) return; var i=dirIdx(d[k],c.n); if(i<0){ d[k].push(c); n++; } else { var o=d[k][i]; if(c.ts>(o.ts||0)){ o.p=c.p||o.p; o.e=c.e||o.e; o.ts=c.ts; } else { o.p=o.p||c.p; o.e=o.e||c.e; } n++; } }); }
+ dirSave(d); return n;
+}
+var ratesOpen=false;
+function ratesOverlayHtml(){
+ var r=rates(), h='<h2 style="margin:0 0 6px">💷 Funding rates</h2><p style="font-size:14px;margin:0 0 10px">Weekly Long-term Care Benefit rates and the co-payment used by the NAP check. They change each year – check them against Social Security\'s Benefit and Contribution Rates leaflet (Leaflet 50) on gov.gg. Saved on this phone only.</p>';
+ ["res","emi","nur","co"].forEach(function(k){ h+='<div class="q"><label class="t" for="rate_'+k+'">'+esc(RATE_NAMES[k])+' £</label><input id="rate_'+k+'" type="number" inputmode="decimal" step="0.01" min="0" value="'+r[k]+'"></div>'; });
+ h+='<div class="out" id="rateTotals">'+rateTotalsText(r)+'</div>';
+ h+='<div class="actions" style="margin-top:12px"><button class="primary" id="rateSave">Save rates</button><button id="rateReset">Reset to defaults</button><button id="rateClose">Cancel</button></div>';
+ return ovWrap("ratesOverlay",h);
+}
+function rateTotalsText(r){ return 'Totals per week (benefit + co-payment): Residential '+money(r.res+r.co)+' · EMI '+money(r.emi+r.co)+' · Nursing '+money(r.nur+r.co); }
+function showRates(){ ratesOpen=true; renderRates(); }
+function renderRates(){
+ var old=$("ratesOverlay"); if(old) old.remove(); if(!ratesOpen) return;
+ document.body.insertAdjacentHTML("beforeend", ratesOverlayHtml());
+ var read=function(){ var o={}; ["res","emi","nur","co"].forEach(function(k){ var v=parseFloat($("rate_"+k).value); o[k]=(isFinite(v)&&v>0)?v:RATES_DEFAULT[k]; }); return o; };
+ ["res","emi","nur","co"].forEach(function(k){ $("rate_"+k).addEventListener("input",function(){ $("rateTotals").innerHTML=rateTotalsText(read()); }); });
+ $("rateSave").onclick=function(){ try{ localStorage.setItem(RATES_STORE, JSON.stringify(read())); }catch(e){} ratesOpen=false; renderRates(); render(); toast("Funding rates saved"); };
+ $("rateReset").onclick=function(){ try{ localStorage.removeItem(RATES_STORE); }catch(e){} ratesOpen=false; renderRates(); render(); toast("Funding rates reset to defaults"); };
+ $("rateClose").onclick=function(){ ratesOpen=false; renderRates(); };
+}
+/* splice v9 questions into the question set */
+(function(){
+ function sec(id){ for(var i=0;i<SALL.length;i++) if(SALL[i].id===id) return SALL[i]; return null; }
+ function idx(s,id){ for(var i=0;i<s.q.length;i++) if(s.q[i].id===id) return i; return -1; }
+ var f=sec("funding"), i=idx(f,"napLevel"); f.q.splice(i,1);
+ f.q.splice(0,0,V9_FUND_Q[0]); i=idx(f,"nap"); Array.prototype.splice.apply(f.q,[i+1,0].concat(V9_FUND_Q.slice(1)));
+ var o=sec("outcome"); i=idx(o,"canMeet"); Array.prototype.splice.apply(o.q,[i,0].concat(V9_REC_Q));
+ var hs=sec("health"); i=idx(hs,"meds"); hs.q.splice(i,0,{id:"medsYN", l:"Does the person take any medicines?", t:"sel", req:1, o:["Yes","No"]});
+ ["meds","cd","highRisk","medsArrival","selfAdmin"].forEach(function(id){ var k=idx(hs,id); if(k>=0) hs.q[k].showFn=medsYes; });
+ i=idx(hs,"meds"); hs.q.splice(i+1,0,{id:"pharmacy", t:"dir", kind:"pharmacy", phoneId:"pharmacyPhone", l:"Pharmacy", h:"Registered pharmacies from gov.gg (Guernsey and Alderney). Choose ➕ Add new… if it is not listed.", showFn:medsYes});
+ var p=sec("person"); i=idx(p,"gp"); p.q[i]={id:"gp", t:"dir", kind:"gp", phoneId:"gpPhone", l:"GP practice / surgery", h:"Phone numbers from each practice's website. Choose ➕ Add new… if not listed."};
+ i=idx(p,"gpName"); p.q[i].showFn=function(){ return !!data.gp; };
+ i=idx(p,"nokPhone"); p.q[i].showFn=function(){ return data.nokRel!=="None"; };
+ var r=sec("referral"); i=idx(r,"currentLoc"); var cl=r.q[i]; r.q[i]={id:"currentLoc", t:"dir", kind:"home", phoneId:"currentLocPhone", l:cl.l, h:"Where the person is now. Care homes and phone numbers from the States of Guernsey list. If Hospital, the next step asks for the hospital details.", pre:["Home (own home)","Hospital"]};
+ var c=sec("capacity"); i=idx(c,"lpaName"); c.q[i].showFn=function(){ return ["","None","Unknown"].indexOf(data.lpa||"")<0; };
+ var pv=sec("privacy"); i=idx(pv,"dpDate"); pv.q[i].showFn=function(){ return !!(data.dpNotice&&data.dpNotice.on); };
+})();
 /* ---------- State ---------- */
 var data = {}; var cur = 0; var savedTs = 0; var oldAsk = null; var exported = false;
 try{ var saved = JSON.parse(localStorage.getItem(STORE)||"null"); if(saved){data=saved.data||{};cur=saved.cur||0;savedTs=saved.ts||0;} }catch(e){}
@@ -1126,7 +1375,7 @@ function render(){
  h+=oldHtml();
  if(exported && s.id!=="review") h+=remindHtml();
  h+=modeBadgeHtml()+whoBadgeHtml();
- h+='<div class="bubble">'+esc(s.say)+'<small>Step '+(cur+1)+' of '+S.length+' · '+esc(s.title)+'</small></div>'; if(secDraft(s)) h+=draftBan(); if(s.id==="start"&&(popDraft()||data.who==="ld")) h+='<div class="notice" id="sensNotice"><b>🔒 SENSITIVE DETAILS</b>Record references and dates only for safeguarding, legal orders and court involvement – no narrative. The detail belongs in the official record.</div>';
+ h+='<div class="bubble">'+esc(s.say)+'<small>Step '+(cur+1)+' of '+S.length+' · '+esc(s.title)+'</small></div>'; if(s.id==="start"&&(popDraft()||data.who==="ld")) h+='<div class="notice" id="sensNotice"><b>🔒 SENSITIVE DETAILS</b>Record references and dates only for safeguarding, legal orders and court involvement – no narrative. The detail belongs in the official record.</div>';
  if(s.id==="start") h+=meCardHtml()+installHtml();
  if(s.id==="start") h+='<details class="notice" id="dpPanel"><summary style="font-weight:700;color:var(--teal);cursor:pointer">🔒 Data protection</summary><div style="margin-top:6px">'+esc(DP_DISCLAIMER.replace(/^Data protection: /,""))+'</div><div style="margin-top:6px"><a href="./privacy.html" target="_blank" rel="noopener" style="font-weight:600;color:#1f5aa6">Privacy policy</a></div></details>';
  if(s.id==="start") h+='<div class="notice" id="devNotice"><b>🔒 DATA STAYS ON THIS DEVICE ONLY</b>Nothing you type is sent to GitHub, to us or anywhere else. Answers are saved only in this browser until you clear them. Please use a passcode-locked (or Face ID) work device.</div>'; if(s.id==="start"&&isDom()) h+=domDeviceNotice();
@@ -1146,7 +1395,7 @@ function render(){
   if(s.match) h+=matchHtml();
   if(s.id==="outcome") h+=depHtml()+suggestHtml()+neededHtml()+sigHtml();
   if(s.photos) h+=photosHtml();
-  app.innerHTML=h; bindStep(s); bindCalc(); bindPop(); if(s.photos) bindPhotos(); if(s.id==="outcome") bindSigs(); if(s.match||s.id==="outcome") bindMatch(); if($("neededBox")) bindText();
+  app.innerHTML=h; bindStep(s); bindCalc(); bindPop(); bindDir(); if(s.photos) bindPhotos(); if(s.id==="outcome") bindSigs(); if(s.match||s.id==="outcome") bindMatch(); if($("neededBox")) bindText();
  }
  bindCommon(); bindInstall(); bindMode();
  $("progBar").style.width=Math.round(cur/(S.length-1)*100)+"%";
@@ -1160,11 +1409,12 @@ var HLLAST={allergyList:1,isolation:1,resus:1,otherRisk:1,dayOne:1};
 var HLRED={allergyStatus:1,allergyList:1};
 HLFIRST.hAccess="🔑 Getting in – never record codes"; HLLAST.hAccessNote=1; HLFIRST.hSmokeAlarm="🔥 Fire safety"; HLLAST.hFireRisk=1;
 HLFIRST.lifeline="☎️ Emergency plan"; HLLAST.noAnswer=1; HLFIRST.staffRisk="⚠️ Staff safety"; HLLAST.lonePlan=1;
-HLFIRST.selfAdmin="💊 Medicines support"; HLLAST.selfAdmin=1; HLFIRST.chkArea="✅ Can we meet this person's needs?";
+HLFIRST.recLevel="🧭 Recommended care level & rationale"; HLLAST.recWhy=1; HLFIRST.selfAdmin="💊 Medicines support"; HLLAST.selfAdmin=1; HLFIRST.chkArea="✅ Can we meet this person's needs?";
 function qHtml(q){
  if(q.showIf && data[q.showIf[0]]!==q.showIf[1]) return "";
  if(q.showFn && !q.showFn()) return "";
  if(q.t==="who") return whoCardsHtml(q);
+ if(q.t==="dir") return dirFieldHtml(q);
  var v=data[q.id]; var hl=q.hl?' hl'+(HLFIRST[q.id]?' hlf':'')+(HLLAST[q.id]||q.hlLast||(q.id==="allergyStatus"&&v!=="Allergies – list below")?' hll':'')+(HLRED[q.id]?' hlr':''):''; var r=q.req?'<span class="req">*</span>':""; var h='<div class="q'+hl+'" data-q="'+q.id+'">'+(q.hl&&HLFIRST[q.id]?'<div class="hlhd">'+esc(HLFIRST[q.id])+'</div>':'');
  if(q.t==="choice"){ var cs='<div class="q" data-q="'+q.id+'"><label class="t">'+esc(q.l)+r+'</label><div class="choice" role="group" aria-label="'+esc(q.l)+'" style="display:grid;gap:10px;margin-top:8px">'; q.o.forEach(function(o){ var sel=(v===o.v); cs+='<button type="button" data-setchoice="'+esc(o.v)+'" aria-pressed="'+(sel?"true":"false")+'" style="font:inherit;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid #1f5aa6;'+(sel?'background:#0d2f5e;color:#fff':'background:#fff;color:#0d2f5e')+'"><span style="display:block;font-size:19px;font-weight:700">'+esc(o.t)+'</span><span style="display:block;font-size:14px;opacity:.85;margin-top:2px">'+esc(o.d)+'</span></button>'; }); return cs+'</div></div>'; }
  if(q.t==="info") return '<div class="notice" data-q="'+q.id+'">'+esc(q.l)+'</div>';
@@ -1175,16 +1425,19 @@ function qHtml(q){
  } else {
   h+='<label class="t" for="f_'+q.id+'">'+esc(q.l)+r+'</label>'+(q.h?'<div class="hint">'+esc(q.h)+'</div>':"");
   if(q.t==="sel"){ h+='<select id="f_'+q.id+'" data-id="'+q.id+'"><option value="">Tap to choose…</option>';
-   var opt=function(o){ return '<option'+(v===o?" selected":"")+'>'+esc(o)+'</option>'; };
+   var opt=function(o){ return '<option'+(q.oLab?' value="'+esc(o)+'"':'')+(v===o?" selected":"")+'>'+esc(q.oLab?q.oLab(o):o)+'</option>'; };
    if(q.groups){ (q.pre||[]).forEach(function(o){h+=opt(o);}); q.groups.forEach(function(g){ h+='<optgroup label="'+esc(g.g)+'">'; g.o.forEach(function(o){h+=opt(o);}); h+='</optgroup>'; }); if(q.other) h+=opt(q.other); }
    else q.o.forEach(function(o){h+=opt(o);});
    h+='</select>';
    if(q.otherId) h+='<input type="text" style="margin-top:8px'+(v===q.other?"":";display:none")+'" data-id="'+q.otherId+'" data-otherfor="'+q.id+'" placeholder="Please type it in" value="'+esc(data[q.otherId])+'">';
    if(q.d2) h+='<input type="text" style="margin-top:8px" data-id="'+q.d2+'" placeholder="If other, which?" value="'+esc(data[q.d2])+'">'; }
-  else if(q.t==="txt") h+='<textarea id="f_'+q.id+'" data-id="'+q.id+'">'+esc(v)+'</textarea>'+(isDom()&&CODE_FIELDS.indexOf(q.id)>=0?'<div class="codewarn" id="codeWarn_'+q.id+'" style="margin-top:6px;background:#fdecea;border:1px solid #e3a3a3;border-left:5px solid #c62828;border-radius:10px;padding:8px 10px;color:#7f1d1d;font-size:14px;display:'+(looksLikeCode(v)?"block":"none")+'">⚠️ This looks like a key safe, door or alarm code. Please delete it. Never record codes in this app.</div>':'');
+  else if(q.t==="txt") h+='<textarea id="f_'+q.id+'" data-id="'+q.id+'"'+(q.max?' maxlength="'+q.max+'" rows="3"':'')+'>'+esc(v)+'</textarea>'+(isDom()&&CODE_FIELDS.indexOf(q.id)>=0?'<div class="codewarn" id="codeWarn_'+q.id+'" style="margin-top:6px;background:#fdecea;border:1px solid #e3a3a3;border-left:5px solid #c62828;border-radius:10px;padding:8px 10px;color:#7f1d1d;font-size:14px;display:'+(looksLikeCode(v)?"block":"none")+'">⚠️ This looks like a key safe, door or alarm code. Please delete it. Never record codes in this app.</div>':'');
   else { var ty={date:"date",tel:"tel",num:"number"}[q.t]||"text"; h+='<input id="f_'+q.id+'" type="'+ty+'"'+(ty==="number"?' inputmode="decimal"':"")+' data-id="'+q.id+'" value="'+esc(v)+'">'; }
  }
- if((q.id==="nap"||q.id==="napLevel")) h+=napMismatchHtml();
+ if(q.id==="napLevel"){ h+=napTotalHtml(); h+=napMismatchHtml(); }
+ if(q.id==="napPanel") h+=napPanelExtraHtml();
+ if(q.id==="recLevel") h+=napMismatchHtml();
+ if(q.id==="recWhy") h+=recNeedsHtml();
  if(q.id==="nap" && napWarn()) h+='<div class="napwarn" id="napWarn" style="margin-top:8px;background:#fff4e0;border:1px solid #f0d9a8;border-left:5px solid #b26a00;border-radius:10px;padding:8px 10px;color:#6b4000;font-size:14.5px">⚠️ No NAP certificate: Long-term Care funding may not be available until NAP approval is in place – check before agreeing admission</div>';
  return h+'</div>';
 }
@@ -1192,9 +1445,9 @@ function napWarn(){ return ["No","Not yet referred to NAP","Referred – awaitin
 function bindStep(s){
  $("app").querySelectorAll("[data-id]").forEach(function(el){
   var id=el.getAttribute("data-id");
-  if(el.type==="checkbox"){ el.addEventListener("change",function(){ var o=data[id]||{}; o.on=el.checked; if(id==="photoConsent"){ data[id]=o; save(); render(); return; } data[id]=o; var row=el.closest(".q"); row.querySelector(".yn").textContent=el.checked?"Yes":"No"; var d=row.querySelector(".detail"); if(d){d.classList.toggle("on",el.checked); if(el.checked) d.querySelector("textarea").focus();} save(); }); }
+  if(el.type==="checkbox"){ el.addEventListener("change",function(){ var o=data[id]||{}; o.on=el.checked; if(id==="photoConsent"||RR_IDS.indexOf(id)>=0){ data[id]=o; save(); render(); return; } data[id]=o; var row=el.closest(".q"); row.querySelector(".yn").textContent=el.checked?"Yes":"No"; var d=row.querySelector(".detail"); if(d){d.classList.toggle("on",el.checked); if(el.checked) d.querySelector("textarea").focus();} save(); }); }
   else el.addEventListener("input",function(){ data[id]=el.value; save(); refreshCalc(); var cw=document.getElementById("codeWarn_"+id); if(cw) cw.style.display=looksLikeCode(el.value)?"block":"none"; });
-  if(el.tagName==="SELECT" && ["allergyStatus","presBh","canMeet","nap","napLevel","careType","assessHome","assessPlace","currentLoc","hospName","hospType"].indexOf(el.getAttribute("data-id"))>=0) el.addEventListener("change",function(){ save(); render(); });
+  if((el.tagName==="SELECT"||id==="napPanel") && RR_IDS.indexOf(el.getAttribute("data-id"))>=0) el.addEventListener("change",function(){ save(); render(); });
   if(el.tagName==="SELECT") el.addEventListener("change",function(){ if(id==="photoConsentBy"){ save(); render(); return; } var ob=$("app").querySelector('[data-otherfor="'+id+'"]'); if(ob){ var show=el.value==="Other (type in)"; ob.style.display=show?"":"none"; if(show) ob.focus(); } });
  });
  $("app").querySelectorAll("[data-setchoice]").forEach(function(b){ b.onclick=function(){ setSetting(b.getAttribute("data-setchoice")); }; });
@@ -1209,7 +1462,7 @@ function flags(){
   else if(q.flagIf&&v&&q.flagIf[v]) f.push({lv:q.flagIf[v][0],txt:q.flagIf[v][1],note:"",sec:x.s.title});
  });
  calcFlags(f);
- matchFlags(f); hospFlags(f); if(isDom()) domFlags(f); popFlags(f);
+ matchFlags(f); hospFlags(f); if(isDom()) domFlags(f); popFlags(f); v9Flags(f);
  if(!isDom() && !isChild() && napWarn()){
   var lt=["Residential","Residential – EMI (dementia)","Nursing","Nursing – EMI"].indexOf(data.careType)>=0;
   var red=lt && data.nap==="No";
@@ -1220,8 +1473,8 @@ function flags(){
 }
 function secTitle(id){ for(var i=0;i<S.length;i++) if(S[i].id===id) return S[i].title; return id; }
 function missing(){ var m=[]; allQ().forEach(function(x){ var q=x.q,v=data[q.id]; if(!q.req) return; if(q.t==="tog") return; if(!v) m.push({s:x.s,q:q}); }); return m; }
-function sectionDone(s){ return s.q.every(function(q){ return !q.req || q.t==="tog" || !!data[q.id]; }); }
-function fmt(q){ var v=data[q.id]; if(q.t==="who") return whoTitle()||"—"; if(q.t==="tog"){ if(!v) return "No"; return (v.on?"Yes":"No")+(v.on&&v.note?" — "+v.note:""); } if(q.t==="date"&&v){ var p=v.split("-"); return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:v; } if(q.otherId&&v===q.other&&data[q.otherId]) return "Other — "+data[q.otherId];
+function sectionDone(s){ return s.q.every(function(q){ if(q.showIf && data[q.showIf[0]]!==q.showIf[1]) return true; if(q.showFn && !q.showFn()) return true; return !q.req || q.t==="tog" || !!data[q.id]; }); }
+function fmt(q){ var v=data[q.id]; if(q.t==="who") return whoTitle()||"—"; if(q.t==="dir") return dirFmt(q); if(q.id==="napLevel"&&napAwarded()) return napTotalText(); if(q.t==="tog"){ if(!v) return "No"; return (v.on?"Yes":"No")+(v.on&&v.note?" — "+v.note:""); } if(q.t==="date"&&v){ var p=v.split("-"); return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:v; } if(q.otherId&&v===q.other&&data[q.otherId]) return "Other — "+data[q.otherId];
  if(q.d2&&data[q.d2]) return (v||"")+" — "+data[q.d2]; return v?v:"—"; }
 
 /* ---------- Review screen ---------- */
@@ -1271,12 +1524,13 @@ function reportHtml(){
  var f=flags(), name=data.name||"(name not entered)";
  var home=fmt({id:"assessHome",groups:HOME_GROUPS,other:"Other (type in)",otherId:"assessHomeOther"}); if(!home||home==="—") home=HOME_NAME; if(isDom()) home=data.assessProvider||"Home care provider (not entered)";
  var h='<div class="rp"><h1>'+esc(modeTitle())+'</h1><div class="sub">'+esc(home)+' · Guernsey · '+W("Resident","Client")+': <b>'+esc(name)+'</b> · DOB '+esc(fmt({id:"dob",t:"date"}))+' · Assessed '+esc(fmt({id:"assessDate",t:"date"}))+(isDom()?' · Service: '+esc(data.svcType||"—")+' · Area: '+esc(fmt({id:"area",other:"Other (type in)",otherId:"areaOther"})):' · Care type: '+esc(data.careType||"—"))+' · <b>Mode: '+esc(careMode())+'</b>'+(data.who?' · Group: <b>'+esc(whoTitle())+'</b>':'')+(!isDom()&&data.modeOverride?' (set by hand)':'')+hospLine()+'<br>Assessor: <b>'+esc(data.assessor||"—")+'</b>'+(data.role?" · "+esc(data.role):"")+'</div>';
- if(popDraft()) h+='<div class="draftban">📝 Draft – awaiting specialist clinical check (child or mental health sections)</div>';
+ 
  if(isChild()&&!isDom()) h+='<div class="small" style="border-left:4px solid #1f5aa6;background:#e8f1fc;padding:4px 7px;margin:4px 0">ℹ️ Under 18 in a care home or residential setting: check the service is registered and staffed for under-18s, and that child safeguarding and parental consent arrangements are in place.</div>';
+ h+=napSummaryHtml();
  h+='<h2 class="hlh">Flags for review</h2>';
  if(!f.length) h+='<div class="fl" style="border-color:#2e7d32;background:#e8f5e9">No red or amber flags.</div>';
  f.forEach(function(x){ h+='<div class="fl '+x.lv+'"><b>'+(x.lv==="red"?"RED":"AMBER")+'</b> – '+esc(x.txt)+(x.note?': '+esc(x.note):"")+'</div>'; });
- S.forEach(function(s){ if(!s.q.length) return; h+='<h2>'+esc(s.title)+'</h2>'+(secDraft(s)?'<div class="draftban">📝 Draft – awaiting specialist clinical check</div>':'')+'<table>'; s.q.forEach(function(q){ if(q.showFn&&!q.showFn()) return; if(q.t==="info"){ h+='<tr><td colspan="2"><i>'+esc(q.l)+'</i></td></tr>'; return; } h+='<tr'+(q.hl?' class="hlr'+(HLFIRST[q.id]?' hlf':'')+((HLLAST[q.id]||q.hlLast)?' hll':'')+'"':'')+'>'+'<td class="k">'+esc(q.l)+'</td><td>'+esc(fmt(q)).replace(/\n/g,"<br>")+'</td></tr>'; }); h+='</table>'; });
+ S.forEach(function(s){ if(!s.q.length) return; h+='<h2>'+esc(s.title)+'</h2>'+(s.draft?'<div class="small">Assessment date: '+esc(fmt({id:"assessDate",t:"date"}))+'</div>':'')+'<table>'; s.q.forEach(function(q){ if(q.showFn&&!q.showFn()) return; if(q.showIf && data[q.showIf[0]]!==q.showIf[1]) return; if(sumSkip(q)) return; if(q.t==="info"){ h+='<tr><td colspan="2"><i>'+esc(q.l)+'</i></td></tr>'; return; } h+='<tr'+(q.hl?' class="hlr'+(HLFIRST[q.id]?' hlf':'')+((HLLAST[q.id]||q.hlLast)?' hll':'')+'"':'')+'>'+'<td class="k">'+esc(q.l)+'</td><td>'+esc(fmt(q)).replace(/\n/g,"<br>")+'</td></tr>'; }); h+='</table>'; });
  h+=scoreChartsHtml();
  h+=matchReportHtml();
  h+=photosReportHtml();
@@ -1988,6 +2242,7 @@ var WALK=[
  ["📋","What this app does","This is a <b>pre-assessment</b> for <b>care homes</b> and for <b>care in a person's own home</b>. It helps you decide two things:<br><br>1. <b>Can the home or service meet this person's needs?</b><br>2. <b>What must be in place before care starts?</b><br><br>It works offline and keeps everything on this device only."],
  ["🏠","Care home or home care?","The first question is <b>What is this assessment for?</b> Choose <b>Care home</b> or <b>Home care</b>. It decides which questions follow, and you can change it later. If the person is in hospital or coming from hospital, there is a <b>Hospital details</b> step too."],
  ["👥","Who is it for?","Tap one of six big cards: <b>Older adult</b>, <b>Adult (18–64)</b>, <b>Child or young person</b>, <b>Mental health</b>, <b>Learning disability / autism</b> or <b>Complex care</b>. Tap the small <b>i</b> to read who a card is for – it does not choose the card. For Mental health, Learning disability / autism and Complex care, the date of birth decides whether child or adult rules apply."],
+ ["⭐","Social worker & directory","In the Funding step, record the social worker presenting at the Thursday NAP panel. Contacts you pick or add are saved in My directory on this phone, so the next assessment is quicker."],
  ["👤","Enter your details once","Open <b>☰ Sections › My details</b> and add your name, role and care home or home care provider. They fill in every new assessment automatically. Other managers can save their own details on their own device."],
  ["👆","Tap through the steps","Answer one small section at a time with <b>Next</b>. It <b>saves as you go</b>, so you can stop and come back later. Scores such as MUST, Waterlow and the falls score add up automatically."],
  ["🖨️","Export, file, then clear","On the last screen, <b>Print or Save as PDF</b>. File the PDF in the home's or provider's approved records system. Then tap <b>Clear this assessment from this phone</b>."]
@@ -2028,7 +2283,9 @@ function helpHtml(){
  h+=sec("▶️","How to start",["Check <b>My details</b> (☰ Sections) so your name and home or provider are filled in.","The first question, <b>What is this assessment for?</b>, decides which questions you see: <b>Care home</b> or <b>Home care</b> (care in the person's own home).","Tap <b>Next</b> to move through the sections. Questions with a <b>*</b> should be answered.","Use <b>☰ Sections</b> to jump to any part."]);
  h+=sec("💾","Saving and coming back",["Everything saves automatically as you type. There is no save button.","If you close the app, just open it again. You carry on where you left off.","Only one assessment is kept at a time on this device."]);
  h+=sec("🖨️","Making the PDF",["Go to the last step, <b>Review &amp; save</b>.","Tap <b>Print or Save as PDF</b>.","On iPhone/iPad: tap <b>Share</b>, then <b>Save to Files</b>. On Android: choose <b>Save as PDF</b>. On a computer: choose <b>Save as PDF</b> as the printer.","You can also tap <b>Download record (.html)</b> to save a copy that opens in any web browser."]);
- h+=sec("👥","Who the assessment is for",["The first page has six big cards. Tap one to choose it. Tap the small <b>i</b> on a card to read who it is for, with examples.","<b>Older adult</b> keeps the familiar care home and home care questions, plus a delirium screen (4AT) and life story.","<b>Adult (18–64)</b> adds work, housing and dependants, and uses falls risk factors instead of the FRAT score.","<b>Child or young person</b> replaces adult funding and capacity with parental responsibility, consent, competence, safeguarding, school, growth and child pain and skin checklists. These sections are marked Draft – awaiting specialist clinical check.","<b>Mental health</b> adds legal status, Tribunal, risk, relapse signs and crisis plan (also marked Draft). <b>Learning disability / autism</b> adds communication, Hospital Passport (recorded, not copied), behaviour support, restrictive practices and sensory needs. <b>Complex care</b> adds a skills and training list, equipment, power-cut plan and staffing.","For Mental health, Learning disability / autism and Complex care, enter the date of birth (or age): child or adult rules follow from it. If the date of birth does not match the card, a warning appears.","Safeguarding: record references and dates only, never narrative.","Changing the card keeps your answers and hides the questions that do not apply."]);
+ h+=sec("⭐","Social worker & NAP check",["The <b>social worker presenting at the Thursday NAP panel</b> is the key contact. Pick them from your directory, or choose <b>➕ Add new…</b> once – their name, phone and email are then remembered on this phone.","Choose <b>Certificate issued</b> to record the certificate number, the level awarded (Residential, EMI or Nursing) and the date issued. The app shows the benefit, the co-payment and the total per week.","The NAP panel meets on Thursdays. Tap <b>Use next Thursday</b> to fill in the panel date.","At the end, record the <b>recommended care level</b> and a short rationale: what you saw today that supports it. If the level awarded doesn't match, an amber flag appears.","Rates change each year. Update them in <b>Menu › Funding rates</b>."]);
+ h+=sec("📇","My directory",["Social workers, GP practices, pharmacies and care homes you pick or add are saved in <b>My directory</b> on this phone, most recently used first. Choosing one fills in the phone (and email) for you.","The directory holds professional contact details only. It stays on this device, is never sent anywhere, and is <b>not</b> deleted when you clear an assessment.","Open <b>Menu › My directory</b> to edit or delete entries, export the directory as a file to share with a colleague's phone, import one, or forget it all.","Pharmacies come from the gov.gg list of registered pharmacies. GP and care home phone numbers come from official sources; any blank number can be filled in once."]);
+ h+=sec("👥","Who the assessment is for",["The first page has six big cards. Tap one to choose it. Tap the small <b>i</b> on a card to read who it is for, with examples.","<b>Older adult</b> keeps the familiar care home and home care questions, plus a delirium screen (4AT) and life story.","<b>Adult (18–64)</b> adds work, housing and dependants, and uses falls risk factors instead of the FRAT score.","<b>Child or young person</b> replaces adult funding and capacity with parental responsibility, consent, competence, safeguarding, school, growth and child pain and skin checklists.","<b>Mental health</b> adds legal status, Tribunal, risk, relapse signs and crisis plan. <b>Learning disability / autism</b> adds communication, Hospital Passport (recorded, not copied), behaviour support, restrictive practices and sensory needs. <b>Complex care</b> adds a skills and training list, equipment, power-cut plan and staffing.","For Mental health, Learning disability / autism and Complex care, enter the date of birth (or age): child or adult rules follow from it. If the date of birth does not match the card, a warning appears.","Safeguarding: record references and dates only, never narrative.","Changing the card keeps your answers and hides the questions that do not apply."]);
  h+=sec("🏠","Care home or home care",["The first question sets which questions you see. You can change it later from <b>Getting started</b>. Your answers are kept, and questions that don't apply are hidden.","In home care, never type a key safe, door or alarm code. Record where the key safe is, not the code.","Home care: use a work device with a screen lock if you can, and keep exports out of personal cloud storage."]);
  h+=sec("🏥","Hospital",["If the person is in hospital, or coming from hospital, choose <b>Hospital</b> for where the assessment is, or where they are now.","A <b>Hospital details</b> step then asks for the hospital, ward, discharge-ready date, discharge summary and infection screening.","No discharge summary shows an amber flag. ICU or HDU also shows an amber flag for extra review."]);
  h+='<div class="notice" id="helpDp"><b>🔒 DATA PROTECTION</b>'+esc(DP_DISCLAIMER.replace(/^Data protection: /,""))+'<div style="margin-top:6px"><a href="./privacy.html" target="_blank" rel="noopener" style="font-weight:600;color:#1f5aa6">Privacy policy</a></div></div>';
@@ -2087,18 +2344,13 @@ function bindMode(){
  document.querySelectorAll("[data-gosetting]").forEach(function(b){ b.onclick=function(){ cur=0; render(); }; });
  document.querySelectorAll("[data-mode]").forEach(function(b){ b.onclick=function(){ var v=b.getAttribute("data-mode"); if(v==="Auto") delete data.modeOverride; else data.modeOverride=v; save(); setTitle(); render(); }; });
 }
-function napLevel(){
- if(data.napLevel && data.napLevel!=="Not yet known") return data.napLevel;
- var n=data.nap||"";
- if(/^Certificate issued – Residential/.test(n)) return "Residential";
- if(/^Certificate issued – Nursing/.test(n)) return "Nursing";
- return "";
-}
+function napLevel(){ return napAwarded(); }
 function napMismatch(){
- var l=napLevel(); if(!l) return null;
+ if(isDom()) return null; var l=napLevel(); if(!l) return null; var rec=recLevel();
+ if(rec){ return l!==rec?{lv:"amber", txt:"NAP level awarded ("+l+") doesn't match the recommended care level ("+rec+")"}:null; }
  var m=careMode();
  if(m==="Residential" && l==="Nursing") return {lv:"amber", txt:"NAP level doesn't match the type of placement – NAP level is nursing but this is a residential assessment"};
- if(m==="Nursing" && l==="Residential") return {lv:"red", txt:"NAP level doesn't match the type of placement – NAP level is residential but this is a nursing placement"};
+ if(m==="Nursing" && l!=="Nursing") return {lv:"red", txt:"NAP level doesn't match the type of placement – NAP level is "+l.toLowerCase()+" but this is a nursing placement"};
  return null;
 }
 function napMismatchHtml(){ var mm=napMismatch(); return mm?'<div class="napwarn" id="napMismatch" style="margin-top:8px;background:'+(mm.lv==="red"?"#fdecea;border:1px solid #e3a3a3;border-left:5px solid #c62828;color:#7f1d1d":"#fff4e0;border:1px solid #f0d9a8;border-left:5px solid #b26a00;color:#6b4000")+';border-radius:10px;padding:8px 10px;font-size:14.5px">⚠️ '+esc(mm.txt)+'</div>':""; }
@@ -2251,8 +2503,8 @@ function shareFile(name, text, type){
 /* ---------- Navigation ---------- */
 $("nextBtn").onclick=function(){ if(S[cur].id==="start" && (!data.setting||!data.who)){ toast(!data.who?"Please choose who the assessment is for":"Please choose what this assessment is for"); return; } if(cur===S.length-1){ doPrint(); return; } cur++; render(); };
 $("backBtn").onclick=function(){ if(cur>0){cur--;render();} };
-$("menuBtn").onclick=function(){ var h='<h3>Jump to a section</h3>'; S.forEach(function(s,i){ h+='<button data-i="'+i+'" class="'+(i===cur?"cur":"")+'"><span class="dot'+((s.q.length&&sectionDone(s))||(s.photos&&photos.length)?" done":"")+'"></span>'+(i+1)+'. '+esc(s.title)+'</button>'; }); h+='<button id="menuHelp">❓ Help</button>'; h+='<button id="menuWalk">👋 How to use (walkthrough)</button>'; h+='<button id="menuMe">👤 My details (assessor &amp; assessing home)</button>'; h+='<button class="danger" id="menuClear">🗑️ Clear this assessment from this phone</button>'; $("menuSheet").innerHTML=h; $("menu").classList.add("on"); };
-$("menu").onclick=function(e){ if(e.target.closest("#menuClear")){ $("menu").classList.remove("on"); clearAll(); return; } if(e.target.closest("#menuMe")){ $("menu").classList.remove("on"); showMe(false); return; } if(e.target.closest("#menuHelp")){ $("menu").classList.remove("on"); showHelp(); return; } if(e.target.closest("#menuWalk")){ $("menu").classList.remove("on"); startWalk(); return; } var b=e.target.closest("button[data-i]"); if(b){ cur=+b.getAttribute("data-i"); render(); } $("menu").classList.remove("on"); };
+$("menuBtn").onclick=function(){ var h='<h3>Jump to a section</h3>'; S.forEach(function(s,i){ h+='<button data-i="'+i+'" class="'+(i===cur?"cur":"")+'"><span class="dot'+((s.q.length&&sectionDone(s))||(s.photos&&photos.length)?" done":"")+'"></span>'+(i+1)+'. '+esc(s.title)+'</button>'; }); h+='<button id="menuHelp">❓ Help</button>'; h+='<button id="menuWalk">👋 How to use (walkthrough)</button>'; h+='<button id="menuMe">👤 My details (assessor &amp; assessing home)</button>'; h+='<button id="menuDir">📇 My directory (contacts on this phone)</button>'; h+='<button id="menuRates">💷 Funding rates (NAP check)</button>'; h+='<button class="danger" id="menuClear">🗑️ Clear this assessment from this phone</button>'; $("menuSheet").innerHTML=h; $("menu").classList.add("on"); };
+$("menu").onclick=function(e){ if(e.target.closest("#menuClear")){ $("menu").classList.remove("on"); clearAll(); return; } if(e.target.closest("#menuMe")){ $("menu").classList.remove("on"); showMe(false); return; } if(e.target.closest("#menuDir")){ $("menu").classList.remove("on"); showDir(); return; } if(e.target.closest("#menuRates")){ $("menu").classList.remove("on"); showRates(); return; } if(e.target.closest("#menuHelp")){ $("menu").classList.remove("on"); showHelp(); return; } if(e.target.closest("#menuWalk")){ $("menu").classList.remove("on"); startWalk(); return; } var b=e.target.closest("button[data-i]"); if(b){ cur=+b.getAttribute("data-i"); render(); } $("menu").classList.remove("on"); };
 window.addEventListener("beforeprint",function(){ syncPrintPage(); if(!photos.length) photosLoad().then(function(){ if(photos.length) $("report").innerHTML=reportHtml(); }); $("report").innerHTML=reportHtml(); });
 checkOld();
 if($("dpDisc")) $("dpDisc").textContent=DP_DISCLAIMER;
