@@ -100,3 +100,11 @@ Built against: Guernsey Standards for Care Homes (Std 2 Contract, 3 Assessment, 
 - "Source: Social Security Leaflet 50, July 2026" appears beside the rates.
 - Devices that saved the old v9 default rates (636 / 832 / 1,148 / 342) are switched to the new defaults. Rates a user changed themselves are kept.
 - Service worker cache bumped to **gpa-v10**.
+
+## Print footer, FRAT row, pharmacy group and Sark GP (gpa-v11)
+
+- **Print footer appears once.** The red "Confidential…" footer and the data protection paragraph now print once only, in the bottom page margin (34 mm), on every page. Browsers that cannot print page-margin footers (for example Safari) still print the block once at the end of the report.
+- **Dependency summary (printed and on screen):** the "FRAT falls risk" row is left out when FRAT does not apply (anyone under 65), instead of showing "—". It still shows for people aged 65 or over. Waterlow is unchanged.
+- **Pharmacy list:** 420 Pharma (01481 666520) is moved out of "Independent pharmacies" into its own group, "Specialist (medicinal cannabis only)". Name and number are unchanged, so saved assessments and My directory entries still match.
+- **GP list:** Sark Medical Practice is now in the care home GP list as well as the home care list (one shared list).
+- Service worker cache bumped to **gpa-v11**.

@@ -104,14 +104,15 @@ nav.foot button{flex:1;font:inherit;font-weight:600;padding:14px;border-radius:1
 #report{display:none}
 @media print{
  /* Printed footer lives in the bottom page margin (@page margin box), outside the content area, so it can never cover a row, flag or note.
-    Browsers that do not support margin boxes (e.g. Safari) print the confidentiality block once, at the end of the report (.rp .dpf). */
+    Browsers that do not support margin boxes (e.g. Safari) print the confidentiality block once, at the end of the report (.rp .dpf). Where margin boxes work the page gets class "mb" (see markMarginBoxes) and .dpf is hidden, so the text appears once only. */
  @page{size:A4;margin:14mm 12mm 34mm 12mm;
-  @bottom-center{content:"Confidential \2013  contains special category health data. Handle under the Data Protection (Bailiwick of Guernsey) Law 2017 and the home's records policy. Privacy policy: feathersabound.github.io/guernsey-preassessment/privacy.html" "\A " "Data protection: see the note at the end of this report."; white-space:pre-line; width:100%; vertical-align:top; text-align:left; font:6.5pt/1.3 Arial,Helvetica,sans-serif; color:#7f1d1d; border-top:1px solid #c62828; padding-top:2mm}
+  @bottom-center{content:"Confidential \2013  contains special category health data. Handle under the Data Protection (Bailiwick of Guernsey) Law 2017 and the home's records policy. Privacy policy: feathersabound.github.io/guernsey-preassessment/privacy.html" "\A " "Data protection: this tool follows the Data Protection (Bailiwick of Guernsey) Law 2017. Everything entered is stored only on this device and nothing is sent to the internet. See privacy.html for details."; white-space:pre-line; width:100%; vertical-align:top; text-align:left; font:6.5pt/1.3 Arial,Helvetica,sans-serif; color:#7f1d1d; border-top:1px solid #c62828; padding-top:2mm}
  }
- body{background:#fff;font-size:10.5pt;color:#000}
+ html,body{background:#fff;font-size:10.5pt;color:#000}
  header.bar,.prog,main,nav.foot,.menu,.toast{display:none!important}
  #dpFooter{display:none!important}
  #report{display:block}
+ html.mb .rp .dpf{display:none!important} /* margin footer is printing, so do not repeat it at the end of the report */
 }
 .rp h1{font-size:17pt;margin:0 0 2px;color:#0d2f5e}
 .rp .sub{font-size:9.5pt;color:#444;margin-bottom:10px}
@@ -201,7 +202,8 @@ var GP_GROUPS = [
  {g:"Healthcare Group", o:["Healthcare Group – Rohais Surgery","Healthcare Group – St Martin's Surgery","Healthcare Group – Cobo Surgery","Healthcare Group – High Street Surgery"]},
  {g:"IslandHealth", o:["IslandHealth – L'Aumone Surgery","IslandHealth – St Sampson's Medical Centre","IslandHealth – Town Surgery (Le Truchot)"]},
  {g:"Queen's Road Medical Practice", o:["Queen's Road Medical Practice – The Grange","Queen's Road Medical Practice – Longfrie Surgery"]},
- {g:"Alderney", o:["Island Medical Centre (Alderney)"]}
+ {g:"Alderney", o:["Island Medical Centre (Alderney)"]},
+ {g:"Sark", o:["Sark Medical Practice"]}
 ];
 
 /* ---------- Question set (mapped to Guernsey Care Home Standard 3: Assessment) ---------- */
@@ -378,7 +380,7 @@ var PEH_WARDS=["Intensive Care Unit (ICU)","Carey Ward (acute medical)","Brock W
 var PEH_NAME="Princess Elizabeth Hospital (Guernsey)";
 var HOSP_TYPES=["Emergency Department","Medical Assessment or Admissions unit","ICU or Critical Care","HDU","Medical ward","Surgical ward","Orthopaedic or Trauma","Stroke or Rehabilitation","Mental health (e.g. Oberlands)","Day patient or Day surgery","Minor injuries or walk-in","Other (type in)"];
 var HOSP_SUM_OK=["Yes – received and read","Not applicable – attended only, not admitted"];
-var GP_GROUPS_DOM = GP_GROUPS.concat([{g:"Sark", o:["Sark Medical Practice"]}]);
+var GP_GROUPS_DOM = GP_GROUPS; /* Sark Medical Practice is now in GP_GROUPS itself, so care home and home care share one list */
 var ISLAND_AREAS=[{g:"Guernsey – parishes", o:["Castel","Forest","St Andrew","St Martin","St Peter Port","St Peter (St Pierre du Bois)","St Sampson","St Saviour","Torteval","Vale"]},{g:"Other islands", o:["Alderney","Sark"]}];
 var CODE_FIELDS=["hAccessNote","hAccessOther","address","lonePlan","loneNote","noAnswer","hNotes","others","hhNote"];
 
@@ -1158,7 +1160,8 @@ var PHARM_SEED=[
  {g:"Boots", o:[["Boots Pharmacy – High Street, St Peter Port","01481 723565"],["Boots Pharmacy – Bridge Terrace, Vale","01481 244928"]]},
  {g:"Healthcare Pharmacies", o:[["Healthcare Pharmacy – St Martin's Medical Centre","01481 232999"],["Rohais Pharmacy – Rohais Medical Centre","01481 726999"],["Cobo Pharmacy – Cobo Medical Centre","01481 250999"],["Admiral Pharmacy – Waitrose, Admiral Park","01481 728840"]]},
  {g:"Co-op Pharmacy", o:[["Co-op Pharmacy – Market Buildings, St Peter Port","01481 720174"],["Co-op Pharmacy – Grand Marché, Nocq Road, St Sampson's","01481 727476"],["Co-op Pharmacy – Queen's Road Medical Practice","01481 725555"],["Co-op Pharmacy – St Sampson's Medical Centre","01481 243197"],["Co-op Pharmacy – L'Aumone Surgery, Castel","01481 253151"],["Co-op Pharmacy – Le Longfrie Surgery, St Pierre du Bois","01481 266414"],["Co-op Pharmacy – The Care Hub, L'Aumone",""]]},
- {g:"Independent pharmacies", o:[["St Martin's Pharmacy – Grande Rue, St Martin's","01481 237963"],["Stonelakes Pharmacy – The Bridge, St Sampson's","01481 244356"],["420 Pharma – Smith Street, St Peter Port","01481 666520"]]},
+ {g:"Independent pharmacies", o:[["St Martin's Pharmacy – Grande Rue, St Martin's","01481 237963"],["Stonelakes Pharmacy – The Bridge, St Sampson's","01481 244356"]]},
+ {g:"Specialist (medicinal cannabis only)", o:[["420 Pharma – Smith Street, St Peter Port","01481 666520"]]},
  {g:"Alderney", o:[["Boardman's Pharmacy (Alderney)","01481 822126"]]}
 ];
 /* GP phone numbers – from each practice's own website (healthcare.gg, islandhealth.co.uk, qrmp.gg, imc-alderney.com) */
@@ -1554,8 +1557,10 @@ function pageFooterCss(){
  var conf=dpFoot()+" Privacy policy: feathersabound.github.io/guernsey-preassessment/privacy.html";
  return '@media print{@page{@bottom-center{content:"'+cssStr(conf)+'" "\\A " "'+cssStr(DP_DISCLAIMER)+'"}}}';
 }
-function syncPrintPage(){ var st=$("printPage"); if(st) st.textContent=pageFooterCss(); }
-function standaloneReport(){ return "<!DOCTYPE html><html lang=\"en-GB\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Pre-Assessment – "+esc(data.name||"")+"</title><style>"+printCss()+"</style></head><body>"+reportHtml()+'<div id="dpFooter">'+esc(dpFoot())+'<div class="dpdisc">'+esc(DP_DISCLAIMER)+'</div></div>'+"</body></html>"; }
+function markMarginBoxes(){ try{ document.documentElement.classList.toggle("mb", typeof CSSMarginRule!=="undefined"); }catch(e){} }
+markMarginBoxes();
+function syncPrintPage(){ markMarginBoxes(); var st=$("printPage"); if(st) st.textContent=pageFooterCss(); }
+function standaloneReport(){ return "<!DOCTYPE html><html lang=\"en-GB\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Pre-Assessment – "+esc(data.name||"")+"</title><script>if(typeof CSSMarginRule!==\"undefined\")document.documentElement.className=\"mb\";<\/script><style>"+printCss()+"</style></head><body>"+reportHtml()+'<div id="dpFooter">'+esc(dpFoot())+'<div class="dpdisc">'+esc(DP_DISCLAIMER)+'</div></div>'+"</body></html>"; }
 function fileBase(){ return "PreAssessment_"+String(data.name||W("resident","client")).replace(/[^A-Za-z0-9]+/g,"_")+"_"+(data.assessDate||""); }
 function download(name, text, type){
  var blob=new Blob([text],{type:type+";charset=utf-8"});
@@ -1896,7 +1901,7 @@ function depCalc(){
  var wl=wlCalc(); var wb=wl.band||(data.waterlow?(data.waterlow.indexOf("20+")===0?"Very high risk":data.waterlow.indexOf("15")===0?"High risk":data.waterlow.indexOf("10")===0?"At risk":"Not at risk"):null);
  row("Waterlow",wb||"",wb?(wb==="Very high risk"?2:wb==="High risk"?1:0):null);
  var fr=fratCalc(); var fb=fr.band||data.fallsRisk||null;
- row("FRAT falls risk",fb?fb+" risk":"",fb?(fb==="High"?2:fb==="Medium"?1:0):null);
+ if(popBand()==="older") row("FRAT falls risk",fb?fb+" risk":"",fb?(fb==="High"?2:fb==="Medium"?1:0):null); /* FRAT only applies from age 65; row hidden otherwise */
  var level=total>=7?"High":total>=3?"Medium":"Low";
  return {rows:rows,total:total,known:known,level:level};
 }
