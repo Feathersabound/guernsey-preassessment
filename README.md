@@ -92,3 +92,11 @@ Built against: Guernsey Standards for Care Homes (Std 2 Contract, 3 Assessment, 
 - **My directory.** Contacts you choose or add are saved on the device (localStorage), most recently used first, and fill in phone and email next time. Not wiped by Clear assessment. Menu › My directory lets you edit, delete, export to a file, import, or forget the directory.
 - The "Draft – awaiting specialist clinical check" banners are removed from the child and mental health sections; those sections print the assessment date instead.
 - Service worker cache bumped to **gpa-v9**.
+
+## Leaflet 50 funding rates (gpa-v10)
+
+- Default funding rates are now the Social Security Leaflet 50 figures (July 2026), as confirmed by Ray. They are weekly **totals** (care home fee including the resident's co-payment): Residential £819.77, EMI £985.18, Nursing £1,357.86. Co-payment £414.61.
+- The States share (Long-term Care Benefit) is shown as total minus co-payment: Residential £405.16, EMI £570.57, Nursing £943.25. This applies in the NAP check, the PDF and Menu › Funding rates. No wording describes the rates as being "on top of" the co-payment.
+- "Source: Social Security Leaflet 50, July 2026" appears beside the rates.
+- Devices that saved the old v9 default rates (636 / 832 / 1,148 / 342) are switched to the new defaults. Rates a user changed themselves are kept.
+- Service worker cache bumped to **gpa-v10**.

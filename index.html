@@ -1112,21 +1112,28 @@ function popFlags(f){
 var CHILD_TOUCH=["person","health","mobility","skin","eating","mind","safety","safeg"];
 function secDraft(s){ return !!s.draft || (isChild() && CHILD_TOUCH.indexOf(s.id)>=0); }
 /* ---------- v9: social worker, NAP check, funding rates, local directory ---------- */
-/* Funding rates – edit in Menu > Funding rates. Defaults are Ray's figures (also on gov.gg "Long-term care – Residential and Nursing Homes"). */
+/* Funding rates – edit in Menu > Funding rates. Defaults: Social Security Leaflet 50, July 2026.
+   res/emi/nur are weekly TOTALS (care home fee including the resident's co-payment); co is the co-payment.
+   States share (Long-term Care Benefit) = total minus co-payment. */
 var RATES_STORE="gsy_preassess_rates_v1";
-var RATES_DEFAULT={res:636, emi:832, nur:1148, co:342};
-var RATE_NAMES={res:"Residential (per week)", emi:"EMI (per week)", nur:"Nursing (per week)", co:"Co-payment (per week)"};
+var RATES_DEFAULT={res:819.77, emi:985.18, nur:1357.86, co:414.61};
+var RATES_OLD_V9={res:636, emi:832, nur:1148, co:342}; // v9 defaults – replaced by the new defaults if saved
+var RATES_SOURCE="Source: Social Security Leaflet 50, July 2026";
+function ratesMigrate(){ var s=null; try{ s=JSON.parse(localStorage.getItem(RATES_STORE)||"null"); }catch(e){} if(!s||typeof s!=="object") return; var same=["res","emi","nur","co"].every(function(k){ return parseFloat(s[k])===RATES_OLD_V9[k]; }); if(same){ try{ localStorage.removeItem(RATES_STORE); }catch(e){} } }
+ratesMigrate();
+var RATE_NAMES={res:"Residential – weekly total including co-payment", emi:"EMI – weekly total including co-payment", nur:"Nursing – weekly total including co-payment", co:"Co-payment (per week)"};
 function ratesSaved(){ var s=null; try{ s=JSON.parse(localStorage.getItem(RATES_STORE)||"null"); }catch(e){} return (s&&typeof s==="object")?s:{}; }
 function rates(){ var s=ratesSaved(), r={}; for(var k in RATES_DEFAULT){ var v=parseFloat(s[k]); r[k]=(isFinite(v)&&v>0)?v:RATES_DEFAULT[k]; } return r; }
 function money(n){ var s=(Math.round(n*100)/100).toFixed(2).replace(/\.00$/,""); var p=s.split("."); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,","); return "£"+p.join("."); }
 var NAP_LEVELS=["Residential","EMI","Nursing"];
 function levelRate(l){ var r=rates(); return l==="Residential"?r.res:l==="EMI"?r.emi:l==="Nursing"?r.nur:0; }
+function levelStates(l){ var t=levelRate(l); return t?Math.round((t-rates().co)*100)/100:0; }
 function napAwarded(){ return NAP_LEVELS.indexOf(data.napLevel)>=0?data.napLevel:""; }
 function napIssuedYes(){ return data.nap==="Certificate issued"; }
 function napPanelShow(){ return ["Not yet referred to NAP","Referred – awaiting panel","Certificate issued","Unknown"].indexOf(data.nap)>=0; }
-function napLevelLabel(o){ if(NAP_LEVELS.indexOf(o)<0) return o; return o+" – "+money(levelRate(o))+"/wk"; }
-function napTotalText(){ var l=napAwarded(); if(!l) return ""; var r=rates(), b=levelRate(l); return l+": "+money(b)+"/wk + co-payment "+money(r.co)+"/wk = total "+money(b+r.co)+"/wk"; }
-function napTotalHtml(){ var l=napAwarded(); if(!l) return ""; var r=rates(), b=levelRate(l); return '<div class="out" id="napTotal" style="margin-top:8px"><b>Long-term Care Benefit:</b> '+money(b)+'/wk<br><b>Co-payment:</b> '+money(r.co)+'/wk<br><b>Total per week:</b> <span id="napTotalVal">'+money(b+r.co)+'</span><div class="hint" style="margin-top:4px">Rates from Menu › Funding rates. Check them each year.</div></div>'; }
+function napLevelLabel(o){ if(NAP_LEVELS.indexOf(o)<0) return o; return o+" – "+money(levelRate(o))+"/wk total"; }
+function napTotalText(){ var l=napAwarded(); if(!l) return ""; var r=rates(), b=levelRate(l); return l+": total "+money(b)+"/wk − co-payment "+money(r.co)+"/wk = Long-term Care Benefit (States) "+money(levelStates(l))+"/wk"; }
+function napTotalHtml(){ var l=napAwarded(); if(!l) return ""; var r=rates(), b=levelRate(l); return '<div class="out" id="napTotal" style="margin-top:8px"><b>Total per week (including co-payment):</b> <span id="napTotalVal">'+money(b)+'</span><br><b>Co-payment:</b> '+money(r.co)+'/wk<br><b>Long-term Care Benefit (States share):</b> <span id="napStatesVal">'+money(levelStates(l))+'</span>/wk<div class="hint" style="margin-top:4px">Rates from Menu › Funding rates. Check them each year.</div></div>'; }
 function nextThu(){ var d=new Date(); d.setHours(12,0,0,0); var add=(4-d.getDay()+7)%7; if(add===0) add=7; d.setDate(d.getDate()+add); var m=d.getMonth()+1, dd=d.getDate(); return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(dd<10?"0":"")+dd; }
 function isoUk(iso){ var p=String(iso||"").split("-"); return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:iso; }
 function notThu(iso){ if(!iso) return false; var d=new Date(iso+"T12:00:00"); return !isNaN(d) && d.getDay()!==4; }
@@ -1237,7 +1244,7 @@ function medsYes(){ return data.medsYN==="Yes"; }
 var V9_FUND_Q=[
  {id:"swName", t:"dir", kind:"sw", star:1, phoneId:"swPhone", emailId:"swEmail", l:"Social worker presenting at the NAP panel", lf:function(){ return isDom()?"Social worker (if involved)":"Social worker presenting at the NAP panel (Thursday)"; }, h:"Name, phone and email. Pick from your directory, or choose ➕ Add new… once and it is remembered.", info:SW_INFO},
  {id:"napCert", l:"NAP certificate number", t:"text", showFn:napIssuedYes},
- {id:"napLevel", l:"Level awarded on the NAP certificate", t:"sel", o:["Residential","EMI","Nursing","Not yet known"], oLab:napLevelLabel, showFn:napIssuedYes, h:"Long-term Care Benefit on top of the weekly co-payment. Rates are set in Menu › Funding rates."},
+ {id:"napLevel", l:"Level awarded on the NAP certificate", t:"sel", o:["Residential","EMI","Nursing","Not yet known"], oLab:napLevelLabel, showFn:napIssuedYes, h:"Weekly totals include the resident's co-payment. The States share is the total minus the co-payment. Rates are set in Menu › Funding rates. "+RATES_SOURCE+"."},
  {id:"napIssued", l:"Date the certificate was issued", t:"date", showFn:napIssuedYes},
  {id:"napPanelInfo", t:"info", l:"The Needs Assessment Panel (NAP) meets on Thursdays. NAP Co-ordinator 01481 223020 (gov.gg)."},
  {id:"napPanel", l:"NAP panel date (optional)", t:"date", showFn:napPanelShow}
@@ -1269,7 +1276,7 @@ function napSummaryHtml(){
  row("Recommended care level", '<b>'+esc(recLevel()||"—")+'</b>');
  row("Rationale (what was seen on "+esc(isoUk(data.assessDate)||"the day")+")", esc(data.recWhy||"—").replace(/\n/g,"<br>"));
  var mm=napMismatch(); if(mm) row("Check", '⚠️ <b>'+esc(mm.txt)+'</b>');
- h+='</table><div class="small">Weekly rates used: Residential '+money(r.res)+', EMI '+money(r.emi)+', Nursing '+money(r.nur)+', co-payment '+money(r.co)+' (from this phone\'s Funding rates settings).</div>';
+ h+='</table><div class="small">Weekly totals (including co-payment): Residential '+money(r.res)+', EMI '+money(r.emi)+', Nursing '+money(r.nur)+'; co-payment '+money(r.co)+' (from this phone\'s Funding rates settings). '+RATES_SOURCE+'.</div>';
  return h;
 }
 
@@ -1319,13 +1326,13 @@ function dirImportText(t){
 }
 var ratesOpen=false;
 function ratesOverlayHtml(){
- var r=rates(), h='<h2 style="margin:0 0 6px">💷 Funding rates</h2><p style="font-size:14px;margin:0 0 10px">Weekly Long-term Care Benefit rates and the co-payment used by the NAP check. They change each year – check them against Social Security\'s Benefit and Contribution Rates leaflet (Leaflet 50) on gov.gg. Saved on this phone only.</p>';
+ var r=rates(), h='<h2 style="margin:0 0 6px">💷 Funding rates</h2><p style="font-size:14px;margin:0 0 10px">Weekly totals (care home fee including the resident\'s co-payment) and the co-payment used by the NAP check. The States share is the total minus the co-payment. They change each year – check them against Social Security\'s Benefit and Contribution Rates leaflet (Leaflet 50) on gov.gg. Saved on this phone only.</p>';
  ["res","emi","nur","co"].forEach(function(k){ h+='<div class="q"><label class="t" for="rate_'+k+'">'+esc(RATE_NAMES[k])+' £</label><input id="rate_'+k+'" type="number" inputmode="decimal" step="0.01" min="0" value="'+r[k]+'"></div>'; });
- h+='<div class="out" id="rateTotals">'+rateTotalsText(r)+'</div>';
+ h+='<div class="out" id="rateTotals">'+rateTotalsText(r)+'</div><div class="hint" id="rateSource" style="margin-top:6px">'+esc(RATES_SOURCE)+'</div>';
  h+='<div class="actions" style="margin-top:12px"><button class="primary" id="rateSave">Save rates</button><button id="rateReset">Reset to defaults</button><button id="rateClose">Cancel</button></div>';
  return ovWrap("ratesOverlay",h);
 }
-function rateTotalsText(r){ return 'Totals per week (benefit + co-payment): Residential '+money(r.res+r.co)+' · EMI '+money(r.emi+r.co)+' · Nursing '+money(r.nur+r.co); }
+function rateTotalsText(r){ return 'States share per week (total − co-payment): Residential '+money(Math.round((r.res-r.co)*100)/100)+' · EMI '+money(Math.round((r.emi-r.co)*100)/100)+' · Nursing '+money(Math.round((r.nur-r.co)*100)/100); }
 function showRates(){ ratesOpen=true; renderRates(); }
 function renderRates(){
  var old=$("ratesOverlay"); if(old) old.remove(); if(!ratesOpen) return;
@@ -2283,7 +2290,7 @@ function helpHtml(){
  h+=sec("▶️","How to start",["Check <b>My details</b> (☰ Sections) so your name and home or provider are filled in.","The first question, <b>What is this assessment for?</b>, decides which questions you see: <b>Care home</b> or <b>Home care</b> (care in the person's own home).","Tap <b>Next</b> to move through the sections. Questions with a <b>*</b> should be answered.","Use <b>☰ Sections</b> to jump to any part."]);
  h+=sec("💾","Saving and coming back",["Everything saves automatically as you type. There is no save button.","If you close the app, just open it again. You carry on where you left off.","Only one assessment is kept at a time on this device."]);
  h+=sec("🖨️","Making the PDF",["Go to the last step, <b>Review &amp; save</b>.","Tap <b>Print or Save as PDF</b>.","On iPhone/iPad: tap <b>Share</b>, then <b>Save to Files</b>. On Android: choose <b>Save as PDF</b>. On a computer: choose <b>Save as PDF</b> as the printer.","You can also tap <b>Download record (.html)</b> to save a copy that opens in any web browser."]);
- h+=sec("⭐","Social worker & NAP check",["The <b>social worker presenting at the Thursday NAP panel</b> is the key contact. Pick them from your directory, or choose <b>➕ Add new…</b> once – their name, phone and email are then remembered on this phone.","Choose <b>Certificate issued</b> to record the certificate number, the level awarded (Residential, EMI or Nursing) and the date issued. The app shows the benefit, the co-payment and the total per week.","The NAP panel meets on Thursdays. Tap <b>Use next Thursday</b> to fill in the panel date.","At the end, record the <b>recommended care level</b> and a short rationale: what you saw today that supports it. If the level awarded doesn't match, an amber flag appears.","Rates change each year. Update them in <b>Menu › Funding rates</b>."]);
+ h+=sec("⭐","Social worker & NAP check",["The <b>social worker presenting at the Thursday NAP panel</b> is the key contact. Pick them from your directory, or choose <b>➕ Add new…</b> once – their name, phone and email are then remembered on this phone.","Choose <b>Certificate issued</b> to record the certificate number, the level awarded (Residential, EMI or Nursing) and the date issued. The app shows the benefit, the co-payment and the total per week.","The NAP panel meets on Thursdays. Tap <b>Use next Thursday</b> to fill in the panel date.","At the end, record the <b>recommended care level</b> and a short rationale: what you saw today that supports it. If the level awarded doesn't match, an amber flag appears.","Rates are weekly totals including the co-payment. They change each year. Update them in <b>Menu › Funding rates</b>."]);
  h+=sec("📇","My directory",["Social workers, GP practices, pharmacies and care homes you pick or add are saved in <b>My directory</b> on this phone, most recently used first. Choosing one fills in the phone (and email) for you.","The directory holds professional contact details only. It stays on this device, is never sent anywhere, and is <b>not</b> deleted when you clear an assessment.","Open <b>Menu › My directory</b> to edit or delete entries, export the directory as a file to share with a colleague's phone, import one, or forget it all.","Pharmacies come from the gov.gg list of registered pharmacies. GP and care home phone numbers come from official sources; any blank number can be filled in once."]);
  h+=sec("👥","Who the assessment is for",["The first page has six big cards. Tap one to choose it. Tap the small <b>i</b> on a card to read who it is for, with examples.","<b>Older adult</b> keeps the familiar care home and home care questions, plus a delirium screen (4AT) and life story.","<b>Adult (18–64)</b> adds work, housing and dependants, and uses falls risk factors instead of the FRAT score.","<b>Child or young person</b> replaces adult funding and capacity with parental responsibility, consent, competence, safeguarding, school, growth and child pain and skin checklists.","<b>Mental health</b> adds legal status, Tribunal, risk, relapse signs and crisis plan. <b>Learning disability / autism</b> adds communication, Hospital Passport (recorded, not copied), behaviour support, restrictive practices and sensory needs. <b>Complex care</b> adds a skills and training list, equipment, power-cut plan and staffing.","For Mental health, Learning disability / autism and Complex care, enter the date of birth (or age): child or adult rules follow from it. If the date of birth does not match the card, a warning appears.","Safeguarding: record references and dates only, never narrative.","Changing the card keeps your answers and hides the questions that do not apply."]);
  h+=sec("🏠","Care home or home care",["The first question sets which questions you see. You can change it later from <b>Getting started</b>. Your answers are kept, and questions that don't apply are hidden.","In home care, never type a key safe, door or alarm code. Record where the key safe is, not the code.","Home care: use a work device with a screen lock if you can, and keep exports out of personal cloud storage."]);
