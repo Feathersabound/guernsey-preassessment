@@ -1,6 +1,6 @@
 /* Guernsey Nursing Pre-Assessment – offline service worker */
-var VERSION = 'gpa-v4';
-var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.png', './icon-maskable-512.png'];
+var VERSION = 'gpa-v5';
+var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './privacy.html', './apple-touch-icon.png', './favicon.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
@@ -18,9 +18,10 @@ self.addEventListener('fetch', function (e) {
   if (req.mode === 'navigate') {
     // Pages: try network first so updates arrive, fall back to cached app offline.
     e.respondWith(fetch(req).then(function (res) {
-      var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put('./index.html', copy); });
+      var copy = res.clone(); var key = /\/privacy\.html$/.test(new URL(req.url).pathname) ? './privacy.html' : './index.html'; caches.open(VERSION).then(function (c) { c.put(key, copy); });
       return res;
     }).catch(function () {
+      if (/\/privacy\.html$/.test(new URL(req.url).pathname)) return caches.match('./privacy.html');
       return caches.match('./index.html').then(function (r) { return r || caches.match('./'); });
     }));
     return;

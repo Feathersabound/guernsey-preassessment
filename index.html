@@ -159,7 +159,7 @@ nav.foot button{flex:1;font:inherit;font-weight:600;padding:14px;border-radius:1
 <div class="toast" id="toast"></div>
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 <div id="report"></div>
-<div id="dpFooter">Confidential – contains special category health data. Handle under the Data Protection (Bailiwick of Guernsey) Law 2017 and the home's records policy.<div class="dpdisc" id="dpDisc"></div></div>
+<div id="dpFooter">Confidential – contains special category health data. Handle under the Data Protection (Bailiwick of Guernsey) Law 2017 and the home's records policy. Privacy policy: feathersabound.github.io/guernsey-preassessment/privacy.html<div class="dpdisc" id="dpDisc"></div></div>
 <script>
 (function(){
 "use strict";
@@ -370,8 +370,9 @@ function render(){
  h+=modeBadgeHtml();
  h+='<div class="bubble">'+esc(s.say)+'<small>Step '+(cur+1)+' of '+S.length+' · '+esc(s.title)+'</small></div>';
  if(s.id==="start") h+=meCardHtml()+installHtml();
- if(s.id==="start") h+='<details class="notice" id="dpPanel"><summary style="font-weight:700;color:var(--teal);cursor:pointer">🔒 Data protection</summary><div style="margin-top:6px">'+esc(DP_DISCLAIMER.replace(/^Data protection: /,""))+'</div></details>';
+ if(s.id==="start") h+='<details class="notice" id="dpPanel"><summary style="font-weight:700;color:var(--teal);cursor:pointer">🔒 Data protection</summary><div style="margin-top:6px">'+esc(DP_DISCLAIMER.replace(/^Data protection: /,""))+'</div><div style="margin-top:6px"><a href="./privacy.html" target="_blank" rel="noopener" style="font-weight:600;color:#1f5aa6">Privacy policy</a></div></details>';
  if(s.id==="start") h+='<div class="notice" id="devNotice"><b>🔒 DATA STAYS ON THIS DEVICE ONLY</b>Nothing you type is sent to GitHub, to us or anywhere else. Answers are saved only in this browser until you clear them. Please use a passcode-locked (or Face ID) work device.</div>';
+ if(s.id==="start") h+='<p class="note" id="privacyLink"><a href="./privacy.html" target="_blank" rel="noopener" style="font-weight:600;color:#1f5aa6">Privacy policy</a></p>';
  if(s.info==="privacy") h+=privacyInfo();
  if(s.id==="review"){ h+=reviewHtml(); app.innerHTML=h; bindReview(); }
  else{
@@ -512,7 +513,7 @@ function reportHtml(){
  h+=photosReportHtml();
  var nd=neededList(); if(nd.length||data.neededNote) h+='<div class="small"><b>Needed on admission:</b> '+esc(nd.join(", ")||"—")+(data.neededNote?" · "+esc(data.neededNote):"")+'</div>';
  h+='<h2>Sign-off</h2><table class="sig"><tr><td class="k">Assessor signature</td><td>'+(sigImg("sigAssessor"))+'</td></tr><tr><td class="k">Name / role / assessing home</td><td>'+esc((data.assessor||"")+" · "+(data.role||"")+" · "+(function(){ var x=fmt({id:"assessHome",groups:HOME_GROUPS,other:"Other (type in)",otherId:"assessHomeOther"}); return (!x||x==="—")?(meHomeText()||""):x; })())+'</td></tr><tr><td class="k">Manager review – signature & date</td><td></td></tr><tr><td class="k">Person / representative – signature & date</td><td>'+(sigImg("sigPerson"))+'</td></tr></table>';
- h+='<div class="foot">Completed against the Guernsey Standards for Care Homes (Standard 3: Assessment – needs assessed before moving in; Standard 4: Meeting Needs), the Nursing Homes and Residential Homes (Guernsey) Law, 1976, the Capacity (Bailiwick of Guernsey) Law, 2020 and the Data Protection (Bailiwick of Guernsey) Law, 2017. Use the outcome to write the person-centred care plan (Standard 7). Generated '+esc(new Date().toLocaleString("en-GB"))+'.</div><div class="dpf">'+esc(DP_FOOTER)+'</div></div>';
+ h+='<div class="foot">Completed against the Guernsey Standards for Care Homes (Standard 3: Assessment – needs assessed before moving in; Standard 4: Meeting Needs), the Nursing Homes and Residential Homes (Guernsey) Law, 1976, the Capacity (Bailiwick of Guernsey) Law, 2020 and the Data Protection (Bailiwick of Guernsey) Law, 2017. Use the outcome to write the person-centred care plan (Standard 7). Generated '+esc(new Date().toLocaleString("en-GB"))+'.</div><div class="dpf">'+esc(DP_FOOTER)+' Privacy policy: feathersabound.github.io/guernsey-preassessment/privacy.html</div></div>';
  return h;
 }
 function doPrint(){ photosLoad().then(function(){ $("report").innerHTML=reportHtml(); setTimeout(function(){window.print(); markExported();},50); }); }
@@ -1125,7 +1126,7 @@ function meOverlayHtml(){
  var o=function(v,sel){ return '<option'+(sel===v?" selected":"")+'>'+esc(v)+'</option>'; };
  var h='<div id="meOverlay" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;overflow:auto;padding:18px 12px"><div style="background:#fff;border-radius:16px;max-width:520px;margin:0 auto;padding:16px">';
  h+='<h2 style="margin:0 0 6px">'+(meFirst?'Welcome – set up your details':'My details')+'</h2><p style="font-size:14px;margin:0 0 10px">These are saved on this device only, separately from any assessment, and fill in each new assessment. You can still change them for one assessment. Other managers using this link can save their own details.</p>';
- h+='<details class="notice" id="meDp"><summary style="font-weight:700;color:#0d2f5e;cursor:pointer">🔒 Data protection</summary><div style="margin-top:6px">'+esc(DP_DISCLAIMER.replace(/^Data protection: /,""))+'</div></details>';
+ h+='<details class="notice" id="meDp"><summary style="font-weight:700;color:#0d2f5e;cursor:pointer">🔒 Data protection</summary><div style="margin-top:6px">'+esc(DP_DISCLAIMER.replace(/^Data protection: /,""))+'</div><div style="margin-top:6px"><a href="./privacy.html" target="_blank" rel="noopener" style="font-weight:600;color:#1f5aa6">Privacy policy</a></div></details>';
  h+='<div class="q"><label class="t" for="me_name">Assessor name</label><input id="me_name" type="text" value="'+esc(me.name||"")+'"></div>';
  h+='<div class="q"><label class="t" for="me_role">Role</label><select id="me_role"><option value="">Tap to choose…</option>';
  ["Registered Nurse","Home Manager / Matron","Deputy Manager","Senior Carer","Other"].forEach(function(r){ h+=o(r, me.role); });
@@ -1235,7 +1236,7 @@ function helpHtml(){
  h+=sec("▶️","How to start",["Check <b>My details</b> (☰ Sections) so your name and home are filled in.","Tap <b>Next</b> to move through the sections. Questions with a <b>*</b> should be answered.","Use <b>☰ Sections</b> to jump to any part."]);
  h+=sec("💾","Saving and coming back",["Everything saves automatically as you type. There is no save button.","If you close the app, just open it again. You carry on where you left off.","Only one assessment is kept at a time on this device."]);
  h+=sec("🖨️","Making the PDF",["Go to the last step, <b>Review &amp; save</b>.","Tap <b>Print or Save as PDF</b>.","On iPhone/iPad: tap <b>Share</b>, then <b>Save to Files</b>. On Android: choose <b>Save as PDF</b>. On a computer: choose <b>Save as PDF</b> as the printer.","You can also tap <b>Download record (.html)</b> to save a copy that opens in any web browser."]);
- h+='<div class="notice" id="helpDp"><b>🔒 DATA PROTECTION</b>'+esc(DP_DISCLAIMER.replace(/^Data protection: /,""))+'</div>';
+ h+='<div class="notice" id="helpDp"><b>🔒 DATA PROTECTION</b>'+esc(DP_DISCLAIMER.replace(/^Data protection: /,""))+'<div style="margin-top:6px"><a href="./privacy.html" target="_blank" rel="noopener" style="font-weight:600;color:#1f5aa6">Privacy policy</a></div></div>';
  h+=sec("🔒","Sharing safely",["The PDF contains health information. File it in the home's approved records system.","Send it only by the home's approved secure method. Do not use personal email, WhatsApp or personal iCloud/Google.","Delete any copies left in Downloads or Files on the device."]);
  h+=sec("📷","Photos",["Switch on <b>Photo consent recorded</b> and say who agreed, then the camera button works.","Choose what the photo shows (for example wound or ID photo) and add a short caption.","Photos are included in the PDF and the backup. They are deleted when you clear the assessment."]);
  h+=sec("🗑️","Clearing",["When the record is filed, tap <b>Clear this assessment from this phone</b> (in ☰ Sections or on the last screen).","Clearing does <b>not</b> remove your My details.","To remove your saved name and home, open <b>My details</b> and tap <b>Forget my details</b>."]);
