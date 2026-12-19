@@ -1,9 +1,15 @@
 /* Guernsey Nursing Pre-Assessment – offline service worker */
-var VERSION = 'gpa-v12';
+var VERSION = 'gpa-v13';
 var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './privacy.html', './apple-touch-icon.png', './favicon.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ASSETS); }));
+});
+
+self.addEventListener('message', function (e) {
+  if (e.data && e.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', function (e) {
@@ -16,20 +22,21 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
-    // Pages: try network first so updates arrive, fall back to cached app offline.
-    e.respondWith(fetch(req).then(function (res) {
-      var copy = res.clone(); var key = /\/privacy\.html$/.test(new URL(req.url).pathname) ? './privacy.html' : './index.html'; caches.open(VERSION).then(function (c) { c.put(key, copy); });
-      return res;
-    }).catch(function () {
-      if (/\/privacy\.html$/.test(new URL(req.url).pathname)) return caches.match('./privacy.html');
-      return caches.match('./index.html').then(function (r) { return r || caches.match('./'); });
+    // Pinned version: serve from this version's cache first, never silently overwrite active app files.
+    var key = /\/privacy\.html$/.test(new URL(req.url).pathname) ? './privacy.html' : './index.html';
+    e.respondWith(caches.open(VERSION).then(function (c) {
+      return c.match(key).then(function (hit) {
+        return hit || c.match('./').then(function (r) { return r || fetch(req); });
+      });
     }));
     return;
   }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
-    return hit || fetch(req).then(function (res) {
-      if (res && res.ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); }); }
-      return res;
+  e.respondWith(caches.open(VERSION).then(function (c) {
+    return c.match(req, { ignoreSearch: true }).then(function (hit) {
+      return hit || fetch(req).then(function (res) {
+        if (res && res.ok) { var copy = res.clone(); c.put(req, copy); }
+        return res;
+      });
     });
   }));
 });
