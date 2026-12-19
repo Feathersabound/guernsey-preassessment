@@ -22,6 +22,33 @@ header.bar{position:sticky;top:0;z-index:5;background:var(--teal);color:#fff;pad
 header.bar h1{font-size:16px;margin:0;flex:1;font-weight:600}
 header.bar button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:8px 11px;font-size:14px}
 .prog{height:5px;background:#d3e0f2}.prog i{display:block;height:100%;background:var(--teal2);width:0;transition:width .3s}
+.topbar{position:sticky;top:0;z-index:5;background:var(--teal)}
+.topbar header.bar{position:static;top:auto;z-index:auto}
+.gpa-progress{background:#fff;border-bottom:1px solid var(--line);padding:7px 14px 8px;box-shadow:0 1px 2px rgba(13,47,94,.06)}
+.gp-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;font-size:12.5px;font-weight:600;color:var(--teal)}
+.gp-tbc{display:inline-flex;align-items:center;gap:4px;background:var(--ambbg);color:var(--amber);border:1px solid #f0c36d;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:700}
+.gpa-progress .prog{height:7px;border-radius:999px;background:#d8e4f5;overflow:hidden}
+.gpa-progress .prog i{border-radius:999px;background:linear-gradient(90deg,#1f5aa6,#2b7de9);transition:width .35s cubic-bezier(.22,1,.36,1)}
+.gpa-toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,10px);background:#0d2f5e;color:#fff;padding:11px 16px;border-radius:14px;font-size:14.5px;font-weight:600;box-shadow:0 6px 20px rgba(13,47,94,.24);opacity:0;pointer-events:none;z-index:25;max-width:92%;text-align:center;transition:opacity .22s ease,transform .22s ease}
+.gpa-toast.on{opacity:1;transform:translate(-50%,0)}
+.gpa-toast.tbc{background:#8a5200}
+.tbc-bar{margin:12px 0 4px;padding:10px 12px;background:#f7faff;border:1.5px dashed #9cb7de;border-radius:14px;text-align:center}
+.tbc-btn{width:100%;min-height:48px;padding:11px 14px;border-radius:12px;border:1.5px solid #1f5aa6;background:#fff;color:#0d2f5e;font:inherit;font-size:15px;font-weight:600;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background-color .16s ease}
+.tbc-btn:active{transform:scale(.98);background:#e8f1fc}
+.tbc-bar .tbc-cap{font-size:12px;color:var(--muted);margin-top:5px}
+.tbc-undo{background:var(--ambbg);border:1.5px solid #e0a838;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:13.5px;color:#5c3700}
+.tbc-undo b{display:block;margin-bottom:3px;color:#8a5200}
+.tbc-undo .tu-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tbc-undo .tu-btns button{min-height:40px;padding:7px 11px;border-radius:10px;border:1px solid #d8a642;background:#fff;color:#5c3700;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.sec-st{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;margin-right:8px;font-size:11px;font-weight:700;line-height:1}
+.sec-st.st-done{width:20px;height:20px;border-radius:50%;background:var(--grnbg);color:var(--green);border:1.5px solid #66bb6a;font-size:12px}
+.sec-st.st-tbc{padding:3px 6px;border-radius:6px;background:var(--ambbg);color:var(--amber);border:1px solid #e0a838;font-size:10.5px;letter-spacing:.02em}
+.sec-st.st-todo{width:14px;height:14px;border-radius:50%;border:1.5px solid #b8c7dc;background:transparent;margin-left:3px;margin-right:11px}
+.seg button,.nice-btn{transition:transform .12s ease,background-color .16s ease,color .16s ease}
+.seg button:active,.nice-btn:active{transform:scale(.975)}
+@keyframes gpaPop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+.seg button[aria-pressed="true"],.nice-btn[aria-pressed="true"]{animation:gpaPop .18s ease}
+@media (prefers-reduced-motion:reduce){.gpa-progress .prog i,.gpa-toast,.seg button,.nice-btn,.tbc-btn{transition:none!important;animation:none!important}}
 main{max-width:560px;margin:0 auto;padding:14px 14px 120px}
 .bubble{background:var(--teal);color:#fff;border-radius:18px 18px 18px 4px;padding:12px 15px;margin:6px 0 14px;max-width:92%;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .bubble small{display:block;opacity:.8;font-size:12px;margin-top:4px}
@@ -130,7 +157,7 @@ nav.foot button{flex:1;font:inherit;font-weight:600;padding:14px;border-radius:1
   @bottom-center{content:"Confidential \2013  contains special category health data. Handle under the Data Protection (Bailiwick of Guernsey) Law 2017 and the home's records policy. Privacy policy: feathersabound.github.io/guernsey-preassessment/privacy.html" "\A " "Data protection: this tool follows the Data Protection (Bailiwick of Guernsey) Law 2017. Everything entered is stored only on this device and nothing is sent to the internet. See privacy.html for details."; white-space:pre-line; width:100%; vertical-align:top; text-align:left; font:6.5pt/1.3 Arial,Helvetica,sans-serif; color:#7f1d1d; border-top:1px solid #c62828; padding-top:2mm}
  }
  html,body{background:#fff;font-size:10.5pt;color:#000}
- header.bar,.prog,main,nav.foot,.menu,.toast{display:none!important}
+ .topbar,header.bar,.prog,.no-print,main,nav.foot,.menu,.toast{display:none!important}
  #dpFooter{display:none!important}
  #report{display:block}
  html.mb .rp .dpf{display:none!important} /* margin footer is printing, so do not repeat it at the end of the report */
@@ -188,24 +215,27 @@ nav.foot button{flex:1;font:inherit;font-weight:600;padding:14px;border-radius:1
 .dirstar{border:2px solid #1f5aa6;background:#e8f1fc;border-radius:14px;padding:12px}
 .dirstar .hlhd{font-weight:700;color:#0d2f5e;margin-bottom:6px}
 .rp table.napsum tr.swrow td{font-size:11pt;background:#e8f1fc}
+.rp .tbc-rep{margin:6px 0 8px;padding:6px 8px;border:1px solid #b26a00;border-left:4px solid #b26a00;background:#fffaf0;font-size:9.3pt}
+.rp .tbc-rep ul{margin:4px 0 0 16px;padding:0}
 </style>
 <style id="printPage"></style>
 </head>
 <body>
-<header class="bar"><h1 id="title">Nursing Pre-Assessment</h1><span class="ver-badge" id="verBadge">gpa-v13 · Scoring 1.0</span><button id="menuBtn" aria-label="Sections">☰ Sections</button></header>
-<div class="prog"><i id="progBar"></i></div>
+<div class="topbar no-print"><header class="bar"><h1 id="title">Nursing Pre-Assessment</h1><span class="ver-badge" id="verBadge">gpa-v14 · Scoring 1.0</span><button id="menuBtn" aria-label="Sections">☰ Sections</button></header>
+<div class="gpa-progress no-print" id="gpaProgress" aria-label="Assessment progress"><div class="gp-top"><span class="gp-lbl" id="gpLabel">0 of 0 sections · 0%</span><span class="gp-tbc" id="gpTbc" style="display:none"></span></div><div class="prog"><i id="progBar"></i></div></div></div>
 <div class="upd-ban" id="updateBanner" role="status" aria-live="polite"><span><b>Update available</b> — a new version is ready</span><div class="ub-btns"><button type="button" class="ub-now" id="updNowBtn">Update now</button><button type="button" class="ub-later" id="updLaterBtn">Later</button></div></div>
 <main id="app"></main>
 <nav class="foot"><button class="btn-back" id="backBtn">‹ Back</button><button class="btn-next" id="nextBtn">Next ›</button></nav>
 <div class="menu" id="menu"><div class="sheet" id="menuSheet"></div></div>
 <div class="toast" id="toast"></div>
+<div class="gpa-toast no-print" id="gpaToast" role="status" aria-live="polite"></div>
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
 <div id="report"></div>
 <div id="dpFooter"><span id="dpFootTxt">Confidential – contains special category health data. Handle under the Data Protection (Bailiwick of Guernsey) Law 2017 and the home's records policy. Privacy policy: feathersabound.github.io/guernsey-preassessment/privacy.html</span><div class="dpdisc" id="dpDisc"></div></div>
 <script>
 (function(){
 "use strict";
-var APP_VERSION = "gpa-v13";
+var APP_VERSION = "gpa-v14";
 var SCORING_VERSION = "1.0";
 var HOME_NAME = "Care Home"; // change to your home's name
 var STORE = "gsy_preassess_draft_v1";
@@ -625,6 +655,7 @@ function ensureS(){
  return true;
 }
 function migrateData(){
+ if(data.tbcSections && (typeof data.tbcSections!=="object" || Array.isArray(data.tbcSections))) delete data.tbcSections;
  if(/^Certificate issued – /.test(data.nap||"")){ var nt=data.nap; data.nap="Certificate issued"; if(!data.napLevel||data.napLevel==="Not yet known") data.napLevel=(/Residential EMI/.test(nt)?"EMI":(/Nursing/.test(nt)?"Nursing":"Residential")); }
  if(data.gp==="Other (type in)"){ data.gp=data.gpOther||""; }
  if(data.currentLoc==="Other (type in)"){ data.currentLoc=data.currentLocOther||""; }
@@ -1409,10 +1440,163 @@ if(!data.allergyStatus && data.allergy && data.allergy.on){ data.allergyStatus="
 var IS_GAS = (typeof google!=="undefined" && google.script && google.script.run);
 migrateData(); ensureS();
 
-function save(){ try{localStorage.setItem(STORE,JSON.stringify({data:data,cur:cur,ts:Date.now()}));}catch(e){} }
+function save(){ try{localStorage.setItem(STORE,JSON.stringify({data:data,cur:cur,ts:Date.now()}));}catch(e){} if(typeof updateProgress==="function") updateProgress(); }
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
 function $(id){return document.getElementById(id);}
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(function(){t.style.display="none";},2600);}
+
+
+/* ---------- v14: TBC section bypass & gamified progression ---------- */
+var milestonesHit = {};
+var gpaEncouragements = ["Section saved ✓", "Nicely done ✓", "Great progress ✓", "Looking good — keep going ✓"];
+var gpaEncIdx = 0;
+
+function isSectionTbc(secId){
+ return !!(data.tbcSections && typeof data.tbcSections==="object" && data.tbcSections[secId]);
+}
+function sectionHasTbcText(s){
+ if(!s || !s.q) return false;
+ for(var i=0;i<s.q.length;i++){
+  var q=s.q[i], v=data[q.id];
+  if(typeof v==="string" && v.trim()==="TBC") return true;
+  if(v && typeof v==="object" && typeof v.note==="string" && v.note.trim()==="TBC") return true;
+  if(q.otherId && typeof data[q.otherId]==="string" && data[q.otherId].trim()==="TBC") return true;
+ }
+ if(s.id==="outcome" && typeof data.neededNote==="string" && data.neededNote.trim()==="TBC") return true;
+ return false;
+}
+function sectionHasInput(s){
+ if(!s || s.id==="review") return false;
+ if(s.id==="start") return !!(data.who && data.setting);
+ if(s.photos && photos.length>0) return true;
+ if(s.q){
+  for(var i=0;i<s.q.length;i++){
+   var q=s.q[i];
+   if(q.showIf && data[q.showIf[0]]!==q.showIf[1]) continue;
+   if(q.showFn && !q.showFn()) continue;
+   if(q.id==="assessDate" || q.t==="info") continue;
+   var v=data[q.id];
+   if(q.t==="tog"){ if(v && v.on) return true; }
+   else if(v!==undefined && v!==null && String(v).trim()!=="") return true;
+  }
+ }
+ if(s.id==="mobility" && (data.fratFalls||data.fratMeds||data.fratPsych||data.fratCog)) return true;
+ if(s.id==="skin" && (data.wlBuild||data.wlAge||data.wlCont||data.wlMob||data.wlApp||data.wlSkinHealthy||data.wlSkinBroken||data.wlSkinDry)) return true;
+ if(s.id==="eating" && (data.niceBmiLow||data.niceWtLoss||data.nicePoorIntake||data.niceAppetite||data.niceDysphagia||data.niceSupp||data.nutWeight||data.nutHeight||data.hospMust)) return true;
+ if(s.id==="health" && (data.abVoc||data.abFace||data.abBody||data.abBeh||data.abPhys||data.abChg)) return true;
+ if(s.id==="outcome" && (data.depLevel||data.sigAssessor||data.neededNote||(data.match && Object.keys(data.match).length>0))) return true;
+ return false;
+}
+function sectionStatus(s){
+ if(!s || s.id==="review") return "todo";
+ if(isSectionTbc(s.id)) return "tbc";
+ if(sectionHasInput(s)) return "done";
+ return "todo";
+}
+function calcProgress(){
+ var total=0, done=0, tbc=0;
+ for(var i=0;i<S.length;i++){
+  if(S[i].id==="review") continue;
+  total++;
+  var st=sectionStatus(S[i]);
+  if(st==="done") done++;
+  else if(st==="tbc") tbc++;
+ }
+ var covered=done+tbc;
+ var pct=total?Math.round((covered/total)*100):0;
+ return {covered:covered, done:done, tbc:tbc, total:total, pct:pct};
+}
+function updateProgress(){
+ if(!S || !S.length) return;
+ var p=calcProgress();
+ var bar=$("progBar"), lbl=$("gpLabel"), tbcEl=$("gpTbc");
+ if(bar) bar.style.width=p.pct+"%";
+ if(lbl) lbl.textContent=p.covered+" of "+p.total+" sections · "+p.pct+"%";
+ if(tbcEl){
+  if(p.tbc>0){ tbcEl.textContent=p.tbc+" TBC"; tbcEl.style.display="inline-flex"; }
+  else { tbcEl.style.display="none"; }
+ }
+}
+function showGpaToast(msg, kind){
+ var t=$("gpaToast"); if(!t) return;
+ t.textContent=msg;
+ t.className="gpa-toast no-print"+(kind?" "+kind:"")+" on";
+ clearTimeout(showGpaToast._t);
+ showGpaToast._t=setTimeout(function(){ t.classList.remove("on"); }, 2200);
+}
+function maybeCelebrate(prevStatus){
+ if(prevStatus!=="done") return;
+ var p=calcProgress();
+ if(p.pct===100 && !milestonesHit[100]){ milestonesHit[100]=true; showGpaToast("All sections covered — ready to review! 🎉"); return; }
+ if(p.pct>=75 && !milestonesHit[75]){ milestonesHit[75]=true; showGpaToast("Nearly there — final stretch!"); return; }
+ if(p.pct>=50 && !milestonesHit[50]){ milestonesHit[50]=true; showGpaToast("Halfway there! 😊"); return; }
+ if(p.pct>=25 && !milestonesHit[25]){ milestonesHit[25]=true; showGpaToast("Great momentum — 25% done!"); return; }
+ if(p.covered>=1 && !milestonesHit[1]){ milestonesHit[1]=true; showGpaToast("Great start — first section done! ✓"); return; }
+ showGpaToast(gpaEncouragements[gpaEncIdx++ % gpaEncouragements.length]);
+}
+function markSectionTbc(s){
+ if(!s || s.id==="start" || s.id==="review") return;
+ var app=$("app");
+ if(app){
+  var inputs=app.querySelectorAll('input[type="text"], textarea');
+  inputs.forEach(function(el){
+   if(el.disabled || el.readOnly) return;
+   if(el.style && el.style.display==="none") return;
+   var det=el.closest(".detail");
+   if(det && !det.classList.contains("on")) return;
+   if(el.offsetParent===null) return;
+   if(!String(el.value||"").trim()){
+    el.value="TBC";
+    var id=el.getAttribute("data-id");
+    if(id) data[id]="TBC";
+    var did=el.getAttribute("data-detail");
+    if(did){ var o=data[did]||{on:true}; o.note="TBC"; data[did]=o; }
+    el.dispatchEvent(new Event("input",{bubbles:true}));
+   }
+  });
+ }
+ if(!data.tbcSections || typeof data.tbcSections!=="object" || Array.isArray(data.tbcSections)) data.tbcSections={};
+ data.tbcSections[s.id]=true;
+ save();
+ if(cur<S.length-1){ cur++; render(); } else { render(); }
+ var p=calcProgress();
+ if(p.pct===100 && !milestonesHit[100]){ milestonesHit[100]=true; showGpaToast("All sections covered — ready to review! 🎉"); }
+ else { showGpaToast("Marked TBC — you can update this anytime", "tbc"); }
+}
+function clearSectionTbcMark(s){
+ if(data.tbcSections && data.tbcSections[s.id]) delete data.tbcSections[s.id];
+ save(); render(); showGpaToast("TBC mark cleared");
+}
+function clearSectionTbcText(s){
+ if(s && s.q){
+  s.q.forEach(function(q){
+   if(typeof data[q.id]==="string" && data[q.id].trim()==="TBC") data[q.id]="";
+   if(data[q.id] && typeof data[q.id]==="object" && typeof data[q.id].note==="string" && data[q.id].note.trim()==="TBC") data[q.id].note="";
+   if(q.otherId && typeof data[q.otherId]==="string" && data[q.otherId].trim()==="TBC") data[q.otherId]="";
+  });
+ }
+ if(s && s.id==="outcome" && typeof data.neededNote==="string" && data.neededNote.trim()==="TBC") data.neededNote="";
+ if(data.tbcSections && data.tbcSections[s.id]) delete data.tbcSections[s.id];
+ save(); render(); showGpaToast("Cleared TBC text in this section");
+}
+function collectTbcItems(){
+ var sections=[], fields=[];
+ S.forEach(function(s, idx){
+  if(s.id==="start" || s.id==="review") return;
+  if(isSectionTbc(s.id)) sections.push({id:s.id, title:s.title, index:idx});
+  if(s.q){
+   s.q.forEach(function(q){
+    if(q.showIf && data[q.showIf[0]]!==q.showIf[1]) return;
+    if(q.showFn && !q.showFn()) return;
+    var v=data[q.id];
+    if(typeof v==="string" && v.trim()==="TBC") fields.push({secTitle:s.title, secIndex:idx, label:q.l});
+    else if(v && typeof v==="object" && typeof v.note==="string" && v.note.trim()==="TBC") fields.push({secTitle:s.title, secIndex:idx, label:q.l});
+    else if(q.otherId && typeof data[q.otherId]==="string" && data[q.otherId].trim()==="TBC") fields.push({secTitle:s.title, secIndex:idx, label:q.l});
+   });
+  }
+ });
+ return {sections:sections, fields:fields};
+}
 
 /* ---------- Render one step ---------- */
 function render(){
@@ -1430,6 +1614,9 @@ function render(){
  if(s.info==="privacy") h+=privacyInfo();
  if(s.id==="review"){ h+=reviewHtml(); app.innerHTML=h; bindReview(); }
  else{
+  if(s.id!=="start" && (isSectionTbc(s.id) || sectionHasTbcText(s))){
+   h+='<div class="tbc-undo no-print" id="tbcUndoBanner"><b>Marked TBC — to be confirmed later</b>Update any details below as information becomes available, or clear the TBC mark.<div class="tu-btns"><button type="button" id="tbcClearMarkBtn">Clear TBC mark</button><button type="button" id="tbcClearTextBtn">Clear all TBC text in this section</button></div></div>';
+  }
   h+='<div class="card">';
   var gate=(s.id==="start"&&(!data.setting||!data.who)); s.q.forEach(function(q){ if(gate&&q.id!=="setting"&&q.id!=="who") return; h+=qHtml(q); }); if(gate) h+='<p class="note" id="gateNote">Choose who the assessment is for and where to start. You can change these later, and your answers are kept.</p>';
   h+='</div>';
@@ -1442,10 +1629,14 @@ function render(){
   if(s.match) h+=matchHtml();
   if(s.id==="outcome") h+=depHtml()+suggestHtml()+neededHtml()+sigHtml();
   if(s.photos) h+=photosHtml();
+  if(s.id!=="start") h+='<div class="tbc-bar no-print"><button type="button" class="tbc-btn" id="tbcBypassBtn">⏭️ Mark unanswered as TBC &amp; continue</button><div class="tbc-cap">Info not available yet? Fills blank text fields with TBC and lets you update later.</div></div>';
   app.innerHTML=h; bindStep(s); bindCalc(); bindPop(); bindDir(); if(s.photos) bindPhotos(); if(s.id==="outcome") bindSigs(); if(s.match||s.id==="outcome") bindMatch(); if($("neededBox")) bindText();
+  var tb=$("tbcBypassBtn"); if(tb) tb.onclick=function(){ markSectionTbc(s); };
+  var tcm=$("tbcClearMarkBtn"); if(tcm) tcm.onclick=function(){ clearSectionTbcMark(s); };
+  var tct=$("tbcClearTextBtn"); if(tct) tct.onclick=function(){ clearSectionTbcText(s); };
  }
  bindCommon(); bindInstall(); bindMode(); segScan(app);
- $("progBar").style.width=Math.round(cur/(S.length-1)*100)+"%";
+ updateProgress();
  $("backBtn").style.visibility=cur===0?"hidden":"visible";
  $("nextBtn").textContent=cur===S.length-1?"Print / PDF":(cur===S.length-2?"Review ›":"Next ›");
  var ft=$("dpFootTxt"); if(ft) ft.textContent=dpFoot()+" Privacy policy: feathersabound.github.io/guernsey-preassessment/privacy.html"; window.scrollTo(0,0); save();
@@ -1536,6 +1727,13 @@ function reviewHtml(){
  if(!f.length) h+='<div class="flag green"><b>NO FLAGS</b>Nothing flagged red or amber.</div>';
  f.forEach(function(x){ h+='<div class="flag '+x.lv+'"><b>'+(x.lv==="red"?"RED":"AMBER")+' · '+esc(x.sec)+'</b>'+esc(x.txt)+(x.note?'<br><i>'+esc(x.note)+'</i>':"")+'</div>'; });
  h+='</div>';
+ var tbc=collectTbcItems();
+ if(tbc.sections.length || tbc.fields.length){
+  h+='<div class="card" id="reviewTbcCard" style="padding:10px 14px;border:1.5px solid #e0a838;background:#fffaf0"><b style="color:#8a5200">Items marked TBC (to be confirmed on admission / follow-up)</b>';
+  if(tbc.sections.length){ tbc.sections.forEach(function(x){ h+='<div class="missing" style="color:#8a5200;cursor:pointer" data-go="'+x.index+'">• Section marked TBC: '+esc(x.title)+' ›</div>'; }); }
+  if(tbc.fields.length){ h+='<div style="font-size:13px;color:#5c3700;margin-top:4px">'+tbc.fields.length+' field(s) recorded as TBC: '+esc(tbc.fields.slice(0,8).map(function(f){return f.secTitle+" – "+f.label;}).join("; "))+(tbc.fields.length>8?" …":"")+'</div>'; }
+  h+='</div>';
+ }
  if(m.length){ h+='<div class="card" style="padding:10px 14px"><b>Still to answer ('+m.length+')</b>'; m.forEach(function(x){ h+='<div class="missing" data-go="'+S.indexOf(x.s)+'">• '+esc(x.s.title)+': '+esc(x.q.l)+' ›</div>'; }); h+='</div>'; }
  else h+='<div class="flag green" style="margin-bottom:12px"><b>COMPLETE</b>All required questions answered'+(reds?" — "+reds+" red flag(s) to review before sign-off.":".")+'</div>';
  h+='<div class="actions">';
@@ -1574,10 +1772,17 @@ function reportHtml(){
  
  if(isChild()&&!isDom()) h+='<div class="small" style="border-left:4px solid #1f5aa6;background:#e8f1fc;padding:4px 7px;margin:4px 0">ℹ️ Under 18 in a care home or residential setting: check the service is registered and staffed for under-18s, and that child safeguarding and parental consent arrangements are in place.</div>';
  h+=napSummaryHtml();
+ var repTbc=collectTbcItems();
+ if(repTbc.sections.length || repTbc.fields.length){
+  h+='<h2>Items marked TBC (to be confirmed on admission / follow-up)</h2><div class="tbc-rep">';
+  if(repTbc.sections.length){ h+='<div><b>Sections marked TBC:</b> '+esc(repTbc.sections.map(function(x){return x.title;}).join(", "))+'</div>'; }
+  if(repTbc.fields.length){ h+='<div><b>Fields recorded as TBC ('+repTbc.fields.length+'):</b></div><ul>'; repTbc.fields.forEach(function(f){ h+='<li>'+esc(f.secTitle)+' — '+esc(f.label)+'</li>'; }); h+='</ul>'; }
+  h+='</div>';
+ }
  h+='<h2 class="hlh">Flags for review</h2>';
  if(!f.length) h+='<div class="fl" style="border-color:#2e7d32;background:#e8f5e9">No red or amber flags.</div>';
  f.forEach(function(x){ h+='<div class="fl '+x.lv+'"><b>'+(x.lv==="red"?"RED":"AMBER")+'</b> – '+esc(x.txt)+(x.note?': '+esc(x.note):"")+'</div>'; });
- S.forEach(function(s){ if(!s.q.length) return; h+='<h2>'+esc(s.title)+'</h2>'+(s.draft?'<div class="small">Assessment date: '+esc(fmt({id:"assessDate",t:"date"}))+'</div>':'')+'<table>'; s.q.forEach(function(q){ if(q.showFn&&!q.showFn()) return; if(q.showIf && data[q.showIf[0]]!==q.showIf[1]) return; if(sumSkip(q)) return; if(q.t==="info"){ h+='<tr><td colspan="2"><i>'+esc(q.l)+'</i></td></tr>'; return; } h+='<tr'+(q.hl?' class="hlr'+(HLFIRST[q.id]?' hlf':'')+((HLLAST[q.id]||q.hlLast)?' hll':'')+'"':'')+'>'+'<td class="k">'+esc(q.l)+'</td><td>'+esc(fmt(q)).replace(/\n/g,"<br>")+'</td></tr>'; }); h+='</table>'; });
+ S.forEach(function(s){ if(!s.q.length) return; var secTbc=isSectionTbc(s.id); h+='<h2>'+esc(s.title)+'</h2>'+(s.draft?'<div class="small">Assessment date: '+esc(fmt({id:"assessDate",t:"date"}))+'</div>':'')+(secTbc?'<div class="small"><i>Section marked TBC at pre-assessment — confirm outstanding details on admission / follow-up.</i></div>':'')+'<table>'; s.q.forEach(function(q){ if(q.showFn&&!q.showFn()) return; if(q.showIf && data[q.showIf[0]]!==q.showIf[1]) return; if(sumSkip(q)) return; if(q.t==="info"){ h+='<tr><td colspan="2"><i>'+esc(q.l)+'</i></td></tr>'; return; } var fv=fmt(q); if(secTbc && fv==="—" && q.t!=="tog") fv="TBC"; h+='<tr'+(q.hl?' class="hlr'+(HLFIRST[q.id]?' hlf':'')+((HLLAST[q.id]||q.hlLast)?' hll':'')+'"':'')+'>'+'<td class="k">'+esc(q.l)+'</td><td>'+esc(fv).replace(/\n/g,"<br>")+'</td></tr>'; }); h+='</table>'; });
  h+=scoreChartsHtml();
  h+=matchReportHtml();
  h+=photosReportHtml();
@@ -1644,7 +1849,7 @@ function markExported(){ exported=true; if(S[cur].id!=="review"){ cur=S.length-1
 function clearAll(){
  if(!confirm("Clear this assessment from this phone?\n\nThis deletes all answers and photos saved on this phone and starts a blank assessment. Make sure the record has been filed first. This can't be undone.")) return false;
  try{ localStorage.removeItem(STORE); }catch(e){}
- data={assessDate:new Date().toISOString().slice(0,10)}; applyMe(); cur=0; exported=false; oldAsk=null; savedTs=0;
+ data={assessDate:new Date().toISOString().slice(0,10)}; applyMe(); cur=0; exported=false; oldAsk=null; savedTs=0; milestonesHit={};
  photosClearAll().then(function(){ photos=[]; render(); });
  render(); toast("Assessment cleared from this phone"); return true;
 }
@@ -2535,9 +2740,9 @@ function shareFile(name, text, type){
 }
 
 /* ---------- Navigation ---------- */
-$("nextBtn").onclick=function(){ if(S[cur].id==="start" && (!data.setting||!data.who)){ toast(!data.who?"Please choose who the assessment is for":"Please choose what this assessment is for"); return; } if(cur===S.length-1){ doPrint(); return; } cur++; render(); };
+$("nextBtn").onclick=function(){ if(S[cur].id==="start" && (!data.setting||!data.who)){ toast(!data.who?"Please choose who the assessment is for":"Please choose what this assessment is for"); return; } if(cur===S.length-1){ doPrint(); return; } var prevSt=sectionStatus(S[cur]); cur++; render(); maybeCelebrate(prevSt); };
 $("backBtn").onclick=function(){ if(cur>0){cur--;render();} };
-$("menuBtn").onclick=function(){ var h='<h3>Jump to a section</h3>'; S.forEach(function(s,i){ h+='<button data-i="'+i+'" class="'+(i===cur?"cur":"")+'"><span class="dot'+((s.q.length&&sectionDone(s))||(s.photos&&photos.length)?" done":"")+'"></span>'+(i+1)+'. '+esc(s.title)+'</button>'; }); h+='<button id="menuHelp">❓ Help</button>'; h+='<button id="menuWalk">👋 How to use (walkthrough)</button>'; h+='<button id="menuMe">👤 My details (assessor &amp; assessing home)</button>'; h+='<button id="menuDir">📇 My directory (contacts on this phone)</button>'; h+='<button id="menuRates">💷 Funding rates (NAP check)</button>'; h+='<button class="danger" id="menuClear">🗑️ Clear this assessment from this phone</button>'; h+='<div class="note" style="padding:8px 12px 2px;border-top:1px solid #d6e0ee;margin-top:6px">Version: <b>'+esc(APP_VERSION)+'</b> · Scoring <b>'+esc(SCORING_VERSION)+'</b> · Offline on-device only</div>'; $("menuSheet").innerHTML=h; $("menu").classList.add("on"); };
+$("menuBtn").onclick=function(){ var h='<h3>Jump to a section</h3>'; S.forEach(function(s,i){ var st=s.id==="review"?"todo":sectionStatus(s); var badge=st==="tbc"?'<span class="sec-st st-tbc" aria-label="Marked TBC">TBC</span>':(st==="done"?'<span class="sec-st st-done" aria-label="Completed">✓</span>':'<span class="sec-st st-todo"></span>'); h+='<button data-i="'+i+'" class="'+(i===cur?"cur":"")+'">'+badge+(i+1)+'. '+esc(s.title)+'</button>'; }); h+='<button id="menuHelp">❓ Help</button>'; h+='<button id="menuWalk">👋 How to use (walkthrough)</button>'; h+='<button id="menuMe">👤 My details (assessor &amp; assessing home)</button>'; h+='<button id="menuDir">📇 My directory (contacts on this phone)</button>'; h+='<button id="menuRates">💷 Funding rates (NAP check)</button>'; h+='<button class="danger" id="menuClear">🗑️ Clear this assessment from this phone</button>'; h+='<div class="note" style="padding:8px 12px 2px;border-top:1px solid #d6e0ee;margin-top:6px">Version: <b>'+esc(APP_VERSION)+'</b> · Scoring <b>'+esc(SCORING_VERSION)+'</b> · Offline on-device only</div>'; $("menuSheet").innerHTML=h; $("menu").classList.add("on"); };
 $("menu").onclick=function(e){ if(e.target.closest("#menuClear")){ $("menu").classList.remove("on"); clearAll(); return; } if(e.target.closest("#menuMe")){ $("menu").classList.remove("on"); showMe(false); return; } if(e.target.closest("#menuDir")){ $("menu").classList.remove("on"); showDir(); return; } if(e.target.closest("#menuRates")){ $("menu").classList.remove("on"); showRates(); return; } if(e.target.closest("#menuHelp")){ $("menu").classList.remove("on"); showHelp(); return; } if(e.target.closest("#menuWalk")){ $("menu").classList.remove("on"); startWalk(); return; } var b=e.target.closest("button[data-i]"); if(b){ cur=+b.getAttribute("data-i"); render(); } $("menu").classList.remove("on"); };
 window.addEventListener("beforeprint",function(){ syncPrintPage(); if(!photos.length) photosLoad().then(function(){ if(photos.length) $("report").innerHTML=reportHtml(); }); $("report").innerHTML=reportHtml(); });
 /* ---------- Tap buttons instead of short dropdowns ----------
