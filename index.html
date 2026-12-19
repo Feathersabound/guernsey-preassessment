@@ -68,7 +68,24 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--teal2);border-co
 .seg button[aria-pressed="true"]{background:#0d2f5e;color:#fff;font-weight:700}
 .seg button[aria-pressed="true"]::before{content:"\2713\00a0"}
 .seg button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
-@media print{.seg button:not([aria-pressed="true"]){display:none}.seg{display:block}}
+.seg.seg-collapsed{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg.seg-collapsed button.seg-opt:not([aria-pressed="true"]){display:none}
+.seg.seg-collapsed button.seg-opt[aria-pressed="true"]{flex:0 1 auto;min-height:44px;padding:8px 15px;border-radius:999px;background:#0d2f5e;border-color:#0d2f5e;color:#fff;font-size:15px;font-weight:700;text-align:left}
+.seg button.seg-chg,.ctx-chg,.pick-row .seg-chg{flex:0 0 auto;min-width:auto;min-height:40px;padding:7px 13px;border-radius:10px;border:1.5px solid #b8cde8;background:#f4f8fe;color:#1f5aa6;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;margin-left:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.seg button.seg-chg:hover,.seg button.seg-chg:active,.ctx-chg:hover,.ctx-chg:active,.pick-row .seg-chg:hover,.pick-row .seg-chg:active{background:#e4effc;border-color:#1f5aa6;color:#0d2f5e}
+.seg:not(.seg-collapsed) button.seg-chg{display:none}
+.seg button.seg-clr{flex:0 0 auto;min-width:auto;min-height:38px;padding:6px 11px;border-radius:10px;border:1px solid #d6e0ee;background:#fff;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.seg.seg-collapsed button.seg-clr,.seg:not(.has-val) button.seg-clr{display:none}
+.pick-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pick-pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 15px;border-radius:999px;border:2px solid #0d2f5e;background:#0d2f5e;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-align:left}
+.ctx-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:#e8f1fc;border:1.5px solid #1f5aa6;border-left:5px solid #0d2f5e;border-radius:12px;padding:8px 10px;margin:0 0 8px}
+.ctx-strip .ctx-lbl{font-weight:700;color:#0d2f5e;font-size:14px}
+.ctx-strip .ctx-val{font-weight:700;background:#0d2f5e;color:#fff;border-radius:999px;padding:3px 11px;font-size:13.5px}
+.ctx-strip .ctx-sub{font-size:12.5px;color:#4f5f78}
+.mode-opts{width:100%;display:flex;gap:6px;margin-top:4px;padding-top:6px;border-top:1px solid #c9dbf2}
+.mode-opts button{flex:1;min-height:42px;font:inherit;font-size:14px;font-weight:600;padding:7px 10px;border-radius:10px;border:1.5px solid #1f5aa6;background:#fff;color:#0d2f5e;cursor:pointer}
+.mode-opts button[aria-pressed="true"]{background:#0d2f5e;border-color:#0d2f5e;color:#fff;font-weight:700}
+@media print{.seg button:not([aria-pressed="true"]),.seg button.seg-chg,.seg button.seg-clr,.ctx-chg,.mode-opts,.pick-row .seg-chg,.no-print{display:none!important}.seg{display:block}}
 .trow{display:flex;align-items:center;gap:12px;cursor:pointer}
 .trow .t{flex:1;margin:0!important}
 .sw{position:relative;width:52px;height:32px;flex:0 0 52px}
@@ -221,7 +238,7 @@ nav.foot button{flex:1;font:inherit;font-weight:600;padding:14px;border-radius:1
 <style id="printPage"></style>
 </head>
 <body>
-<div class="topbar no-print"><header class="bar"><h1 id="title">Nursing Pre-Assessment</h1><span class="ver-badge" id="verBadge">gpa-v14 · Scoring 1.0</span><button id="menuBtn" aria-label="Sections">☰ Sections</button></header>
+<div class="topbar no-print"><header class="bar"><h1 id="title">Nursing Pre-Assessment</h1><span class="ver-badge" id="verBadge">gpa-v15 · Scoring 1.0</span><button id="menuBtn" aria-label="Sections">☰ Sections</button></header>
 <div class="gpa-progress no-print" id="gpaProgress" aria-label="Assessment progress"><div class="gp-top"><span class="gp-lbl" id="gpLabel">0 of 0 sections · 0%</span><span class="gp-tbc" id="gpTbc" style="display:none"></span></div><div class="prog"><i id="progBar"></i></div></div></div>
 <div class="upd-ban" id="updateBanner" role="status" aria-live="polite"><span><b>Update available</b> — a new version is ready</span><div class="ub-btns"><button type="button" class="ub-now" id="updNowBtn">Update now</button><button type="button" class="ub-later" id="updLaterBtn">Later</button></div></div>
 <main id="app"></main>
@@ -235,7 +252,8 @@ nav.foot button{flex:1;font:inherit;font-weight:600;padding:14px;border-radius:1
 <script>
 (function(){
 "use strict";
-var APP_VERSION = "gpa-v14";
+var APP_VERSION = "gpa-v15";
+var modeEditOpen = false, whoEditOpen = false, settingEditOpen = false;
 var SCORING_VERSION = "1.0";
 var HOME_NAME = "Care Home"; // change to your home's name
 var STORE = "gsy_preassess_draft_v1";
@@ -691,7 +709,7 @@ function looksLikeCode(s){
 }
 function codeInNotes(){ return CODE_FIELDS.some(function(id){ return looksLikeCode(data[id]); }); }
 function domBadgeHtml(){
- return '<div class="notice" id="modeBadge" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#e8f1fc;border:2px solid #1f5aa6;border-left:6px solid #0d2f5e"><span style="font-weight:700;color:#0d2f5e">Setting:</span><span id="modeVal" style="font-weight:700;background:#0d2f5e;color:#fff;border-radius:999px;padding:4px 12px">Home care</span><span class="sub" style="font-size:13px;color:#4f5f78">in the person&#39;s own home</span><span style="margin-left:auto"><button type="button" data-gosetting="1" style="font:inherit;font-size:13.5px;padding:6px 10px;border-radius:10px;border:1px solid #1f5aa6;background:#fff;color:#0d2f5e">Change</button></span></div>';
+ return '<div class="ctx-strip no-print" id="modeBadge"><span class="ctx-lbl">Setting:</span><span class="ctx-val" id="modeVal">Home care</span><span class="ctx-sub">in the person&#39;s own home</span><button type="button" class="ctx-chg no-print" data-gosetting="setting">Change</button></div>';
 }
 function domDeviceNotice(){
  return '<div class="notice" id="workDevice"><b>📱 HOME CARE – PROTECT THE DEVICE</b>Please use a work device with a screen lock if you can, rather than a personal phone. Do not keep exports in personal cloud storage such as iCloud, Google Drive or Dropbox. Never type key safe or alarm codes into this app.</div>';
@@ -1023,12 +1041,15 @@ function popConsentBanner(){ return '<div class="notice" id="consent1617" style=
 function popChildCareNote(){ return '<div class="notice" id="childCareNote" style="background:#e8f1fc;border-left:6px solid #1f5aa6"><b>ℹ️ UNDER 18 IN A CARE HOME OR RESIDENTIAL SETTING</b>Check the service is registered and staffed for under-18s, and that child safeguarding and parental consent arrangements are in place.</div>'; }
 function whoBadgeHtml(){
  if(!data.who) return "";
- var h='<div class="notice" id="whoBadge" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#e8f1fc;border:2px solid #1f5aa6;border-left:6px solid #0d2f5e"><span style="font-weight:700;color:#0d2f5e">Who:</span><span id="whoVal" style="font-weight:700;background:#0d2f5e;color:#fff;border-radius:999px;padding:4px 12px">'+esc(whoTitle())+'</span><span style="margin-left:auto"><button type="button" data-gosetting="1" style="font:inherit;font-size:13.5px;padding:6px 10px;border-radius:10px;border:1px solid #1f5aa6;background:#fff;color:#0d2f5e">Change</button></span></div>';
+ var h='<div class="ctx-strip no-print" id="whoBadge"><span class="ctx-lbl">Who:</span><span class="ctx-val" id="whoVal">'+esc(whoTitle())+'</span><button type="button" class="ctx-chg no-print" data-gosetting="who">Change</button></div>';
  if(isChild()&&!isDom()) h+=popChildCareNote();
  return h;
 }
 function whoCardsHtml(q){
- var v=data.who;
+ var v=data.who, curO=whoObj();
+ if(v && curO && !whoEditOpen){
+  return '<div class="q" data-q="who"><label class="t">'+esc(q.l)+'<span class="req">*</span></label><div class="pick-row"><button type="button" class="pick-pill" data-whoexpand="1" aria-pressed="true">✓ '+esc(curO.t)+'</button><button type="button" class="seg-chg no-print" data-whoexpand="1" aria-label="Change who this assessment is for">Change</button></div></div>';
+ }
  var h='<div class="q" data-q="who"><label class="t">'+esc(q.l)+'<span class="req">*</span></label><div class="whogrid">';
  WHO_LIST.forEach(function(o){
   var sel=(v===o.v);
@@ -1038,7 +1059,8 @@ function whoCardsHtml(q){
 }
 function bindPop(){
  var app=$("app"); if(!app) return;
- app.querySelectorAll("[data-whochoice]").forEach(function(b){ b.onclick=function(){ setWho(b.getAttribute("data-whochoice")); }; });
+ app.querySelectorAll("[data-whoexpand]").forEach(function(b){ b.onclick=function(){ whoEditOpen=true; render(); }; });
+ app.querySelectorAll("[data-whochoice]").forEach(function(b){ b.onclick=function(){ whoEditOpen=false; setWho(b.getAttribute("data-whochoice")); }; });
  app.querySelectorAll("[data-whoinfo]").forEach(function(b){ b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); var p=$("whoInfo_"+b.getAttribute("data-whoinfo")); if(!p) return; var open=p.hidden; p.hidden=!open; b.setAttribute("aria-expanded",open?"true":"false"); }; });
  app.querySelectorAll("[data-popsel]").forEach(function(el){ el.addEventListener("change",function(){ var id=el.getAttribute("data-popsel"), o=POPSEL[id]||[]; if(el.value===""){ delete data[id]; delete data[id+"_i"]; } else { var i=parseInt(el.value,10); data[id]=o[i][0]; data[id+"_i"]=i; } save(); popRefresh(); }); });
  app.querySelectorAll("input,select,textarea").forEach(function(el){ var id=el.getAttribute("data-id"); if(id==="dob"||id==="whoAge"||id==="assessDate") el.addEventListener("change",function(){ setTimeout(function(){ var pa=$("popAge"); if(pa) pa.outerHTML=popAgeBanner(); bindGoSetting(); },0); }); });
@@ -1654,7 +1676,7 @@ function qHtml(q){
  if(q.t==="who") return whoCardsHtml(q);
  if(q.t==="dir") return dirFieldHtml(q);
  var v=data[q.id]; var hl=q.hl?' hl'+(HLFIRST[q.id]?' hlf':'')+(HLLAST[q.id]||q.hlLast||(q.id==="allergyStatus"&&v!=="Allergies – list below")?' hll':'')+(HLRED[q.id]?' hlr':''):''; var r=q.req?'<span class="req">*</span>':""; var h='<div class="q'+hl+'" data-q="'+q.id+'">'+(q.hl&&HLFIRST[q.id]?'<div class="hlhd">'+esc(HLFIRST[q.id])+'</div>':'');
- if(q.t==="choice"){ var cs='<div class="q" data-q="'+q.id+'"><label class="t">'+esc(q.l)+r+'</label><div class="choice" role="group" aria-label="'+esc(q.l)+'" style="display:grid;gap:10px;margin-top:8px">'; q.o.forEach(function(o){ var sel=(v===o.v); cs+='<button type="button" data-setchoice="'+esc(o.v)+'" aria-pressed="'+(sel?"true":"false")+'" style="font:inherit;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid #1f5aa6;'+(sel?'background:#0d2f5e;color:#fff':'background:#fff;color:#0d2f5e')+'"><span style="display:block;font-size:19px;font-weight:700">'+esc(o.t)+'</span><span style="display:block;font-size:14px;opacity:.85;margin-top:2px">'+esc(o.d)+'</span></button>'; }); return cs+'</div></div>'; }
+ if(q.t==="choice"){ var chosenO=null; q.o.forEach(function(o){ if(v===o.v) chosenO=o; }); if(chosenO && !settingEditOpen){ return '<div class="q" data-q="'+q.id+'"><label class="t">'+esc(q.l)+r+'</label><div class="pick-row"><button type="button" class="pick-pill" data-setexpand="1" aria-pressed="true">✓ '+esc(chosenO.t)+'</button><button type="button" class="seg-chg no-print" data-setexpand="1" aria-label="Change '+esc(q.l)+'">Change</button></div></div>'; } var cs='<div class="q" data-q="'+q.id+'"><label class="t">'+esc(q.l)+r+'</label><div class="choice" role="group" aria-label="'+esc(q.l)+'" style="display:grid;gap:10px;margin-top:8px">'; q.o.forEach(function(o){ var sel=(v===o.v); cs+='<button type="button" data-setchoice="'+esc(o.v)+'" aria-pressed="'+(sel?"true":"false")+'" style="font:inherit;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid #1f5aa6;'+(sel?'background:#0d2f5e;color:#fff':'background:#fff;color:#0d2f5e')+'"><span style="display:block;font-size:19px;font-weight:700">'+esc(o.t)+'</span><span style="display:block;font-size:14px;opacity:.85;margin-top:2px">'+esc(o.d)+'</span></button>'; }); return cs+'</div></div>'; }
  if(q.t==="info") return '<div class="notice" data-q="'+q.id+'">'+esc(q.l)+'</div>';
  if(q.t==="tog"){
   var on=v&&v.on;
@@ -1688,7 +1710,8 @@ function bindStep(s){
   if((el.tagName==="SELECT"||id==="napPanel") && RR_IDS.indexOf(el.getAttribute("data-id"))>=0) el.addEventListener("change",function(){ save(); render(); });
   if(el.tagName==="SELECT") el.addEventListener("change",function(){ if(id==="photoConsentBy"){ save(); render(); return; } var ob=$("app").querySelector('[data-otherfor="'+id+'"]'); if(ob){ var show=el.value==="Other (type in)"; ob.style.display=show?"":"none"; if(show) ob.focus(); } });
  });
- $("app").querySelectorAll("[data-setchoice]").forEach(function(b){ b.onclick=function(){ setSetting(b.getAttribute("data-setchoice")); }; });
+ $("app").querySelectorAll("[data-setexpand]").forEach(function(b){ b.onclick=function(){ settingEditOpen=true; render(); }; });
+ $("app").querySelectorAll("[data-setchoice]").forEach(function(b){ b.onclick=function(){ settingEditOpen=false; setSetting(b.getAttribute("data-setchoice")); }; });
  $("app").querySelectorAll("[data-detail]").forEach(function(el){ var id=el.getAttribute("data-detail"); el.addEventListener("input",function(){ var o=data[id]||{on:true}; o.note=el.value; data[id]=o; save(); }); });
 }
 
@@ -2564,16 +2587,21 @@ function modeTitle(){ var w=whoTitle(); return "Guernsey "+(isDom()?"Home Care":
 function modeBadgeHtml(){
  if(isDom()) return domBadgeHtml();
  var a=autoMode(), m=careMode(), ov=(data.modeOverride==="Residential"||data.modeOverride==="Nursing");
- var h='<div class="notice" id="modeBadge" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#e8f1fc;border:2px solid #1f5aa6;border-left:6px solid #0d2f5e">';
- h+='<span style="font-weight:700;color:#0d2f5e">Mode:</span><span id="modeVal" style="font-weight:700;background:#0d2f5e;color:#fff;border-radius:999px;padding:4px 12px">'+m+'</span>';
- h+='<span class="sub" style="font-size:13px;color:#4f5f78">'+(ov?'set by hand (auto would be '+a.mode+')':'automatic – '+esc(a.why))+'</span>';
- h+='<span style="margin-left:auto;display:flex;gap:4px" role="group" aria-label="Mode override">';
- ["Auto","Residential","Nursing"].forEach(function(v){ var sel=v==="Auto"?!ov:data.modeOverride===v; h+='<button type="button" data-mode="'+v+'" style="font:inherit;font-size:13.5px;padding:6px 10px;border-radius:10px;border:1px solid #1f5aa6;'+(sel?'background:#1f5aa6;color:#fff':'background:#fff;color:#0d2f5e')+'">'+v+'</button>'; });
- return h+'</span></div>';
+ var h='<div class="ctx-strip no-print" id="modeBadge">';
+ h+='<span class="ctx-lbl">Mode:</span><span class="ctx-val" id="modeVal">'+m+'</span>';
+ h+='<span class="ctx-sub">'+(ov?'manual':'auto')+'</span>';
+ h+='<button type="button" class="ctx-chg no-print" id="modeChgBtn" aria-expanded="'+(modeEditOpen?"true":"false")+'">'+(modeEditOpen?"Done":"Change")+'</button>';
+ if(modeEditOpen){
+  h+='<div class="mode-opts no-print" id="modeOpts" role="group" aria-label="Mode override">';
+  ["Auto","Residential","Nursing"].forEach(function(v){ var sel=v==="Auto"?!ov:data.modeOverride===v; h+='<button type="button" data-mode="'+v+'" aria-pressed="'+(sel?"true":"false")+'">'+(sel?'✓ ':'')+v+'</button>'; });
+  h+='</div>';
+ }
+ return h+'</div>';
 }
 function bindMode(){
- document.querySelectorAll("[data-gosetting]").forEach(function(b){ b.onclick=function(){ cur=0; render(); }; });
- document.querySelectorAll("[data-mode]").forEach(function(b){ b.onclick=function(){ var v=b.getAttribute("data-mode"); if(v==="Auto") delete data.modeOverride; else data.modeOverride=v; save(); setTitle(); render(); }; });
+ document.querySelectorAll("[data-gosetting]").forEach(function(b){ b.onclick=function(){ var k=b.getAttribute("data-gosetting"); if(k==="who") whoEditOpen=true; else if(k==="setting") settingEditOpen=true; cur=0; render(); }; });
+ var mc=$("modeChgBtn"); if(mc) mc.onclick=function(){ modeEditOpen=!modeEditOpen; render(); };
+ document.querySelectorAll("[data-mode]").forEach(function(b){ b.onclick=function(){ var v=b.getAttribute("data-mode"); if(v==="Auto") delete data.modeOverride; else data.modeOverride=v; modeEditOpen=false; save(); setTitle(); render(); }; });
 }
 function napLevel(){ return napAwarded(); }
 function napMismatch(){
@@ -2758,12 +2786,32 @@ function segBuild(sel){
  var g=document.createElement("div"); g.className="seg"+(max>30?" stack":(max>12?" mid":"")); g.setAttribute("role","group");
  var lab=sel.id?document.querySelector('label[for="'+sel.id+'"]'):null;
  if(lab){ if(!lab.id) lab.id="lb_"+sel.id; g.setAttribute("aria-labelledby",lab.id); } else g.setAttribute("aria-label",sel.getAttribute("aria-label")||"Choose one");
- var btns=real.map(function(o){ var b=document.createElement("button"); b.type="button"; b.textContent=o.textContent; b.setAttribute("data-segv",o.value);
-  b.onclick=function(){ var now=sel.value; if(now===o.value){ sel.selectedIndex=ph; } else sel.value=o.value;
-   sel.dispatchEvent(new Event("input",{bubbles:true})); sel.dispatchEvent(new Event("change",{bubbles:true})); sync(); };
+ var expanded = !sel.value;
+ var btns=real.map(function(o){ var b=document.createElement("button"); b.type="button"; b.className="seg-opt"; b.textContent=o.textContent; b.setAttribute("data-segv",o.value);
+  b.onclick=function(){
+   if(sel.value!=="" && !expanded){ expanded=true; sync(); return; }
+   if(sel.value===o.value){ expanded=false; sync(); return; }
+   sel.value=o.value; expanded=false;
+   sel.dispatchEvent(new Event("input",{bubbles:true})); sel.dispatchEvent(new Event("change",{bubbles:true})); sync();
+  };
   g.appendChild(b); return b; });
- function sync(){ btns.forEach(function(b){ b.setAttribute("aria-pressed",b.getAttribute("data-segv")===sel.value?"true":"false"); }); }
- sel.addEventListener("change",sync); sync();
+ var chg=document.createElement("button"); chg.type="button"; chg.className="seg-chg no-print"; chg.textContent="Change";
+ chg.setAttribute("aria-label","Change "+(lab?lab.textContent.replace(/\*/g,"").trim():"selection"));
+ chg.onclick=function(){ expanded=true; sync(); var active=g.querySelector('button.seg-opt[aria-pressed="true"]')||btns[0]; if(active) active.focus(); };
+ g.appendChild(chg);
+ var clr=document.createElement("button"); clr.type="button"; clr.className="seg-clr no-print"; clr.textContent="Clear";
+ clr.setAttribute("aria-label","Clear "+(lab?lab.textContent.replace(/\*/g,"").trim():"selection"));
+ clr.onclick=function(){ sel.selectedIndex=ph>=0?ph:0; expanded=true; sel.dispatchEvent(new Event("input",{bubbles:true})); sel.dispatchEvent(new Event("change",{bubbles:true})); sync(); };
+ g.appendChild(clr);
+ function sync(){
+  var hasVal=sel.value!=="";
+  if(!hasVal) expanded=true;
+  g.classList.toggle("has-val",hasVal);
+  g.classList.toggle("seg-collapsed",hasVal && !expanded);
+  btns.forEach(function(b){ b.setAttribute("aria-pressed",b.getAttribute("data-segv")===sel.value?"true":"false"); });
+  chg.setAttribute("aria-expanded",expanded?"true":"false");
+ }
+ sel.addEventListener("change",function(){ if(sel.value!=="") expanded=false; sync(); }); sync();
  sel.style.display="none"; sel.parentNode.insertBefore(g,sel);
 }
 function segScan(root){ if(root.nodeType!==1) return; if(root.tagName==="SELECT") segBuild(root); [].slice.call(root.querySelectorAll("select")).forEach(segBuild); }

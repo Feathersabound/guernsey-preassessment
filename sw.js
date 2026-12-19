@@ -1,5 +1,5 @@
 /* Guernsey Nursing Pre-Assessment – offline service worker */
-var VERSION = 'gpa-v14';
+var VERSION = 'gpa-v15';
 var ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './privacy.html', './apple-touch-icon.png', './favicon.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
